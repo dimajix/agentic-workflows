@@ -115,7 +115,8 @@ under `## History`), and numbers are never reused.
 5.  **Document.** Update the document in `docs/` on the subject, `docs/ARCHITECTURE.md` and/or
     `README.md` where your change changes a concept, a rule or how the parts fit together; what a
     type or method does in detail goes into its doc comments. What belongs where is described in
-    [CODING-GUIDELINES.md](docs/CODING-GUIDELINES.md#what-goes-where).
+    [CODING-GUIDELINES.md](docs/CODING-GUIDELINES.md#what-goes-where). A factual claim in a document
+    or an issue is verified against the code or the data before it is written down.
 6.  **Self-review.** Read the whole diff as a reviewer would, and answer:
     *   Can it be simpler? For every new type, trait, method and parameter: is it needed, or could
         an existing one take its place?
@@ -142,7 +143,9 @@ under `## History`), and numbers are never reused.
 9.  **Report.** Leave the change in the working tree and summarise it: what it changes, what the
     self-review simplified and what it could not, your findings (below) and the reviewer's, and
     what has to be done beyond the change, if anything - stored data to delete or migrate, a
-    configuration to adjust. Then wait for the maintainer's review.
+    configuration to adjust. State exactly what was verified and what was not, including skipped
+    database tests, untested target systems and UI changes not checked in a browser. Then wait for
+    the maintainer's review.
 
 ## Working together
 
@@ -152,6 +155,10 @@ Architecture questions are discussed before they are implemented: where a method
 owns a responsibility, how context reaches the code that needs it, new types or layers, a new or
 changed public interface. Lay out the options with their trade-offs, give a recommendation, and wait
 for the decision. Proposals from the maintainer are to be assessed honestly, not just accepted.
+
+Before proposing a design or a rename, check the issue files and the documents for a decision
+already made on it. A proposal that conflicts with one says so, instead of silently reopening or
+contradicting it.
 
 The rules of this document and of `docs/` serve the goal above. Where one stands in the way of a
 clean solution, present the problem and say which rule blocks it, rather than bending the solution
@@ -180,6 +187,8 @@ branch for the same work, keep using it. Only two things happen on `main` direct
 maintainer explicitly asks for there, and opening a new issue - in a commit of its own, pushed at
 once, as [issues/README.md](issues/README.md#creating-a-new-issue) describes. Changing an existing
 issue - its status, its history, a decision recorded - belongs to the work on it, on its branch.
+Where a request leaves open whether it is meant for `main`, confirm the target branch before
+committing.
 
 Work of several steps - a plan whose steps an issue records - is reviewed and committed step by
 step: once a step is done and verified, stop and report it. Only after the maintainer has reviewed
@@ -187,9 +196,27 @@ and accepted it, commit it on the work's branch - one commit per step, so that e
 reviewable on its own - and only then begin the next. Apart from that, commit only when asked to.
 Do not push unless asked to, except a new issue.
 
+Around every commit and push:
+
+*   **The commit message.** A short subject, a blank line, and then the body.
+*   **Rewriting a commit.** Before amending or rewriting a commit, check with
+    `git branch -r --contains <commit>` whether it has been pushed. Pushed commits are never
+    rewritten without the maintainer's explicit approval.
+*   **The remote.** Before pushing, run `git remote -v` and use the actual name of the remote; do
+    not assume `origin` (some repositories use `dimajix`).
+
 When the work is done, ask whether the branch should be merged into `main`, and merge only after the
 maintainer agreed. Before merging, update `main` from the remote repository (`git fetch`, then
 fast-forward `main` to its upstream, `git merge --ff-only @{upstream}`), then merge the branch into
 it. Resolve merge conflicts so that the intent of both sides is kept; where that is not clear, ask
 instead of guessing. After a merge that needed conflict resolution, run the tests and the other
 [checks](docs/CODING-GUIDELINES.md#checks) again before reporting the merge as done.
+
+### Editing and the shell
+
+*   **Markdown prose takes targeted edits.** It is wrapped at
+    [100 characters](docs/CODING-GUIDELINES.md#comments-and-documentation), by rules the pre-commit
+    hook enforces with `scripts/wrapping.sh`. No ad hoc script rewraps or bulk-edits it: make
+    targeted edits and review the resulting diff.
+*   **`pkill -f` can kill your own shell.** It does so when its pattern appears in the current
+    command line. Never use it with such a pattern; find the exact PID first, then kill that PID.
