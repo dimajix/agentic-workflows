@@ -216,7 +216,9 @@ instead of guessing. After a merge that needed conflict resolution, run the test
 
 *   **Markdown prose takes targeted edits.** It is wrapped at
     [100 characters](docs/CODING-GUIDELINES.md#comments-and-documentation), by rules the pre-commit
-    hook enforces with `scripts/wrapping.sh`. No ad hoc script rewraps or bulk-edits it: make
-    targeted edits and review the resulting diff.
+    hook enforces with `scripts/wrapping.sh`. You can use an appropriate script to rewrap only one
+    paragraph of prose at a time, never a list, a table or a code block, and never across files; 
+    then `scripts/wrapping.sh` runs and the resulting diff is read. A change of a few words is 
+    edited by hand, so that the diff shows what changed.    
 *   **`pkill -f` can kill your own shell.** It does so when its pattern appears in the current
     command line. Never use it with such a pattern; find the exact PID first, then kill that PID.
