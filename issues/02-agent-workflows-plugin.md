@@ -57,7 +57,11 @@ following the reference, as they already do for the coding guidelines.
 
 **The coding rules, in three layers.** The general rules (managed), the rules of a language
 (managed, one *language module* per language, chosen per project), and the rules of the project
-(owned by the project, in its `AGENTS.md` until they outgrow it).
+(owned by the project, in its `AGENTS.md` until they outgrow it). A language module is the document
+of the rules of its language, the scripts that check those of them no linter checks, and the
+configuration of its linter where the linter reads it from a file of its own - a `ruff.toml` that
+the project's `pyproject.toml` extends, a `clippy.toml`; what a project has to keep in a file of its
+own, such as `[workspace.lints]` in `Cargo.toml`, the document names.
 
 **Documentation by purpose.** `docs/` holds what the users of the product read, and is created
 only once there is something to say; `dev/` holds what is needed to work on the code - the
@@ -98,12 +102,15 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
 1.  **Split the rules in place**, without changing what they say: `AGENTS.md` into the part of the
     project and `WORKFLOW.md`, the coding guidelines into the general rules and the rules of the
     project, the parts on issues separable, the documents moved to `dev/`.
-2.  **The sources and the script**: the managed files under one directory, `install` and `update`,
+2.  **The general rules brought up to date** with the projects they were taken from: the language
+    of a project, the newer `scripts/wrapping.sh` - docstrings, the hooks and the files of git,
+    dashes further in -, and the rules of `CODING.md` the projects have refined.
+3.  **The sources and the script**: the managed files under one directory, `install` and `update`,
     the manifest, its check in the hook; this repository's own copies written by the script.
-3.  **The skill, the templates of the files a project owns, and the manifests of the plugin and
+4.  **The skill, the templates of the files a project owns, and the manifests of the plugin and
     its marketplace.**
-4.  **The language module Rust**, taken from the project the rules come from.
-5.  **This repository as a project of its own**: its README with how to install the plugin, its
+5.  **The language modules Python and Rust**, taken from the projects the rules come from.
+6.  **This repository as a project of its own**: its README with how to install the plugin, its
     architecture, its checks.
 
 ## Done when
@@ -129,3 +136,23 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
   split of the documents into `dev/` and `docs/` by purpose, and that a rule of `CODING.md` which
   does not apply is named as such in `AGENTS.md`, since `CODING.md` can no longer be cut down per
   project.
+- **2026-11-11** — The maintainer gave the coding guidelines of a Python project and of a Rust
+  project (Caelumora), and the newer `wrapping.sh` of the Python project. Two decisions follow: the
+  language of every project is English, a rule for every project; and a language module brings the
+  scripts and the configuration of its linter with its document. A step for the general rules is
+  inserted before the sources, and the language modules are one step for both languages.
+- **2026-11-11** — Step 2: the general rules brought up to date. `WORKFLOW.md` states that every
+  project is written in English. `scripts/wrapping.sh` is the one of the Python project -
+  docstrings, the hooks and the files of git, `README.md`, a dash further in -, with every language
+  it knows the comment markers of in its lists, since it is the same in every project; a docstring
+  after a header with a comment, such as `# noqa`, is checked now too, which the Python project's
+  version missed. `CODING.md` follows it, and takes refinements that hold for every language,
+  whichever project made them: an error of a library is translated where the library is called,
+  keeping its cause (both projects); a long function is also one of many branches (the Python
+  project); an interface that answers a generic error after all is named as an exception (the Rust
+  project).
+- **2026-11-11** — Step 2, continued with the maintainer's consent: two rules of the Python project
+  become general - no test skips itself, and a message names a file path only where only who runs
+  the program on their own machine reads it, which the Rust project allows for the errors of
+  reading its configuration as well. From the Rust project's `wrapping.sh`, a line beginning with
+  `-,` or `--all` counts as beginning with a dash too, a line of dashes alone does not.

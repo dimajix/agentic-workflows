@@ -139,8 +139,9 @@ already rejected.
 9.  **Report.** Leave the change in the working tree and summarise it: what it changes, what the
     self-review simplified and what it could not, your findings (below) and the reviewer's, and
     what has to be done beyond the change, if anything - stored data to delete or migrate, a
-    configuration to adjust. State exactly what was verified and what was not, including skipped
-    database tests, untested target systems and UI changes not checked in a browser. Then wait for
+    configuration to adjust. State exactly what was verified and what was not, including tests not
+    run - those of a database not at hand -, untested target systems and UI changes not checked in a
+    browser. Then wait for
     the maintainer's review.
 
 ## Working together
@@ -205,6 +206,11 @@ fast-forward `main` to its upstream, `git merge --ff-only @{upstream}`), then me
 it. Resolve merge conflicts so that the intent of both sides is kept; where that is not clear, ask
 instead of guessing. After a merge that needed conflict resolution, run the tests and the other
 checks again before reporting the merge as done.
+
+### Written in English
+
+Every project is written in English: code, comments, documents, issues and commit messages are
+written in English, whatever language the conversation about them is held in.
 
 ### Editing and the shell
 

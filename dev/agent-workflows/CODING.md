@@ -21,7 +21,8 @@ against this list, rule by rule, before it is reported (the self-review of
     ([Error handling](#error-handling)).
 *   An interface between parts answers an error type of its own, not a generic one
     ([Types of errors](#types-of-errors)).
-*   Error messages name what failed and never contain secret values or file paths
+*   Error messages name what failed and never contain secret values, nor file paths where others
+    than who runs the program may read them
     ([Messages name what failed](#messages-name-what-failed)).
 *   Log through the project's logging library, never by printing; message content only at the
     most detailed level, credentials never ([Logging](#logging)).
@@ -54,8 +55,8 @@ runs it.
 *   **Rules a lint checks.** The configuration of the linter turns on the lints that check rules of
     this document, and the rule names its lint. A rule missed twice gets a lint, a test or a check
     of the hook ([WORKFLOW.md](WORKFLOW.md#corrections-become-rules)).
-*   **Long functions** are split, not silenced: a function longer than a screen does more than one
-    thing.
+*   **Long functions** are split, not silenced: a function longer than a screen, or one of many
+    branches, does more than one thing.
 
 ## Comments and documentation
 
@@ -73,26 +74,30 @@ runs it.
 *   **Consistency:** mirror the comment frequency and style of the module you are editing.
 *   **Comments wrap at 100 characters**, as the Markdown documents do. Older comments are rewrapped
     when they are changed anyway, not on their own.
-*   **Markdown documents** (`dev/`, `docs/`, `issues/`, `AGENTS.md`, `.claude/agents/`) wrap prose
-    at 100 characters. Headings, table rows, code blocks and links that would not fit stay on one
-    line; field lines such as `**Status:**` keep a line of their own.
+*   **Markdown documents** (`dev/`, `docs/`, `issues/`, `AGENTS.md`, `README.md`,
+    `.claude/agents/`) wrap prose at 100 characters. Headings, table rows, code blocks and links
+    that would not fit stay on one line; field lines such as `**Status:**` keep a line of their own.
 *   **No line of prose starts with a dash**, in comments as in Markdown documents. To a renderer of
     Markdown and of doc comments, a line that begins with `- ` is a list item, and the sentence it
     goes on with breaks apart; in a plain comment the reader takes it for one - also inside a list
-    item. Wrap so that a dash ends the line before it instead. A list is told apart by the line
+    item. A line that begins with `-,` or `--all` reads the same way; a line of dashes alone is no
+    prose. Wrap so that a dash ends the line before it instead. A list is told apart by the line
     before it: it follows a blank line, a heading, or a line that ends in `.`, `:`, `?`, `!` or a
     title in bold (`**…**`); a further item stands where the item before has its marker, not where
     its prose begins.
 *   **Wrapping is checked by `scripts/wrapping.sh`**, in the files these rules cover: the Markdown
-    documents above, and the comments of the source files whose languages it knows - lines that
-    begin with a comment marker; a comment after code, and a docstring, are not checked. It counts
-    lengths in characters, not bytes, by the exceptions above; a link counts as one word, not broken
-    even in its text. It finds a line beginning with a dash where the prose of the line before
-    begins - after its marker, in a list item -, if that line belongs to the same comment, is no
-    heading or table row, and ends in none of the marks above. Without arguments it checks the lines
-    a change adds or changes, against `HEAD`, and new files whole; given files, it checks those of
-    them the rules cover, whole. The pre-commit hook gives it the files a commit adds or changes.
-    Neither is checked by hand or with another tool: other tools count bytes or know no exceptions.
+    documents above, and the comments of the source files whose languages it knows, of the hooks in
+    `.githooks/`, of `.gitattributes` and of `.gitignore` - lines that begin with a comment marker,
+    and the lines of a docstring in the form the language module of the project names; a comment
+    after code is not checked. It counts lengths in characters, not bytes, by the exceptions above;
+    a link counts as one word, not broken even in its text. It finds a line beginning with a dash
+    where the prose of the line before begins, or further in - after its marker, in a list item, or
+    as the hanging indent of an entry of a doc comment -, if that line belongs to the same comment,
+    is no heading or table row, and ends in none of the marks above. Without arguments it checks the
+    lines a change adds or changes, against `HEAD`, and new files whole; given files, it checks
+    those of them the rules cover, whole. The pre-commit hook gives it the files a commit adds or
+    changes. Neither is checked by hand or with another tool: other tools count bytes or know no
+    exceptions.
 
 ### What goes where
 
@@ -167,9 +172,14 @@ Errors carry what failed, and only what may be shown goes to users.
     type of its own: who implements it is not fixed, and its caller has to tell its errors apart.
     The type is the contract: what the caller can distinguish - what may be shown, a refusal, a
     failure of a backend.
+*   An error of a library is translated where the library is called, into the error type of the
+    interface, keeping its cause.
 *   A generic error type, or one that wraps any error, is used only where errors are gathered and
     passed on - at the top of a program or of a task, which logs them -, not at the boundary to
-    implementations of others.
+    implementations of others. An interface that answers one after all - since its only caller is
+    the top of the program or of a task and logs its errors whole - is named as an exception where
+    the rule takes its form for the project, so that "its caller only logs it" is no excuse for the
+    next one.
 *   An expected failure never ends the program and is never silently dropped: it is passed on or
     handled. Ending the program is for broken invariants alone.
 
@@ -178,7 +188,12 @@ Errors carry what failed, and only what may be shown goes to users.
 *   An error caused by configuration names the setting and where it is set.
 *   An error caused by a remote system names the endpoint, without credentials, query or fragment,
     and the chain of its causes.
-*   Messages never contain secret values or file paths, because they may be shown to users.
+*   Messages never contain secret values, because they may be shown to users and are logged.
+*   Messages name no file paths, which tell others than who runs the program about the machine it
+    runs on. Where only who runs the program on their own machine reads a message - every message
+    of a tool run there, the errors of reading the configuration at startup -, it names the file
+    that failed: of several files, that one is not found without its path. The project names in
+    its `AGENTS.md` where it does so.
 
 ### What users see
 
@@ -226,3 +241,6 @@ visible for it, beyond what a module offers for tests - says that a cut is wrong
 *   **Naming:** a test is named after what it shows, as a sentence:
     `a_document_saved_twice_keeps_both_versions`.
 *   **Assertions** say what was expected, in their message where the assertion alone does not.
+*   **No test skips itself.** A test that needs something outside the code - a database, a service,
+    an environment - expects it to be there, and fails if it is not: a test that skips itself hides
+    that nothing was checked.
