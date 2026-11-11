@@ -47,7 +47,7 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | Check | Command | In the pre-commit hook |
 |---|---|---|
 | The tests | `tests/agent-workflows.sh` | no - they are run before every report |
-| The linter | `scripts/shellcheck.sh` | yes, on the shell scripts the commit adds or changes |
+| The linter and the layout of the code | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
 | The plugin | `claude plugin validate .` | no - it needs Claude Code |
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
@@ -55,8 +55,8 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 
 *   **The tests** need uv, which runs ruff for the module `python`, cargo with clippy, of Rust
     1.85 or later, for the module `rust`, Go 1.21 or later with golangci-lint 2.11 or later for
-    the module `go`, and ShellCheck 0.11 or later for the module `shell`; a test fails, not skips,
-    without them.
+    the module `go`, and ShellCheck 0.11 or later with shfmt 3.7 or later for the module `shell`;
+    a test fails, not skips, without them.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
     that `CLAUDE.md` at its top is not loaded, which is this repository's own; that it has no
     icon; and that its `repository` is no `https://` address, since it is the address of git the

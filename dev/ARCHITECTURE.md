@@ -79,7 +79,7 @@ from one source, and checked by the project's own pre-commit hook.
 *   **`tests/`** - the tests of `bin/agent-workflows` and of what the modules bring, each in a
     project of its own made for it.
 *   **`scripts/`** - the tools that check the rules, such as `scripts/wrapping.sh` and
-    `scripts/shellcheck.sh`.
+    `scripts/check-shell.sh`.
 *   **`.githooks/`** - the pre-commit hook, which runs its parts in `.githooks/pre-commit.d`: the
     checks above, and keeping the issue overviews up to date. The hook is enabled per clone with
     `git config core.hooksPath .githooks`.

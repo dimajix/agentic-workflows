@@ -6,8 +6,8 @@
 set -eu
 
 # `--locked` refuses a `uv.lock` that no longer fits the pyproject.toml files.
-if ! git diff --cached --quiet -- '*.py' '*pyproject.toml' uv.lock dev/agent-workflows/ruff.toml
-then
+if ! git diff --cached --quiet -- '*.py' '*pyproject.toml' uv.lock \
+    dev/agent-workflows/ruff.toml; then
     uv run --locked --quiet ruff format --check
     uv run --locked --quiet ruff check
     uv run --locked --quiet mypy

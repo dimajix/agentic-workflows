@@ -31,9 +31,9 @@ committed unless the maintainer agrees.
     imports and the tuple bindings, and the part of the hook that runs them with rustfmt and clippy,
     as its `dev/agent-workflows/rust.md` describes; `go` the rules of Go, and the part of the hook
     that runs golangci-lint, as its `dev/agent-workflows/go.md` describes; `shell` the rules of
-    POSIX shell scripts, and the script and the part of the hook that run ShellCheck on them, as
-    its `dev/agent-workflows/shell.md` describes - beside another language module too, for the
-    scripts of a project in another language.
+    POSIX shell scripts, and the script and the part of the hook that run ShellCheck and shfmt on
+    them, as its `dev/agent-workflows/shell.md` describes - beside another language module too,
+    for the scripts of a project in another language.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker

@@ -1,10 +1,11 @@
 #!/bin/sh
 # A part of the pre-commit hook: ShellCheck stays silent on the shell scripts a commit adds or
-# changes, read whole from the working tree, as dev/agent-workflows/shell.md names it. The paths
-# are passed separated by NUL, so that none is split or quoted, and only if there is one, since
-# xargs runs a command without arguments on empty input on some systems and not on others.
+# changes, and shfmt lays them out as they are written, read whole from the working tree, as
+# dev/agent-workflows/shell.md names them. The paths are passed separated by NUL, so that none is
+# split or quoted, and only if there is one, since xargs runs a command without arguments on empty
+# input on some systems and not on others.
 set -eu
 
 if ! git diff --cached --quiet --diff-filter=ACMR; then
-    git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 scripts/shellcheck.sh
+    git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 scripts/check-shell.sh
 fi

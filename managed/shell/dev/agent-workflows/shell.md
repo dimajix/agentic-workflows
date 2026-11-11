@@ -5,21 +5,22 @@ shell scripts, each with what checks it. It is read with CODING.md, whose sectio
 is not named here holds as CODING.md says. The project names in its `AGENTS.md` what this document
 leaves to it: a silencing of ShellCheck for a whole file.
 
-A shell script is a file whose first line is `#!/bin/sh`, written for any POSIX `sh` and `awk`, and
-checked by ShellCheck 0.11 or later: the codes of its findings change between its versions, and a
-silencing names one. A script of another shell, such as Bash, is not one; its rules are the
-project's, named in its `AGENTS.md`.
+A shell script is a file whose first line is `#!/bin/sh`, written for any POSIX `sh` and `awk`,
+checked by ShellCheck 0.11 or later - the codes of its findings change between its versions, and a
+silencing names one - and laid out by shfmt 3.7 or later. A script of another shell, such as Bash,
+is not one; its rules are the project's, named in its `AGENTS.md`.
 
 ## Checks
 
 | Check | Command | In the pre-commit hook |
 |---|---|---|
-| The linter | `scripts/shellcheck.sh` | yes, on the shell scripts the commit adds or changes |
+| The linter and the layout of the code | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
 
 The project names it in the table of checks of its `AGENTS.md`, beside the tests of its scripts, if
-it has any. The part of the hook `.githooks/pre-commit.d/40-shell` runs it. Without files, the
-script checks every shell script git tracks; given files, those of them that are shell scripts. A
-link is passed over, so that a script reached through a link is checked once, at its source.
+it has any. The part of the hook `.githooks/pre-commit.d/40-shell` runs it. The script runs
+ShellCheck and shfmt on the shell scripts: without files, on every one git tracks; given files, on
+those of them that are shell scripts. A link is passed over, so that a script reached through a
+link is checked once, at its source.
 
 ### The configuration
 
@@ -27,13 +28,20 @@ ShellCheck runs with its defaults. A project may turn on optional checks of its 
 `.shellcheckrc` at its top, which ShellCheck finds from the directory of a script upwards; it never
 disables one there.
 
+shfmt runs with the options `-i 4 -ci -bn`, which `scripts/check-shell.sh` gives it, so that an
+`.editorconfig` of the project, which shfmt reads only without them, does not change them; it takes
+a script for POSIX `sh` by its first line. `shfmt -i 4 -ci -bn -w <file>` lays a script out.
+
 ### What the checks hold
 
 *   **Silenced on the command, with the reason.** Where ShellCheck is wrong for a case, the case is
     silenced on that command alone, by `# shellcheck disable=<code> # <reason>` before it. A
     silencing for a whole file stands before its first command, and only where the `AGENTS.md` of
     the project names it with its reason.
-*   **The layout of the code is the author's:** no formatter is in use.
+*   **Code is laid out by shfmt:** indented by four spaces, the patterns of a `case` one level
+    in, and a line broken before `&&`, `||` or `|`, which begins the next line. shfmt keeps no
+    width of lines, but keeps a line broken by `\` as it is written: where a command does not fit,
+    the author breaks it so.
 *   **What ShellCheck does not see.** The program of `awk` inside a script is a string to it, and
     the options of the tools a script calls are words: whether a script is portable is the
     reviewer's to judge.

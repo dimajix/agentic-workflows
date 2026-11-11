@@ -95,3 +95,12 @@ language module for each language of a project, `shell` beside another.
 ShellCheck fails with an error of encoding, instead of naming its finding, on a path beyond ASCII
 where no locale of UTF-8 is installed; the check fails even so, and the tests name paths with a
 space but within ASCII.
+
+**2026-11-11.** Step 2, the formatter, as the maintainer decided: `scripts/shellcheck.sh` became
+`scripts/check-shell.sh`, which runs ShellCheck and shfmt on the same shell scripts, so that the
+choice of the files is made once. shfmt runs with `-i 4 -ci -bn`, which keep the layout the
+scripts had - four spaces, the patterns of a `case` indented, `&&`, `||` and `|` at the start of a
+line -; `-ln posix` was left out, since shfmt takes `#!/bin/sh` for POSIX by itself. Three places
+changed: shfmt puts each command of a `case` pattern on a line of its own in `wrapping.sh`, and the
+two lines where it would have joined `then` or `do` to a long condition, past 100 characters, are
+broken by `\` instead, which shfmt keeps. Tried with shfmt 3.7.

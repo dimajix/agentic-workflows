@@ -1,1 +1,0 @@
-../managed/shell/scripts/shellcheck.sh

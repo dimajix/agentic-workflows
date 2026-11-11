@@ -1,21 +1,23 @@
 #!/bin/sh
-# Runs ShellCheck, the linter of shell scripts, on those of the repository: the files whose first
-# line is `#!/bin/sh` (dev/agent-workflows/shell.md, "Checks").
+# Checks the shell scripts of the repository - the files whose first line is `#!/bin/sh` - with
+# their tools: ShellCheck stays silent on them, and shfmt lays them out as they are written
+# (dev/agent-workflows/shell.md, "Checks").
 #
-#   scripts/shellcheck.sh [file...]
+#   scripts/check-shell.sh [file...]
 #
 # Without files, it checks every shell script git tracks; with files, those of them that are shell
 # scripts. A link is passed over, so that a script reached through a link is checked once, at its
-# source. What ShellCheck finds is printed on standard error, and the script fails if there is
-# anything.
+# source. What ShellCheck finds, and how shfmt would lay a script out otherwise, as a diff, is
+# printed on standard error, and the script fails if there is anything.
 set -eu
 
 found=0
 
-# Runs ShellCheck on `$1` if it is a shell script, and notes what it finds.
+# Checks `$1` if it is a shell script, and notes what is found.
 check() {
     if [ -f "$1" ] && [ ! -L "$1" ] && [ "$(head -n 1 "$1")" = '#!/bin/sh' ]; then
         shellcheck "$1" >&2 || found=1
+        shfmt -i 4 -ci -bn -d "$1" >&2 || found=1
     fi
 }
 
