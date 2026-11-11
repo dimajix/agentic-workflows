@@ -1,6 +1,6 @@
 # 02 — Turn the project template into the plugin agent-workflows
 
-**Status:** in progress
+**Status:** done
 **Type:** feature
 **Priority:** high
 **Area:** Tooling and process
@@ -236,3 +236,5 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
   them on standard output; a finding is why a check fails. The two scripts of `rust` keep choosing
   their files with the same lines for now; the six functions of awk without a comment are issue
   [03](03-awk-functions-without-comments.md), opened on `main`.
+- **2026-11-11** — Done: the maintainer set up a new project with `/agent-workflows:setup`, from the
+  plugin installed from the branch of this issue, and it went through.
