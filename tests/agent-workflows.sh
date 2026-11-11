@@ -568,17 +568,21 @@ func Bans(ctx context.Context, logger *slog.Logger, id string) {
 	}
 }
 GO
-    # Sized, of 85 lines and 45 statements, is within the limits of funlen, and over its defaults;
+    # Sized, of 84 lines and 44 statements, is within the limits of funlen, and over its defaults;
     # Branchy, of eleven branches, is over the limit of gocyclo, and within its default.
     {
         printf 'package store\n\n// Sized is long.\nfunc Sized() {\n'
-        for i in $(seq 20); do printf '\t_ = []int{\n\t\t%d,\n\t}\n' "$i"; done
-        for i in $(seq 24); do printf '\t_ = %d\n' "$i"; done
+        awk 'BEGIN { for (i = 1; i <= 20; i++) printf "\t_ = []int{\n\t\t%d,\n\t}\n", i }'
+        awk 'BEGIN { for (i = 1; i <= 24; i++) printf "\t_ = %d\n", i }'
         printf '}\n\n// Branchy branches.\nfunc Branchy(n int) int {\n'
-        for i in $(seq 11); do printf '\tif n == %d {\n\t\treturn %d\n\t}\n' "$i" "$i"; done
+        awk 'BEGIN {
+            for (i = 1; i <= 11; i++) printf "\tif n == %d {\n\t\treturn %d\n\t}\n", i, i
+        }'
         printf '\treturn n\n}\n\n// Unreasoned branches.\n'
         printf 'func Unreasoned(n int) int { //nolint:gocyclo\n'
-        for i in $(seq 11); do printf '\tif n == %d {\n\t\treturn %d\n\t}\n' "$i" "$i"; done
+        awk 'BEGIN {
+            for (i = 1; i <= 11; i++) printf "\tif n == %d {\n\t\treturn %d\n\t}\n", i, i
+        }'
         printf '\treturn n\n}\n\n// Unnamed prints.\n'
         printf 'func Unnamed() {\n\tprint(1) //nolint // on purpose\n}\n'
     } >store/limits.go
@@ -662,7 +666,7 @@ GO
     # Long, of 102 lines and 34 statements, is over the limit of funlen by its lines alone.
     {
         printf 'package store\n\n// Long is long.\nfunc Long() {\n'
-        for i in $(seq 34); do printf '\t_ = []int{\n\t\t%d,\n\t}\n' "$i"; done
+        awk 'BEGIN { for (i = 1; i <= 34; i++) printf "\t_ = []int{\n\t\t%d,\n\t}\n", i }'
         printf '}\n'
     } >store/long.go
     printf 'package store\n\n// Branchiness is what tests see.\nconst Branchiness = 11\n' \
@@ -849,7 +853,7 @@ a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     git add -A
     git commit -q --no-verify -m install
     mkdir docs
-    long=$(printf 'word %.0s' $(seq 30))
+    long=$(awk 'BEGIN { for (i = 1; i <= 30; i++) printf "word " }')
     for path in "docs/my notes.md" "docs/Übersicht.md"; do
         printf '# Notes\n\n%s\n' "$long" >"$path"
         scripts/wrapping.sh 2>"$work/found" || true
@@ -877,7 +881,7 @@ the_wrapping_check_takes_a_script_by_its_first_line() {
     git add -A
     git commit -q --no-verify -m install
     # A tracked script is checked by the lines it changes, the others whole.
-    long=$(awk 'BEGIN { printf "#"; for (i = 0; i < 25; i++) printf " word"; print " " }')
+    long=$(awk 'BEGIN { printf "#"; for (i = 1; i <= 25; i++) printf " word"; print " " }')
     set -- tools/release x.bash bin/run .githooks/pre-commit.d/50-checks
     for path; do
         printf '#!/bin/sh\n%s\n' "$long" >"$path"
@@ -909,7 +913,7 @@ a_commit_that_only_deletes_calls_no_check_without_paths() {
     git add -A
     git commit -q --no-verify -m files
     # What a check would find if it were called without paths, and checked everything.
-    printf '%s\n' "$(printf 'word %.0s' $(seq 30))" >>docs/notes.md
+    awk 'BEGIN { for (i = 1; i <= 30; i++) printf "word "; print "" }' >>docs/notes.md
     git rm -q gone.rs
     PATH="$work/deletion-stub:$PATH" git commit -q -m deletion 2>"$work/refusal" \
         || fail "a commit that only deletes was refused: $(cat "$work/refusal")"
