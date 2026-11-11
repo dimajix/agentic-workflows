@@ -1,6 +1,6 @@
 # 04 — A language module for Go
 
-**Status:** open
+**Status:** in progress
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -90,3 +90,24 @@ its settings with Go and golangci-lint in a project of their own.
 ## History
 
 **2026-11-11.** Opened at the maintainer's request, after the modules of Python and Rust (issue 02).
+
+**2026-11-11.** The maintainer decided: there is no Go project to start from; golangci-lint is
+installed as its binary; `golines` keeps code within 100 characters; assertions use the standard
+library alone. Built on the branch `issue-04-go-language-module`, tried with Go 1.26 and
+golangci-lint 2.11.3. Trying the tools changed the first mapping in five points:
+
+*   `golines` counts a tab as one character (`tab-len: 1`), as `scripts/wrapping.sh` counts it;
+    by its default, a line of code indented by tabs would be held to a width other than its
+    comments.
+*   `testpackage` skips no file (`skip-regexp: ^$`): by its default it lets `export_test.go` open
+    a package for its tests.
+*   `wrapcheck` passes over the errors of the project's own packages (`ignore-package-globs`): by
+    its default it asks for an error of an interface of the same package to be wrapped again.
+*   `gochecksumtype` reports a type switch that misses a state even with a `default` case
+    (`default-signifies-exhaustive: false`), as `exhaustive` does by its default.
+*   The imports are kept in their two blocks by `gci`, not by `goimports`, which only sorts within
+    the blocks as they are written and leaves the standard library split over several.
+
+`gocyclo` counts the branches rather than `gocognit`, since it counts as `C901` of ruff does, with
+its limit of 10; `funlen` counts the statements with the limit of `PLR0915`, 50, and the lines with
+that of Rust, 100.
