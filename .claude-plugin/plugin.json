@@ -4,5 +4,6 @@
   "author": {
     "name": "Dimajix"
   },
-  "repository": "git@gitlab.dimajix.net:dimajix/agent-workflows.git"
+  "repository": "git@gitlab.dimajix.net:dimajix/agent-workflows.git",
+  "license": "Apache-2.0"
 }

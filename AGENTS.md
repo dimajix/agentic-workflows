@@ -1,6 +1,9 @@
-# Agent Guidelines
+# Agent Guidelines: agent-workflows
 
-> **TODO (issue 01):** Name the project in the heading and say in two or three sentences what it is.
+agent-workflows is the source of the rules of how we work together with coding agents, and of what
+brings them into every project: the managed files in `managed/`, the program `bin/agent-workflows`
+that installs and updates them, and the Claude Code plugin whose skill `setup` sets a project up.
+It is a project under its own rules: its managed files are links to their sources.
 
 This file says what holds for this project alone. What holds for every project is in
 [dev/agent-workflows/](dev/agent-workflows/): read [WORKFLOW.md](dev/agent-workflows/WORKFLOW.md) -
@@ -17,6 +20,8 @@ change something, read the document on its subject:
 |---|---|
 | any code | [CODING.md](dev/agent-workflows/CODING.md) and the [rules of this project](#rules-of-this-project) |
 | the parts of the project, which part owns what | [ARCHITECTURE.md](dev/ARCHITECTURE.md) |
+| a module of a language | its document, [managed/python/dev/agent-workflows/python.md](managed/python/dev/agent-workflows/python.md) or [managed/rust/dev/agent-workflows/rust.md](managed/rust/dev/agent-workflows/rust.md) |
+| the skill that sets a project up | [skills/setup/SKILL.md](skills/setup/SKILL.md) and its templates |
 | issues: their fields, keeping them, opening one | [issues/README.md](issues/README.md) |
 
 ## Issues
@@ -40,24 +45,59 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 
 | Check | Command | In the pre-commit hook |
 |---|---|---|
-| The tests | `tests/agent-workflows.sh`, which runs ruff by `uvx`, and cargo with clippy of Rust 1.85 or later | no - they are run before every report |
-| The layout of the code | TODO (issue 01) | yes, when code is part of the commit |
-| The linter | TODO (issue 01) | yes, when code or its configuration is part of the commit |
+| The tests | `tests/agent-workflows.sh` | no - they are run before every report |
+| The linter | `scripts/shellcheck.sh` | yes, on the shell scripts the commit adds or changes (`50-checks`) |
+| The plugin | `claude plugin validate .` | no - it needs Claude Code |
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
 
-> **TODO (issue 01):** The commands of the language, for example `cargo test`,
-> `cargo fmt --all --check` and `cargo clippy --workspace --all-targets -- -D warnings` for Rust;
-> `pytest`, `ruff format --check` and `ruff check` for Python; `go test ./...`, `gofmt -l .` and
-> `go vet ./...` for Go. Add the formatter and the linter as a part of the hook,
-> `.githooks/pre-commit.d/50-checks`.
+*   **The tests** need uv, which runs ruff for the module `python`, and cargo with clippy, of Rust
+    1.85 or later, for the module `rust`; a test fails, not skips, without them.
+*   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
+    that `CLAUDE.md` at its top is not loaded, which is this repository's own; that it has no
+    icon; and that its `repository` is no `https://` address, since it is the address of git the
+    plugin is installed from. Any other warning is looked at.
+*   **The layout of the code** has no check: there is no formatter for POSIX shell in use.
+*   **This repository has no `.agent-workflows`**, so `scripts/managed-files.sh` finds nothing to
+    compare here; its managed files are links, which cannot fall behind.
 
 ## Rules of this project
 
-> **TODO (issue 01):** Name the language of the project, and give each rule of
-> [CODING.md](dev/agent-workflows/CODING.md) that depends on the language its form in it - the error
-> types, the logging library, how visibility is narrowed, where tests and shared fixtures live -,
-> with an example from the code once there is one. A rule of CODING.md that does not apply is named
-> here as not applying. Then the rules that hold for this project alone; they get a document of
-> their own in `dev/` once they outgrow this section.
+The code is POSIX shell (`#!/bin/sh`) with `awk`, and has no language module; the rules of
+[CODING.md](dev/agent-workflows/CODING.md) take this form in it:
+
+*   **Portable.** Scripts run with any POSIX `sh` and `awk` - dash, bash, busybox, the BSDs and
+    macOS: no bashisms, no options of GNU tools alone. `sed -i` is not used; a file is rewritten
+    through a temporary one.
+*   **Errors end the script.** Every script begins with `set -eu`, `bin/agent-workflows` with
+    `set -euf`. A failure that is expected is told apart by `if`, `||` or the exit status, and
+    named on standard error, beginning with what it is about - the program, or the file at fault
+    (`agent-workflows: …`, `issues/areas: …`); a check names every finding with its file -
+    `file:line: what` where it has a line -, and fails if there is one.
+*   **Module docs.** Every script begins, after its first line, with a comment whose first sentence
+    names its responsibility, followed by how it is called and what it does in detail. Every
+    function of the shell has a comment that says what it does, but a test, whose name says what
+    it shows.
+*   **Visibility** does not apply: a script has no interface beyond its arguments, its output and
+    its exit status, which its comment describes.
+*   **Logging** does not apply: a script prints what it did, what it found and what failed, as
+    its comment says, and nothing else.
+*   **Paths** are passed on whole, as [CODING.md](dev/agent-workflows/CODING.md#checks) says: by
+    NUL to `xargs -0`, or read from git with `core.quotePath=false` and split at line breaks alone,
+    never split at white space.
+*   **ShellCheck stays silent.** Where it is wrong for a case, the case is silenced on that command
+    alone, by `# shellcheck disable=<code> # <reason>` before it. The one exception is `SC2329` in
+    `tests/agent-workflows.sh`, silenced for the whole file before its first command: every test
+    is a function that `run` calls by its name, which ShellCheck takes for one never called.
+
+The rules that hold for this project alone:
+
+*   **A managed file is changed in `managed/`**, its source; the link to it in this repository
+    changes with it. A new managed file gets its link here, if this repository uses its module.
+*   **What a project has to keep in a file of its own is named in the document of its module,** and
+    a configuration is managed only where the project's own can extend it, as `pyproject.toml`
+    extends `ruff.toml`.
+*   **The tests try what a project gets**, each in a project of its own: `bin/agent-workflows`, the
+    hook and its parts, and the settings the documents of the modules name, with the tools they are
+    written for.

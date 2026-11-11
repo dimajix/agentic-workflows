@@ -49,6 +49,14 @@ managed files, such as `40-python` for the formatter, the linter and the type ch
 the project adds its own, such as `50-checks` for those of a language without a module, or checks
 of the project alone.
 
+A part that hands the paths of a commit to a check passes them separated by NUL
+(`git diff --cached --name-only -z … | xargs -0 …`), so that a path with a space or a letter beyond
+ASCII reaches the check whole, and only if there is one (`git diff --cached --quiet …` before it):
+on empty input, xargs runs the check without arguments on some systems and not at all on others. A
+script that lists paths itself reads them with `git -c core.quotePath=false` and splits them at
+line breaks alone; a path holding a line break, a double quote or a backslash, which git quotes even
+so, it passes over.
+
 The checks of a project - the tests, the layout of the code, the linter, the wrapping of prose and
 any of its own - are named in its `AGENTS.md`, each with its command and whether the pre-commit hook
 runs it.

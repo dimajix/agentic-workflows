@@ -218,3 +218,15 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
   project's as `clippy.toml` is, with `use_small_heuristics = "Max"`, so that code fills the width
   comments are wrapped to; `40-rust` runs rustfmt and clippy each on what it reads, as Caelumora's
   hook does, whose checks of its crates stay its own.
+- **2026-11-11** — Step 6: this repository as a project of its own. `README.md` says what
+  agent-workflows is and how it is installed - the marketplace `dimajix` added from its git URL, the
+  plugin installed from it, which a test with the pushed branch confirmed, its program keeping the
+  link `managed/core/CLAUDE.md` -, and how it is used without Claude Code; `AGENTS.md` names its
+  checks and its rules, those of POSIX shell among them; `dev/ARCHITECTURE.md` draws its concepts,
+  how they work together and its principles. Decided with the maintainer: the license is Apache-2.0;
+  ShellCheck is the linter of its code, run by `scripts/shellcheck.sh` and the part of the hook
+  `50-checks`; `claude plugin validate .` is a check, outside the hook. ShellCheck found that the
+  parts of the hook and the scripts split the paths they pass on at white space, and that git quotes
+  a path with a letter beyond ASCII: a file with a space went unchecked, one with an umlaut failed
+  the hook. They now pass paths separated by NUL, or read them with `core.quotePath=false` and split
+  them at line breaks alone, as `CODING.md` now says for the parts of every project.

@@ -12,8 +12,9 @@
 # the sources of the managed files, in managed/<module>/, and the templates of a skill, in
 # skills/<skill>/templates/, are checked as the files they become.
 # Without files, it checks what is changed against HEAD: the lines added or changed, and untracked
-# files whole. With files, it checks those of them the rules cover, whole, and passes over the
-# others.
+# files whole; it reads their paths from git, which quotes a path holding a line break, a double
+# quote or a backslash, and such a path is not checked. With files, it checks those of them the
+# rules cover, whole, and passes over the others.
 #
 # In a Markdown document every line counts; in a source file only the lines that begin with a
 # comment marker, and the lines of a docstring, since the formatter keeps the code; a comment after
@@ -76,15 +77,22 @@ covered_only() {
 # What is checked: `file:line` for one line, `file:*` for a whole file.
 if [ $# -eq 0 ]; then
     cd "$top"
-    git diff -U0 --no-color HEAD | awk '
-        /^\+\+\+ / { file = substr($0, 7); if ($2 == "/dev/null") file = ""; next }
+    # A path with a space ends in a tab in the header of a diff, which is not part of it; the
+    # prefix is given, since a setting of git may change or drop it.
+    git -c core.quotePath=false diff -U0 --no-color --dst-prefix=b/ HEAD | awk '
+        /^\+\+\+ / {
+            file = substr($0, 7); sub(/\t$/, "", file)
+            if ($2 == "/dev/null") file = ""
+            next
+        }
         /^@@/ && file != "" {
             match($0, /\+[0-9]+(,[0-9]+)?/)
             n = split(substr($0, RSTART + 1, RLENGTH - 1), range, ",")
             count = n > 1 ? range[2] : 1
             for (i = 0; i < count; i++) print file ":" range[1] + i
         }' | covered_only >"$checked"
-    git ls-files --others --exclude-standard | sed 's/$/:*/' | covered_only >>"$checked"
+    git -c core.quotePath=false ls-files --others --exclude-standard | sed 's/$/:*/' \
+        | covered_only >>"$checked"
 else
     for file in "$@"; do
         dir=$(cd "$(dirname "$file")" && pwd -P)
@@ -93,7 +101,13 @@ else
     done >"$checked"
 fi
 [ -s "$checked" ] || exit 0
-set -- $(sed 's/:[^:]*$//' "$checked" | sort -u)
+files=$(sed 's/:[^:]*$//' "$checked" | sort -u)
+set --
+while IFS= read -r file; do
+    if [ -n "$file" ]; then set -- "$@" "$file"; fi
+done <<EOF
+$files
+EOF
 
 # In the C locale every awk counts bytes; each UTF-8 sequence is replaced by one character before
 # anything is counted, so that lengths and positions are characters.

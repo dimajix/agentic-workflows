@@ -7,6 +7,7 @@
 #
 # Every test is printed as `ok - <name>` or `FAILED - <name>: <what>`, and the script fails if one
 # failed.
+# shellcheck disable=SC2329 # every test is a function that `run` calls by its name
 set -eu
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
@@ -438,6 +439,22 @@ the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
         || fail "a tuple binding across lines was committed"
     grep -q "long.rs:2: across 2 lines" "$work/refusal" || fail "$(cat "$work/refusal")"
     git rm -q --cached long.rs
+    mkdir "sub dir"
+    printf 'use std::fmt;\n\nuse std::io;\n\nfn f() {\n    let (a, b) =\n        (1, 2);\n}\n' \
+        >"sub dir/Übersicht.rs"
+    git add "sub dir"
+    ! PATH="$work/cargo-stub:$PATH" git commit -q -m spaced 2>"$work/refusal" \
+        || fail "a tuple binding across lines in a path with a space was committed"
+    grep -qxF "sub dir/Übersicht.rs:6: across 2 lines" "$work/refusal" \
+        || fail "$(cat "$work/refusal")"
+    scripts/tuple-bindings.sh >"$work/found" || true
+    grep -qxF "sub dir/Übersicht.rs:6: across 2 lines" "$work/found" \
+        || fail "without files, the path is not checked for bindings: $(cat "$work/found")"
+    scripts/import-blocks.sh >"$work/found" || true
+    grep -qxF "sub dir/Übersicht.rs:3: the imports are split" "$work/found" \
+        || fail "without files, the path is not checked for imports: $(cat "$work/found")"
+    git rm -q -r --cached "sub dir"
+    rm -r "sub dir"
     rm -f "$work/calls"
     fmt="fmt --all --check"
     clippy="clippy --workspace --all-targets --quiet -- -D warnings"
@@ -458,6 +475,50 @@ the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
     done
 }
 
+a_path_with_a_space_or_an_umlaut_is_checked_whole() {
+    project paths
+    "$repo/bin/agent-workflows" install >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir docs
+    long=$(printf 'word %.0s' $(seq 30))
+    for path in "docs/my notes.md" "docs/Übersicht.md"; do
+        printf '# Notes\n\n%s\n' "$long" >"$path"
+        scripts/wrapping.sh >"$work/found" || true
+        grep -qxF "$path:3: 150 characters" "$work/found" \
+            || fail "an untracked $path is not checked: $(cat "$work/found")"
+        git add "$path"
+        ! git commit -q -m "$path" 2>"$work/refusal" || fail "$path was committed"
+        grep -qxF "$path:3: 150 characters" "$work/refusal" || fail "$(cat "$work/refusal")"
+        printf '# Notes\n\nShort.\n' >"$path"
+        git add "$path"
+        git commit -q -m "$path" || fail "the commit of $path was refused"
+        printf '%s\n' "$long" >>"$path"
+        scripts/wrapping.sh >"$work/found" || true
+        grep -qxF "$path:4: 150 characters" "$work/found" \
+            || fail "a change of $path is not checked: $(cat "$work/found")"
+        git checkout -q -- "$path"
+    done
+}
+
+a_commit_that_only_deletes_calls_no_check_without_paths() {
+    project deletion
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    mkdir docs "$work/deletion-stub"
+    printf '#!/bin/sh\n' >"$work/deletion-stub/cargo"
+    chmod +x "$work/deletion-stub/cargo"
+    printf '# Notes\n\nShort.\n' >docs/notes.md
+    printf 'use std::fmt;\n\nuse std::io;\n' >split.rs
+    echo "fn gone() {}" >gone.rs
+    git add -A
+    git commit -q --no-verify -m files
+    # What a check would find if it were called without paths, and checked everything.
+    printf '%s\n' "$(printf 'word %.0s' $(seq 30))" >>docs/notes.md
+    git rm -q gone.rs
+    PATH="$work/deletion-stub:$PATH" git commit -q -m deletion 2>"$work/refusal" \
+        || fail "a commit that only deletes was refused: $(cat "$work/refusal")"
+}
+
 run an_install_writes_core_and_records_it
 run an_install_with_issues_brings_them
 run an_unknown_module_is_refused
@@ -476,6 +537,8 @@ run an_update_takes_no_arguments_and_needs_an_install
 run the_hook_runs_the_parts_of_the_project_in_order_and_stops_at_a_failure
 run the_hook_refuses_a_part_that_is_not_executable
 run the_areas_of_issues_are_the_projects
+run a_path_with_a_space_or_an_umlaut_is_checked_whole
+run a_commit_that_only_deletes_calls_no_check_without_paths
 run an_install_with_python_brings_it
 run the_ruff_settings_of_python_hold_in_a_project
 run the_hook_part_of_python_runs_the_tools_when_code_is_committed

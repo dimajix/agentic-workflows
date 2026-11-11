@@ -3,7 +3,8 @@
 # tuple bindings and the imports keep the rules of dev/agent-workflows/rust.md. rustfmt runs
 # whenever Rust code or its configuration is part of a commit, clippy whenever Rust code, a Cargo
 # manifest or its configuration is, both on the working tree, so that changes that are not staged
-# count too; the scripts check the Rust files the commit adds or changes.
+# count too; the scripts check the Rust files the commit adds or changes, their paths passed
+# separated by NUL, so that none is split or quoted.
 set -eu
 
 if ! git diff --cached --quiet -- '*.rs' rustfmt.toml; then
@@ -14,8 +15,12 @@ if ! git diff --cached --quiet -- '*.rs' '*Cargo.toml' Cargo.lock clippy.toml; t
     cargo clippy --workspace --all-targets --quiet -- -D warnings
 fi
 
-committed=$(git diff --cached --name-only --diff-filter=ACMR -- '*.rs')
-if [ -n "$committed" ]; then
-    scripts/tuple-bindings.sh $committed
-    scripts/import-blocks.sh $committed
+# The Rust files the commit adds or changes, their paths separated by NUL.
+committed() {
+    git diff --cached --name-only -z --diff-filter=ACMR -- '*.rs'
+}
+
+if ! git diff --cached --quiet --diff-filter=ACMR -- '*.rs'; then
+    committed | xargs -0 scripts/tuple-bindings.sh
+    committed | xargs -0 scripts/import-blocks.sh
 fi

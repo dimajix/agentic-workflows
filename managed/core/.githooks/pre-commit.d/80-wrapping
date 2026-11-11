@@ -2,10 +2,10 @@
 # A part of the pre-commit hook: prose is wrapped by the rules of dev/agent-workflows/CODING.md.
 # `scripts/wrapping.sh` must find no line too long, and none beginning with a dash, in the files a
 # commit adds or changes that the rules cover, read whole from the working tree; files the commit
-# leaves out are not checked.
+# leaves out are not checked. The paths are passed separated by NUL, so that none is split or
+# quoted.
 set -eu
 
-committed=$(git diff --cached --name-only --diff-filter=ACMR)
-if [ -n "$committed" ]; then
-    scripts/wrapping.sh $committed
+if ! git diff --cached --quiet --diff-filter=ACMR; then
+    git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 scripts/wrapping.sh
 fi

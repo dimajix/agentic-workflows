@@ -6,21 +6,31 @@
 #
 #   tuple-bindings.sh [file...]
 #
-# Without files, it checks every Rust file of the repository; with files, those of them that are
-# Rust files, and names any other on stderr. A binding is a `let` at the beginning of its line whose
-# pattern is a tuple, followed - after a type, if one is given - by a tuple of two parts or more and
-# a `;`, on as many lines as it takes, comments and string literals - raw ones too - stepped over; a
-# `let … else` matches a pattern instead, and is left alone. Whether the values belong together is
-# no script's to judge: only the length is checked. Characters are counted, not bytes. Every binding
-# found is printed as `file:line: 112 characters` or `file:line: across 3 lines`, and the script
-# fails if there is one.
+# Without files, it checks every Rust file of the repository - but one whose path holds a line
+# break, a double quote or a backslash, which git quotes, and which it passes over -; with files,
+# those of them that are Rust files, and names any other on stderr. A binding is a `let` at the
+# beginning of its line whose pattern is a tuple, followed - after a type, if one is given - by a
+# tuple of two parts or more and a `;`, on as many lines as it takes, comments and string literals -
+# raw ones too - stepped over; a `let … else` matches a pattern instead, and is left alone. Whether
+# the values belong together is no script's to judge: only the length is checked. Characters are
+# counted, not bytes. Every binding found is printed as `file:line: 112 characters` or
+# `file:line: across 3 lines`, and the script fails if there is one.
 set -eu
 
 max=100
 
 if [ $# -eq 0 ]; then
     cd "$(git rev-parse --show-toplevel)"
-    set -- $(git ls-files -- '*.rs')
+    files=$(git -c core.quotePath=false ls-files -- '*.rs')
+    set --
+    while IFS= read -r file; do
+        case "$file" in
+            '' | '"'*) ;;
+            *) set -- "$@" "$file" ;;
+        esac
+    done <<EOF
+$files
+EOF
 else
     for file in "$@"; do
         shift
@@ -35,6 +45,7 @@ fi
 # In the C locale every awk counts bytes; each UTF-8 sequence is replaced by one character before
 # anything is counted, so that lengths and positions are characters. A file is read as one text,
 # `text` of `size` characters, its line `n` beginning at `start[n]`.
+# shellcheck disable=SC1003 # the quote and the backslash that follow are the awk program's
 LC_ALL=C awk -v max="$max" '
 # The position after a comment, a string or a character literal at `p`, or `p` itself if none
 # begins there - a quote that begins a lifetime.

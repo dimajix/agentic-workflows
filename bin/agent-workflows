@@ -39,6 +39,7 @@ cd "$top"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 
+# Ends the program with the message `$1`.
 fail() {
     echo "agent-workflows: $1" >&2
     exit 1
@@ -138,7 +139,9 @@ case "${1:-}" in
         before=$(recorded)
         # The names are split at white space, which no name of a module holds; `-f` keeps a pattern
         # among them from being expanded.
+        # shellcheck disable=SC2086 # split on purpose, as above
         check_modules $modules
+        # shellcheck disable=SC2086 # split on purpose, as above
         write $modules
         after=$(recorded)
         echo "$before" | while IFS= read -r path; do

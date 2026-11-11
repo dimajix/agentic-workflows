@@ -1,13 +1,27 @@
-# TODO (issue 01): Project name
+# agent-workflows
 
-> **TODO (issue 01):** Describe the project here: what it is, what it is for and for whom, its main
-> features, how to build, test and run it, and its license.
+How we work together with coding agents, the same in every project: the rules - the goal, the
+principles of design, the workflow of every change, the rules of code -, the scripts and the parts
+of a pre-commit hook that check them, and a Claude Code plugin that sets a project up with them.
+The rules are copied into every project, so that every agent and every person reads them there -
+Claude Code, Cursor, Cline, Codex -, and kept in step from this repository.
+
+What a project takes from here is its *managed files*: they are written by the program
+`agent-workflows`, recorded in the project's `.agent-workflows`, and never edited in the project -
+the pre-commit hook refuses a commit that changes one. Everything else in the project is its own,
+above all its `AGENTS.md`, which says what holds for this project alone. Besides `core`, which every
+project has, a project chooses modules:
+
+*   **`issues`** - the issues as files in the repository, with overviews generated from them.
+*   **`python`** - the rules of Python, the settings of ruff, and the part of the hook that runs
+    ruff and mypy by uv.
+*   **`rust`** - the rules of Rust, the scripts that check the imports and the tuple bindings, and
+    the part of the hook that runs them with rustfmt and clippy.
 
 ## Documentation
 
-- **[dev/ARCHITECTURE.md](dev/ARCHITECTURE.md)**: The overall picture for working on the code - the
-  parts of the project, how they work together, and the principles of the design -, with the
-  detailed documents in [dev/](dev/).
+- **[dev/ARCHITECTURE.md](dev/ARCHITECTURE.md)**: The overall picture for working on the repository:
+  its parts, its concepts, how they work together, and the principles of its design.
 - **[AGENTS.md](AGENTS.md)**: The entry point for coding agents; how we work together is in
   [dev/agent-workflows/WORKFLOW.md](dev/agent-workflows/WORKFLOW.md), for agents and contributors
   alike.
@@ -15,24 +29,68 @@
   [issues/OPEN.md](issues/OPEN.md) those still open. The reasoning is in
   `issues/<number>-<slug>.md`, how issues are kept in [issues/README.md](issues/README.md).
 
-## Getting Started
+## Using it
+
+### With Claude Code
+
+Add the marketplace `dimajix` and install the plugin from it, once per machine:
+
+```bash
+claude plugin marketplace add git@gitlab.dimajix.net:dimajix/agent-workflows.git
+claude plugin install agent-workflows@dimajix
+```
+
+Then, in the repository of a project, new or existing, run the skill `/agent-workflows:setup`. For a
+new project it asks about the project and writes its files from the answers; for an existing one it
+first puts a plan before you of what becomes of its rules, documents and checks. While the plugin is
+enabled, the program `agent-workflows` is on the path of Claude Code's Bash tool.
+
+To bring a project the current rules, update the plugin:
+
+```bash
+claude plugin marketplace update dimajix
+claude plugin update agent-workflows@dimajix
+```
+
+and then, in Claude Code in the project, have its managed files updated by `agent-workflows update`,
+which is on the path of the Bash tool there.
+
+### Without Claude Code
+
+The program works on its own. Clone this repository, and run it in the repository of a project,
+with the modules the project chooses:
+
+```bash
+path/to/agent-workflows/bin/agent-workflows install issues python
+```
+
+It writes the managed files, records them and enables the hooks. The files the project owns are then
+written by hand: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md` and
+`.githooks/pre-commit.d/50-checks` from the templates in
+[skills/setup/templates/](skills/setup/templates/), and what the document of a language module asks
+of the project's own configuration, such as the lines of `pyproject.toml`. Later,
+`bin/agent-workflows update` of a current clone brings the project the current managed files.
+
+## Working on the repository
 
 ### Prerequisites
 
-TODO (issue 01): the language, its tools and their versions.
+*   A POSIX shell, `awk` and git, which the program, the scripts and the hooks need.
+*   [ShellCheck](https://www.shellcheck.net/) 0.11 or later, the linter of the shell scripts.
+*   For the tests: [uv](https://docs.astral.sh/uv/), which runs ruff for the module `python`, and
+    cargo with clippy, of Rust 1.85 or later, for the module `rust`.
+*   For validating the plugin: Claude Code.
 
-### Building the Project
+### Running the checks
 
-TODO (issue 01): the command that builds the project.
+```bash
+tests/agent-workflows.sh
+scripts/shellcheck.sh
+claude plugin validate .
+```
 
-### Running Tests
-
-TODO (issue 01): the command that runs the tests.
-
-### Working on the Repository
-
-The pre-commit hook in `.githooks` keeps the issue overviews up to date and checks every commit
-(see [AGENTS.md](AGENTS.md#checks)). Enable it once per clone:
+The other checks, and which of them the pre-commit hook runs, are listed in
+[AGENTS.md](AGENTS.md#checks). Enable the hook once per clone:
 
 ```bash
 git config core.hooksPath .githooks
@@ -40,4 +98,4 @@ git config core.hooksPath .githooks
 
 ## License
 
-TODO (issue 01): the license of the project.
+agent-workflows is licensed under the [Apache License 2.0](LICENSE).
