@@ -1,6 +1,6 @@
 # 06 — The wrapping check chooses shell scripts by their path, not by their first line
 
-**Status:** in progress
+**Status:** done
 **Type:** bug
 **Priority:** low
 **Area:** Tooling and process
@@ -55,3 +55,6 @@ from `CODING.md` and `shell.md`. Since the first line is read now, the check wit
 decides once for all changed lines of a file. A test tries a script outside `bin/`, tracked, by the
 line it changes, one named `x.bash`, one in `bin/` and a hook, a script given from its directory,
 and a file without `#!`, which is passed over.
+
+**2026-11-11.** Done. `scripts/wrapping.sh` and `scripts/check-shell.sh` take the same files for
+shell scripts, and no document names paths for the scripts whose comments are checked.
