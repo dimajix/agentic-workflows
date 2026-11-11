@@ -8,8 +8,9 @@ It is a project under its own rules: its managed files are links to their source
 This file says what holds for this project alone. What holds for every project is in
 [dev/agent-workflows/](dev/agent-workflows/): read [WORKFLOW.md](dev/agent-workflows/WORKFLOW.md) -
 the goal, the principles of design, the workflow and how we work together - in full before any
-work, and [CODING.md](dev/agent-workflows/CODING.md) with the
-[rules of this project](#rules-of-this-project) before any work on code.
+work, and [CODING.md](dev/agent-workflows/CODING.md) with
+[shell.md](dev/agent-workflows/shell.md) and the [rules of this project](#rules-of-this-project)
+before any work on code.
 
 ## Documentation
 
@@ -18,9 +19,9 @@ change something, read the document on its subject:
 
 | When you work on ... | read |
 |---|---|
-| any code | [CODING.md](dev/agent-workflows/CODING.md) and the [rules of this project](#rules-of-this-project) |
+| any code | [CODING.md](dev/agent-workflows/CODING.md), [shell.md](dev/agent-workflows/shell.md) and the [rules of this project](#rules-of-this-project) |
 | the parts of the project, which part owns what | [ARCHITECTURE.md](dev/ARCHITECTURE.md) |
-| a module of a language | its document, [managed/python/dev/agent-workflows/python.md](managed/python/dev/agent-workflows/python.md), [managed/rust/dev/agent-workflows/rust.md](managed/rust/dev/agent-workflows/rust.md) or [managed/go/dev/agent-workflows/go.md](managed/go/dev/agent-workflows/go.md) |
+| a module of a language | its document, [managed/python/dev/agent-workflows/python.md](managed/python/dev/agent-workflows/python.md), [managed/rust/dev/agent-workflows/rust.md](managed/rust/dev/agent-workflows/rust.md), [managed/go/dev/agent-workflows/go.md](managed/go/dev/agent-workflows/go.md) or [managed/shell/dev/agent-workflows/shell.md](managed/shell/dev/agent-workflows/shell.md) |
 | the skill that sets a project up | [skills/setup/SKILL.md](skills/setup/SKILL.md) and its templates |
 | issues: their fields, keeping them, opening one | [issues/README.md](issues/README.md) |
 
@@ -46,51 +47,30 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | Check | Command | In the pre-commit hook |
 |---|---|---|
 | The tests | `tests/agent-workflows.sh` | no - they are run before every report |
-| The linter | `scripts/shellcheck.sh` | yes, on the shell scripts the commit adds or changes (`50-checks`) |
+| The layout of the code and the linter | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
 | The plugin | `claude plugin validate .` | no - it needs Claude Code |
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
 
 *   **The tests** need uv, which runs ruff for the module `python`, cargo with clippy, of Rust
-    1.85 or later, for the module `rust`, and Go 1.21 or later with golangci-lint 2.11 or later
-    for the module `go`; a test fails, not skips, without them.
+    1.85 or later, for the module `rust`, Go 1.21 or later with golangci-lint 2.11 or later for
+    the module `go`, and ShellCheck 0.11 or later with shfmt 3.7 or later for the module `shell`;
+    a test fails, not skips, without them.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
     that `CLAUDE.md` at its top is not loaded, which is this repository's own; that it has no
     icon; and that its `repository` is no `https://` address, since it is the address of git the
     plugin is installed from. Any other warning is looked at.
-*   **The layout of the code** has no check: there is no formatter for POSIX shell in use.
 *   **This repository has no `.agent-workflows`**, so `scripts/managed-files.sh` finds nothing to
     compare here; its managed files are links, which cannot fall behind.
 
 ## Rules of this project
 
-The code is POSIX shell (`#!/bin/sh`) with `awk`, and has no language module; the rules of
-[CODING.md](dev/agent-workflows/CODING.md) take this form in it:
-
-*   **Portable.** Scripts run with any POSIX `sh` and `awk` - dash, bash, busybox, the BSDs and
-    macOS: no bashisms, no options of GNU tools alone. `sed -i` is not used; a file is rewritten
-    through a temporary one.
-*   **Errors end the script.** Every script begins with `set -eu`, `bin/agent-workflows` with
-    `set -euf`. A failure that is expected is told apart by `if`, `||` or the exit status, and
-    named on standard error, beginning with what it is about - the program, or the file at fault
-    (`agent-workflows: …`, `issues/areas: …`); a check names every finding with its file -
-    `file:line: what` where it has a line -, and fails if there is one.
-*   **Module docs.** Every script begins, after its first line, with a comment whose first sentence
-    names its responsibility, followed by how it is called and what it does in detail. Every
-    function of the shell has a comment that says what it does, but a test, whose name says what
-    it shows.
-*   **Visibility** does not apply: a script has no interface beyond its arguments, its output and
-    its exit status, which its comment describes.
-*   **Logging** does not apply: a script prints what it did on standard output, and what it found
-    and what failed on standard error - a finding is why a check fails -, and nothing else.
-*   **Paths** are passed on whole, as [CODING.md](dev/agent-workflows/CODING.md#checks) says: by
-    NUL to `xargs -0`, or read from git with `core.quotePath=false` and split at line breaks alone,
-    never split at white space.
-*   **ShellCheck stays silent.** Where it is wrong for a case, the case is silenced on that command
-    alone, by `# shellcheck disable=<code> # <reason>` before it. The one exception is `SC2329` in
-    `tests/agent-workflows.sh`, silenced for the whole file before its first command: every test
-    is a function that `run` calls by its name, which ShellCheck takes for one never called.
+The code is POSIX shell (`#!/bin/sh`) with `awk`, under the module `shell`: the rules of
+[CODING.md](dev/agent-workflows/CODING.md) take their form in it as
+[shell.md](dev/agent-workflows/shell.md) says. ShellCheck is silenced for a whole file once:
+`SC2329` in `tests/agent-workflows.sh`, before its first command, since every test is a function
+that `run` calls by its name, which ShellCheck takes for one never called.
 
 The rules that hold for this project alone:
 

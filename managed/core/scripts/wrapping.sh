@@ -51,8 +51,14 @@ trap 'rm -f "$checked"' EXIT
 # Whether the rules cover `path`, relative to the top of the repository.
 is_covered() {
     case "$1" in
-        managed/*/*) is_covered "${1#managed/*/}"; return ;;
-        skills/*/templates/*) is_covered "${1#skills/*/templates/}"; return ;;
+        managed/*/*)
+            is_covered "${1#managed/*/}"
+            return
+            ;;
+        skills/*/templates/*)
+            is_covered "${1#skills/*/templates/}"
+            return
+            ;;
         dev/*.md | docs/*.md | issues/*.md | skills/*.md | .claude/agents/*.md) return 0 ;;
         AGENTS.md | CLAUDE.md | README.md) return 0 ;;
         .githooks/* | .gitattributes | .gitignore) return 0 ;;

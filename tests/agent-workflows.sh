@@ -12,8 +12,9 @@ set -eu
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 # The ruff the settings of the module python are tried with, run by uv, which the tests expect, as
-# they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, and Go
-# 1.21 or later with golangci-lint 2.11 or later for those of the module go.
+# they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, Go 1.21
+# or later with golangci-lint 2.11 or later for those of the module go, and ShellCheck 0.11 or later
+# with shfmt 3.7 or later for the module shell.
 ruff=ruff@0.14.3
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -329,8 +330,8 @@ an_install_with_rust_brings_it() {
     "$repo/bin/agent-workflows" install rust >/dev/null
     [ -f dev/agent-workflows/rust.md ] || fail "rust.md is missing"
     [ ! -e clippy.toml ] || fail "clippy.toml, the project's, was written"
-    for path in scripts/import-blocks.sh scripts/tuple-bindings.sh .githooks/pre-commit.d/40-rust
-    do
+    for path in scripts/import-blocks.sh scripts/tuple-bindings.sh \
+        .githooks/pre-commit.d/40-rust; do
         [ -x "$path" ] || fail "$path is missing or not executable"
     done
     grep -qx "module rust" .agent-workflows || fail "the module is not recorded"
@@ -706,8 +707,7 @@ GO
         "export_test.go:1:.*(testpackage)" "layout.go:4:.*(gci)" "layout.go:13:.*(gofmt)" \
         "rules.go:11:.*(gochecknoglobals)" "rules.go:13:.*(gochecknoinits)" \
         "rules.go:29:.*(exhaustive)" "rules.go:40:.*(errorlint)" "rules.go:44:.*(wrapcheck)" \
-        "long.go:4:.*too long.*(funlen)" "layout.go:17:.*(golines)"
-    do
+        "long.go:4:.*too long.*(funlen)" "layout.go:17:.*(golines)"; do
         grep -q "^store/$expected" "$work/lints" \
             || fail "store/$expected goes unreported: $(cat "$work/lints")"
     done
@@ -753,6 +753,96 @@ the_hook_part_of_go_runs_the_linter_when_code_is_committed() {
     done
 }
 
+an_install_with_shell_brings_it() {
+    project shell
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    [ -f dev/agent-workflows/shell.md ] || fail "shell.md is missing"
+    for path in scripts/check-shell.sh .githooks/pre-commit.d/40-shell; do
+        [ -x "$path" ] || fail "$path is missing or not executable"
+    done
+    grep -qx "module shell" .agent-workflows || fail "the module is not recorded"
+}
+
+the_check_of_shell_takes_the_shell_scripts_alone() {
+    project shellscripts
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    mkdir "sub dir"
+    # shellcheck disable=SC2016 # the scripts are written, not run, here
+    printf '#!/bin/sh\necho $1\n' >"sub dir/my script.sh"
+    # shellcheck disable=SC2016 # the scripts are written, not run, here
+    printf '#!/bin/bash\necho $1\n' >bash.sh
+    ln -s "sub dir/my script.sh" link.sh
+    git add -A
+    scripts/check-shell.sh bash.sh link.sh >"$work/out" 2>&1 \
+        || fail "what is no shell script, or a link, was checked: $(cat "$work/out")"
+    ! scripts/check-shell.sh "sub dir/my script.sh" >"$work/out" 2>"$work/found" \
+        || fail "a finding passed"
+    [ ! -s "$work/out" ] || fail "a finding went to standard output: $(cat "$work/out")"
+    grep -q "^sub dir/my script.sh:2:[0-9]*: .*SC2086" "$work/found" \
+        || fail "the finding is not named by its file and line: $(cat "$work/found")"
+    ! scripts/check-shell.sh >"$work/out" 2>"$work/found" || fail "without files, a finding passed"
+    [ "$(grep -c "" "$work/found")" = 1 ] \
+        || fail "without files, not the script alone was checked: $(cat "$work/found")"
+    grep -q "^sub dir/my script.sh:2:[0-9]*: .*SC2086" "$work/found" \
+        || fail "without files, the finding is not named by its path whole: $(cat "$work/found")"
+}
+
+the_layout_of_shell_scripts_is_that_of_shell_md() {
+    project shfmt
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    cat >right.sh <<'SH'
+#!/bin/sh
+if true \
+    && true; then
+    case "$1" in
+        a) : ;;
+    esac
+fi
+SH
+    scripts/check-shell.sh right.sh 2>"$work/found" \
+        || fail "a script laid out as shell.md says was refused: $(cat "$work/found")"
+    printf '[*]\nindent_style = tab\n' >.editorconfig
+    scripts/check-shell.sh right.sh 2>"$work/found" \
+        || fail "the .editorconfig of the project changed the layout: $(cat "$work/found")"
+    printf '#!/bin/sh\nif true; then\n  :\nfi\n' >indented.sh
+    cat >case.sh <<'SH'
+#!/bin/sh
+case "$1" in
+a) : ;;
+esac
+SH
+    printf '#!/bin/sh\ntrue &&\n    true\n' >broken.sh
+    # A shell script by its first line, which shfmt would take for Bash by its name.
+    printf '#!/bin/sh\na=(1 2)\n' >array.bash
+    ! scripts/check-shell.sh array.bash 2>"$work/found" || fail "an array in sh passed"
+    grep -q "arrays are a bash" "$work/found" \
+        || fail "shfmt did not take the script for POSIX sh: $(cat "$work/found")"
+    for path in indented.sh case.sh broken.sh; do
+        ! scripts/check-shell.sh "$path" 2>"$work/found" || fail "$path, laid out otherwise, passed"
+        grep -q "^--- $path" "$work/found" || fail "the layout is not shown: $(cat "$work/found")"
+    done
+}
+
+the_hook_part_of_shell_refuses_a_script_with_a_finding() {
+    project shellhook
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    echo "More." >>README.md
+    git add README.md
+    git commit -q -m prose || fail "a commit without scripts was refused"
+    mkdir "sub dir"
+    # shellcheck disable=SC2016 # the scripts are written, not run, here
+    printf '#!/bin/sh\necho $1\n' >"sub dir/my script.sh"
+    git add "sub dir"
+    ! git commit -q -m finding 2>"$work/refusal" || fail "a script with a finding was committed"
+    grep -q "SC2086" "$work/refusal" || fail "the finding is not named: $(cat "$work/refusal")"
+    # shellcheck disable=SC2016 # the script is written, not run, here
+    printf '#!/bin/sh\necho "$1"\n' >"sub dir/my script.sh"
+    git add "sub dir"
+    git commit -q -m fixed 2>"$work/refusal" || fail "$(cat "$work/refusal")"
+}
+
 a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     project paths
     "$repo/bin/agent-workflows" install >/dev/null
@@ -781,11 +871,13 @@ a_path_with_a_space_or_an_umlaut_is_checked_whole() {
 
 a_commit_that_only_deletes_calls_no_check_without_paths() {
     project deletion
-    "$repo/bin/agent-workflows" install rust >/dev/null
+    "$repo/bin/agent-workflows" install rust shell >/dev/null
     mkdir docs "$work/deletion-stub"
     printf '#!/bin/sh\n' >"$work/deletion-stub/cargo"
     chmod +x "$work/deletion-stub/cargo"
     printf '# Notes\n\nShort.\n' >docs/notes.md
+    # shellcheck disable=SC2016 # the script is written, not run, here
+    printf '#!/bin/sh\necho $1\n' >unquoted.sh
     printf 'use std::fmt;\n\nuse std::io;\n' >split.rs
     echo "fn gone() {}" >gone.rs
     git add -A
@@ -826,4 +918,8 @@ run the_hook_part_of_rust_runs_the_tools_and_the_scripts
 run an_install_with_go_brings_it
 run the_settings_of_go_hold_in_a_project
 run the_hook_part_of_go_runs_the_linter_when_code_is_committed
+run an_install_with_shell_brings_it
+run the_check_of_shell_takes_the_shell_scripts_alone
+run the_layout_of_shell_scripts_is_that_of_shell_md
+run the_hook_part_of_shell_refuses_a_script_with_a_finding
 exit "$failed"

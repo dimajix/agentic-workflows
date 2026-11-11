@@ -30,7 +30,10 @@ committed unless the maintainer agrees.
     `dev/agent-workflows/python.md` describes; `rust` the rules of Rust, the scripts that check the
     imports and the tuple bindings, and the part of the hook that runs them with rustfmt and clippy,
     as its `dev/agent-workflows/rust.md` describes; `go` the rules of Go, and the part of the hook
-    that runs golangci-lint, as its `dev/agent-workflows/go.md` describes.
+    that runs golangci-lint, as its `dev/agent-workflows/go.md` describes; `shell` the rules of
+    POSIX shell scripts, and the script and the part of the hook that run ShellCheck and shfmt on
+    them, as its `dev/agent-workflows/shell.md` describes - beside another language module too,
+    for the scripts of a project in another language.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
@@ -38,9 +41,10 @@ committed unless the maintainer agrees.
     `AGENTS.md`, the row on issues in "Documentation", the section "Issues" and the row "The issue
     overviews" in "Checks"; in `README.md`, the entry of `issues/INDEX.md`; in
     `dev/ARCHITECTURE.md`, the entry of `issues/`, the issue overviews in the entry of `.githooks/`,
-    and the line of `issues/README.md` under "Documents". The document of a language module is named
-    in three places, left out without one: in `AGENTS.md`, the row on any code in "Documentation"
-    and "Rules of this project"; in `dev/ARCHITECTURE.md`, its line under "Documents".
+    and the line of `issues/README.md` under "Documents". The document of each language module is
+    named in three places, left out without one: in `AGENTS.md`, the row on any code in
+    "Documentation" and "Rules of this project"; in `dev/ARCHITECTURE.md`, its line under
+    "Documents".
 
 ## Which case it is
 
@@ -61,9 +65,9 @@ repository without a commit, it is the first commit on `main`.
     *   **The language and the layout**: the language or languages, the build tool, and the parts
         of the repository - packages, modules, crates - with what each owns. Where the domain is
         known already, its concepts under their names.
-    *   **The modules**: whether it keeps its issues as files (`issues`), and the module of its
-        language, if there is one.
-    *   **The checks**, as far as a module of its language does not bring them: the commands that
+    *   **The modules**: whether it keeps its issues as files (`issues`), and the module of each
+        of its languages, if there is one - `shell` for its shell scripts, too.
+    *   **The checks**, as far as the modules of its languages do not bring them: the commands that
         build the project, run the tests, the formatter and the linter, and the configuration of
         the formatter and the linter - which lints are turned on to check rules of `CODING.md`.
     *   **The rules of the language**, if no module brings them: each rule of
@@ -77,7 +81,7 @@ repository without a commit, it is the first commit on `main`.
 3.  **The files the project owns.**
     *   `AGENTS.md`, `README.md` and `dev/ARCHITECTURE.md`, from the templates and the answers. A
         section of a template with nothing to say yet is left out rather than kept empty.
-    *   With a language module, what its section "The configuration" asks of the files of the
+    *   With each language module, what its section "The configuration" asks of the files of the
         project: with `python`, the lines of `pyproject.toml`; with `rust`, the lints of the
         `Cargo.toml` of the workspace, `[lints] workspace = true` in that of every crate,
         `clippy.toml` and `rustfmt.toml`; with `go`, `.golangci.yml`, with the path of the module

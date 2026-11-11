@@ -18,6 +18,8 @@ project has, a project chooses modules:
 *   **`rust`** - the rules of Rust, the scripts that check the imports and the tuple bindings, and
     the part of the hook that runs them with rustfmt and clippy.
 *   **`go`** - the rules of Go, and the part of the hook that runs golangci-lint.
+*   **`shell`** - the rules of POSIX shell scripts, and the script and the part of the hook that
+    run ShellCheck and shfmt on them.
 
 ## Documentation
 
@@ -77,7 +79,8 @@ of the project's own configuration, such as the lines of `pyproject.toml`. Later
 ### Prerequisites
 
 *   A POSIX shell, `awk` and git, which the program, the scripts and the hooks need.
-*   [ShellCheck](https://www.shellcheck.net/) 0.11 or later, the linter of the shell scripts.
+*   [ShellCheck](https://www.shellcheck.net/) 0.11 or later, the linter of the shell scripts, and
+    [shfmt](https://github.com/mvdan/sh) 3.7 or later, which lays them out.
 *   For the tests: [uv](https://docs.astral.sh/uv/), which runs ruff for the module `python`,
     cargo with clippy, of Rust 1.85 or later, for the module `rust`, and Go 1.21 or later with
     [golangci-lint](https://golangci-lint.run/) 2.11 or later for the module `go`.
@@ -87,7 +90,7 @@ of the project's own configuration, such as the lines of `pyproject.toml`. Later
 
 ```bash
 tests/agent-workflows.sh
-scripts/shellcheck.sh
+scripts/check-shell.sh
 claude plugin validate .
 ```
 

@@ -18,17 +18,18 @@ from one source, and checked by the project's own pre-commit hook.
     they lie in the project. `core` is the module every project has: the documents of
     `dev/agent-workflows/`, `CLAUDE.md`, the reviewer, the hook and its parts that check the
     managed files and the wrapping. A project chooses the others.
-*   **A language module** - `python`, `rust`, `go` - is a module that gives the rules of `CODING.md`
-    their form in one language: its document `dev/agent-workflows/<language>.md`, the scripts that
-    check what no linter checks, the configuration of its linter where the project's own can extend
-    it, and the part of the hook that runs its tools. What the project has to keep in a file of its
-    own, its document names.
+*   **A language module** - `python`, `rust`, `go`, `shell` - is a module that gives the rules of
+    `CODING.md` their form in one language: its document `dev/agent-workflows/<language>.md`, the
+    scripts that run its tools or check what they do not, the configuration of its linter where
+    the project's own can extend it, and the part of the hook that runs them. What the project has
+    to keep in a file of its own, its document names. A project chooses one for each of its
+    languages, such as `shell` for the scripts beside `rust` for the code.
 *   **The manifest** `.agent-workflows` at the top of a project records its modules and, for every
     managed file, its path and its hash as `git hash-object` gives it.
 *   **A part of the hook** is an executable file in `.githooks/pre-commit.d/`, run by the
     pre-commit hook in the order of their names; each is owned by one module or by the project -
     `10-managed-files` and `80-wrapping` by `core`, `20-issues` by `issues`, `40-python`,
-    `40-rust` and `40-go` by their modules, `50-checks` by the project.
+    `40-rust`, `40-go` and `40-shell` by their modules, `50-checks` by the project.
 
 ## How it works
 
@@ -51,7 +52,9 @@ from one source, and checked by the project's own pre-commit hook.
 *   **A configuration is managed only where the project's own can extend it.** `ruff.toml` is
     managed, since `pyproject.toml` extends it; the settings of mypy, the lints of `Cargo.toml`,
     `clippy.toml`, `rustfmt.toml` and `.golangci.yml` are the project's, and the document of the
-    module names what they hold at least, since their tools read no other file.
+    module names what they hold at least, since their tools read no other file. A setting no
+    project is to change is no configuration at all: the options of shfmt are given by
+    `scripts/check-shell.sh`, so that the layout of shell scripts is the same in every project.
 *   **The mechanics are a program, not a skill.** Installing, updating and checking is done by
     shell scripts that run without Claude Code; the skill holds only what needs the maintainer.
 *   **Every commit is a version.** The plugin names no version, so that a project is brought the
@@ -66,7 +69,7 @@ from one source, and checked by the project's own pre-commit hook.
     [issues/README.md](../issues/README.md)).
 *   **`managed/`** - the sources of the managed files, one directory per module, laid out as the
     files lie in a project: `core`, which every project has, and the modules a project chooses -
-    `issues`, and a *language module* for each language, `python`, `rust` and `go`.
+    `issues`, and a *language module* for each language, `python`, `rust`, `go` and `shell`.
 *   **`bin/agent-workflows`** - the program that installs the managed files of `core` and the
     modules chosen into a project, records them in its `.agent-workflows`, and updates them.
 *   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
@@ -77,11 +80,10 @@ from one source, and checked by the project's own pre-commit hook.
     tool while the plugin is enabled.
 *   **`tests/`** - the tests of `bin/agent-workflows` and of what the modules bring, each in a
     project of its own made for it.
-*   **`scripts/`** - the tools that check the rules, such as `scripts/wrapping.sh`, and
-    `scripts/shellcheck.sh`, which runs the linter of this repository's own code.
+*   **`scripts/`** - the tools that check the rules, such as `scripts/wrapping.sh` and
+    `scripts/check-shell.sh`.
 *   **`.githooks/`** - the pre-commit hook, which runs its parts in `.githooks/pre-commit.d`: the
-    checks above, and keeping the issue overviews up to date; `50-checks`, which runs ShellCheck,
-    is this repository's own. The hook is enabled per clone with
+    checks above, and keeping the issue overviews up to date. The hook is enabled per clone with
     `git config core.hooksPath .githooks`.
 *   **`.claude/agents/`** - the agents Claude Code is given for the workflow of
     [WORKFLOW.md](agent-workflows/WORKFLOW.md#workflow), such as the `reviewer`.
@@ -91,7 +93,7 @@ from one source, and checked by the project's own pre-commit hook.
     point Cursor and Cline to it.
 
 This repository is the source of the managed files, and uses them itself, as a project with the
-module `issues` and no language module. It does not copy them, as a project does, but links them:
+modules `issues` and `shell`. It does not copy them, as a project does, but links them:
 `dev/agent-workflows/`, the scripts, the hooks, the reviewer and the files of `issues/` that are
 managed are links into `managed/`, so that a change to a source is the change to the file, and no
 copy can fall behind. `CLAUDE.md` is the one link the other way: Claude Code resolves the imports of
@@ -108,8 +110,10 @@ a linked `CLAUDE.md` from where the link points, so the file lies at the top and
     tests, and what the checks of a project are for.
 *   [issues/README.md](../issues/README.md) - how the issues are kept: their fields, the overviews
     generated from them, and how one is opened.
+*   [agent-workflows/shell.md](agent-workflows/shell.md) - the rules of shell scripts, which the
+    code of this repository keeps.
 *   [python.md](../managed/python/dev/agent-workflows/python.md),
     [rust.md](../managed/rust/dev/agent-workflows/rust.md) and
-    [go.md](../managed/go/dev/agent-workflows/go.md) - the rules of the language modules, which
-    this repository does not use itself.
+    [go.md](../managed/go/dev/agent-workflows/go.md) - the rules of the other language modules,
+    which this repository does not use itself.
 *   [skills/setup/SKILL.md](../skills/setup/SKILL.md) - how a project is set up, new or existing.
