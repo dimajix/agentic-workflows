@@ -1,0 +1,91 @@
+# Shell
+
+The rules of [CODING.md](CODING.md) in their form in POSIX shell, the same in every project with
+shell scripts, each with what checks it. It is read with CODING.md, whose sections it follows; what
+is not named here holds as CODING.md says. The project names in its `AGENTS.md` what this document
+leaves to it: a silencing of ShellCheck for a whole file.
+
+A shell script is a file whose first line is `#!/bin/sh`, written for any POSIX `sh` and `awk`, and
+checked by ShellCheck 0.11 or later: the codes of its findings change between its versions, and a
+silencing names one. A script of another shell, such as Bash, is not one; its rules are the
+project's, named in its `AGENTS.md`.
+
+## Checks
+
+| Check | Command | In the pre-commit hook |
+|---|---|---|
+| The linter | `scripts/shellcheck.sh` | yes, on the shell scripts the commit adds or changes |
+
+The project names it in the table of checks of its `AGENTS.md`, beside the tests of its scripts, if
+it has any. The part of the hook `.githooks/pre-commit.d/40-shell` runs it. Without files, the
+script checks every shell script git tracks; given files, those of them that are shell scripts. A
+link is passed over, so that a script reached through a link is checked once, at its source.
+
+### The configuration
+
+ShellCheck runs with its defaults. A project may turn on optional checks of its own in a
+`.shellcheckrc` at its top, which ShellCheck finds from the directory of a script upwards; it never
+disables one there.
+
+### What the checks hold
+
+*   **Silenced on the command, with the reason.** Where ShellCheck is wrong for a case, the case is
+    silenced on that command alone, by `# shellcheck disable=<code> # <reason>` before it. A
+    silencing for a whole file stands before its first command, and only where the `AGENTS.md` of
+    the project names it with its reason.
+*   **The layout of the code is the author's:** no formatter is in use.
+*   **What ShellCheck does not see.** The program of `awk` inside a script is a string to it, and
+    the options of the tools a script calls are words: whether a script is portable is the
+    reviewer's to judge.
+
+## Comments and documentation
+
+*   **Module docs.** Every script begins, after its first line, with a comment whose first sentence
+    names its responsibility, followed by how it is called and what it does in detail.
+*   **Functions.** Every function of the shell has a comment that says what it does, but a test,
+    whose name says what it shows.
+*   **Comments** are `#`, and wrapped as CODING.md says. `scripts/wrapping.sh` checks those of the
+    scripts it knows by their paths: a name that ends in `.sh`, a hook in `.githooks/`, a program
+    without an extension in `bin/`.
+
+## Code structure
+
+### Visibility
+
+Visibility does not apply: a script has no interface beyond its arguments, its output and its exit
+status, which its comment describes.
+
+## Portability
+
+Scripts run with any POSIX `sh` and `awk` - dash, bash, busybox, the BSDs and macOS: no bashisms,
+no options of GNU tools alone. ShellCheck reports the bashisms of the shell itself. `sed -i` is not
+used; a file is rewritten through a temporary one.
+
+## Paths
+
+Paths are passed on whole, as [CODING.md](CODING.md#checks) says: by NUL to `xargs -0`, or read
+from git with `core.quotePath=false` and split at line breaks alone, never split at white space. A
+script that splits a variable into words on purpose sets `-f` beside `-eu`, so that no word is
+taken as a pattern of file names.
+
+## Error handling
+
+*   **Errors end the script.** Every script begins with `set -eu`. A failure that is expected is
+    told apart by `if`, `||` or the exit status, and named on standard error, beginning with what
+    it is about - the program, or the file at fault (`release: …`, `versions.txt: …`).
+*   **Where `set -e` does not hold.** A function called as the condition of `if`, `while`, `&&` or
+    `||`, or after `!`, runs with `-e` turned off throughout: a command that fails in it does not
+    end it. A function whose failures are to end it is called as a command of its own, or in a
+    subshell that sets `-e` again.
+*   **A check names its findings.** A script that checks names every finding with its file -
+    `file:line: what` where it has a line - on standard error, and fails if there is one.
+
+## Logging
+
+Logging does not apply: a script prints what it did on standard output, and what it found and what
+failed on standard error - a finding is why a check fails -, and nothing else.
+
+## Testing
+
+A test of shell code is a function named after what it shows, as a sentence:
+`an_update_refuses_while_a_managed_file_is_edited`.

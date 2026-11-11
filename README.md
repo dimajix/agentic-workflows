@@ -18,6 +18,8 @@ project has, a project chooses modules:
 *   **`rust`** - the rules of Rust, the scripts that check the imports and the tuple bindings, and
     the part of the hook that runs them with rustfmt and clippy.
 *   **`go`** - the rules of Go, and the part of the hook that runs golangci-lint.
+*   **`shell`** - the rules of POSIX shell scripts, and the script and the part of the hook that
+    run ShellCheck on them.
 
 ## Documentation
 

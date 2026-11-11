@@ -44,7 +44,7 @@ The design repeats a few decisions; new code follows them.
 *   **`scripts/`** - the tools that check the rules of the documents, such as
     `scripts/wrapping.sh`.
 *   **`.githooks/`** - the pre-commit hook, which runs its parts in `.githooks/pre-commit.d`: the
-    checks above, those of the code in the part of the language module or in `50-checks`, and
+    checks above, those of the code in the parts of the language modules or in `50-checks`, and
     keeping the issue overviews up to date; enabled per clone with
     `git config core.hooksPath .githooks`.
 *   **`.claude/agents/`** - the agents Claude Code is given for the workflow of
@@ -63,7 +63,7 @@ The design repeats a few decisions; new code follows them.
     commits.
 *   [agent-workflows/CODING.md](agent-workflows/CODING.md) - coding style, error handling, logging,
     tests, and what the checks of a project are for.
-*   TODO (setup): with a language module, its document, such as
+*   TODO (setup): for each language module, its document, such as
     [agent-workflows/python.md](agent-workflows/python.md) - the rules of CODING.md in their form
     in the language, and its checks.
 *   [issues/README.md](../issues/README.md) - how the issues are kept: their fields, the overviews

@@ -1,6 +1,6 @@
 # 05 — A language module for POSIX shell
 
-**Status:** open
+**Status:** in progress
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -80,3 +80,18 @@ in a project of their own.
 
 **2026-11-11.** Opened at the maintainer's request, after the module of Go (issue 04), with the
 recommendations above: POSIX `sh` alone, and `shfmt` tried before it is decided on.
+
+**2026-11-11.** Step 1, without a formatter: the module `shell` holds `shell.md`, with the rules of
+"Rules of this project" that are about shell, `scripts/shellcheck.sh` and the part of the hook
+`40-shell`, which took the place of this repository's `50-checks`, whose one check it was; this
+repository links them, and its `AGENTS.md` keeps the one silencing of ShellCheck for a whole file
+and the rules of this project alone. Three rules are new in `shell.md`: `-f` for every script that
+splits a variable into words on purpose, where `set -euf` was a rule of `bin/agent-workflows`
+alone; a `.shellcheckrc` turns checks on and never off, as a project adds to the configuration of
+the other modules and never removes; and a function called as a condition runs without `set -e`,
+which the tests' `run` already works around. The skill `setup` and its templates now take a
+language module for each language of a project, `shell` beside another.
+
+ShellCheck fails with an error of encoding, instead of naming its finding, on a path beyond ASCII
+where no locale of UTF-8 is installed; the check fails even so, and the tests name paths with a
+space but within ASCII.

@@ -8,7 +8,7 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
-| [05](05-shell-language-module.md) | open | medium | feature | The rules of shell scripts are kept as rules of this project alone in its AGENTS.md, with ShellCheck run by its own 50-checks, so no other project's scripts get them, and this repository does not use a module of its own for its own code. |
+| [05](05-shell-language-module.md) | in progress | medium | feature | The rules of shell scripts are kept as rules of this project alone in its AGENTS.md, with ShellCheck run by its own 50-checks, so no other project's scripts get them, and this repository does not use a module of its own for its own code. |
 
 ## Low priority
 

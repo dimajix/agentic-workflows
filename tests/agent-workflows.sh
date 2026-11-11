@@ -12,8 +12,9 @@ set -eu
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 # The ruff the settings of the module python are tried with, run by uv, which the tests expect, as
-# they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, and Go
-# 1.21 or later with golangci-lint 2.11 or later for those of the module go.
+# they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, Go 1.21
+# or later with golangci-lint 2.11 or later for those of the module go, and ShellCheck 0.11 or later
+# for the module shell.
 ruff=ruff@0.14.3
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -753,6 +754,59 @@ the_hook_part_of_go_runs_the_linter_when_code_is_committed() {
     done
 }
 
+an_install_with_shell_brings_it() {
+    project shell
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    [ -f dev/agent-workflows/shell.md ] || fail "shell.md is missing"
+    for path in scripts/shellcheck.sh .githooks/pre-commit.d/40-shell; do
+        [ -x "$path" ] || fail "$path is missing or not executable"
+    done
+    grep -qx "module shell" .agent-workflows || fail "the module is not recorded"
+}
+
+the_linter_of_shell_checks_the_shell_scripts_alone() {
+    project shellcheck
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    mkdir "sub dir"
+    # shellcheck disable=SC2016 # the scripts are written, not run, here
+    printf '#!/bin/sh\necho $1\n' >"sub dir/my script.sh"
+    # shellcheck disable=SC2016 # the scripts are written, not run, here
+    printf '#!/bin/bash\necho $1\n' >bash.sh
+    ln -s "sub dir/my script.sh" link.sh
+    git add -A
+    scripts/shellcheck.sh bash.sh link.sh >"$work/out" 2>&1 \
+        || fail "what is no shell script, or a link, was checked: $(cat "$work/out")"
+    ! scripts/shellcheck.sh "sub dir/my script.sh" >"$work/out" 2>"$work/found" \
+        || fail "a finding passed"
+    [ ! -s "$work/out" ] || fail "a finding went to standard output: $(cat "$work/out")"
+    grep -q "SC2086" "$work/found" || fail "the finding is not named: $(cat "$work/found")"
+    ! scripts/shellcheck.sh >"$work/out" 2>"$work/found" || fail "without files, a finding passed"
+    [ "$(grep -c "^In .* line" "$work/found")" = 1 ] \
+        || fail "without files, not the script alone was checked: $(cat "$work/found")"
+    grep -qF "sub dir/my script.sh" "$work/found" \
+        || fail "without files, the path is not named whole: $(cat "$work/found")"
+}
+
+the_hook_part_of_shell_refuses_a_script_with_a_finding() {
+    project shellhook
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    echo "More." >>README.md
+    git add README.md
+    git commit -q -m prose || fail "a commit without scripts was refused"
+    mkdir "sub dir"
+    # shellcheck disable=SC2016 # the scripts are written, not run, here
+    printf '#!/bin/sh\necho $1\n' >"sub dir/my script.sh"
+    git add "sub dir"
+    ! git commit -q -m finding 2>"$work/refusal" || fail "a script with a finding was committed"
+    grep -q "SC2086" "$work/refusal" || fail "the finding is not named: $(cat "$work/refusal")"
+    # shellcheck disable=SC2016 # the script is written, not run, here
+    printf '#!/bin/sh\necho "$1"\n' >"sub dir/my script.sh"
+    git add "sub dir"
+    git commit -q -m fixed 2>"$work/refusal" || fail "$(cat "$work/refusal")"
+}
+
 a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     project paths
     "$repo/bin/agent-workflows" install >/dev/null
@@ -781,11 +835,13 @@ a_path_with_a_space_or_an_umlaut_is_checked_whole() {
 
 a_commit_that_only_deletes_calls_no_check_without_paths() {
     project deletion
-    "$repo/bin/agent-workflows" install rust >/dev/null
+    "$repo/bin/agent-workflows" install rust shell >/dev/null
     mkdir docs "$work/deletion-stub"
     printf '#!/bin/sh\n' >"$work/deletion-stub/cargo"
     chmod +x "$work/deletion-stub/cargo"
     printf '# Notes\n\nShort.\n' >docs/notes.md
+    # shellcheck disable=SC2016 # the script is written, not run, here
+    printf '#!/bin/sh\necho $1\n' >unquoted.sh
     printf 'use std::fmt;\n\nuse std::io;\n' >split.rs
     echo "fn gone() {}" >gone.rs
     git add -A
@@ -826,4 +882,7 @@ run the_hook_part_of_rust_runs_the_tools_and_the_scripts
 run an_install_with_go_brings_it
 run the_settings_of_go_hold_in_a_project
 run the_hook_part_of_go_runs_the_linter_when_code_is_committed
+run an_install_with_shell_brings_it
+run the_linter_of_shell_checks_the_shell_scripts_alone
+run the_hook_part_of_shell_refuses_a_script_with_a_finding
 exit "$failed"
