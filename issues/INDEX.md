@@ -17,7 +17,7 @@ issues are kept is described in [README.md](README.md); those open or in progres
 
 | No. | Status | Issue |
 |---|---|---|
-| [03](03-awk-functions-without-comments.md) | in progress | Six functions in the awk programs of the managed scripts have no comment that says what they do, while every function of the shell around them has one. |
+| [03](03-awk-functions-without-comments.md) | done | Six functions in the awk programs of the managed scripts have no comment that says what they do, while every function of the shell around them has one. |
 
 ## Tooling and process
 
