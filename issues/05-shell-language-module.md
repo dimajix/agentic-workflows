@@ -1,6 +1,6 @@
 # 05 — A language module for POSIX shell
 
-**Status:** in progress
+**Status:** done
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -113,3 +113,7 @@ line alone. ShellCheck reports with `-f gcc`, `file:line:column: level: what`, a
 of a check; shfmt's diff is named there as the one exception, since its only other form, `-l`,
 names no line. The options of shfmt are named once in `shell.md`, and `dev/ARCHITECTURE.md` names
 them as a setting no project changes, rather than a configuration.
+
+**2026-11-11.** Done. The module `shell` is in `managed/shell/` with its document, the script
+`scripts/check-shell.sh`, which runs ShellCheck and shfmt, and its part of the hook; this
+repository uses it for its own scripts, and the tests try the script, the layout and the hook.
