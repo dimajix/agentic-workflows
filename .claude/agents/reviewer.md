@@ -2,7 +2,8 @@
 name: reviewer
 description: >-
   Reviews a change to this project with fresh eyes before it goes to the maintainer - against the
-  checklist of docs/CODING-GUIDELINES.md and the design principles of AGENTS.md. Use it in the
+  checklist of dev/agent-workflows/CODING.md, the rules of the project in AGENTS.md and the design
+  principles of dev/agent-workflows/WORKFLOW.md. Use it in the
   self-review step of the workflow, once a change is implemented, tested and documented. Tell it
   the base to compare with if not the uncommitted changes, the issue the work belongs to, and the
   pattern and interface agreed in the plan.
@@ -28,21 +29,22 @@ repeat them.
 
 ## What you read first
 
-1.  `AGENTS.md` - the goal, the design principles, the questions of the self-review in its
-    workflow, and what counts as a finding.
-2.  `docs/ARCHITECTURE.md` - which part and which type owns what.
-3.  `docs/CODING-GUIDELINES.md` - in full.
-4.  The documents on the subject of the change, by the table in `AGENTS.md`.
-5.  The issue file, if you are told one (`issues/<number>-*.md`): what the change is to do, and
-    what was already decided and rejected. A finding that argues against a decision recorded there
-    names the decision.
+1.  `dev/agent-workflows/WORKFLOW.md` - the goal, the design principles, the questions of the
+    self-review in its workflow, and what counts as a finding.
+2.  `AGENTS.md` - what holds for this project: its documents, its checks and its own rules.
+3.  `dev/ARCHITECTURE.md` - which part and which type owns what.
+4.  `dev/agent-workflows/CODING.md` - in full.
+5.  The documents on the subject of the change, by the table in `AGENTS.md`.
+6.  The issue, if you are told one: what the change is to do, and what was already decided and
+    rejected. A finding that argues against a decision recorded there names the decision.
 
 ## What you check
 
-*   **The rules.** Every rule of "Rules for every change" in `docs/CODING-GUIDELINES.md`, against
-    every changed line it applies to, and the other rules of the guidelines and of the documents
-    on the subject where the change touches them.
-*   **The design.** Every principle of "Design principles" in `AGENTS.md`, and every question of
+*   **The rules.** Every rule of "Rules for every change" in `dev/agent-workflows/CODING.md` and
+    every rule of the project in `AGENTS.md`, against every changed line it applies to, and the
+    other rules of the guidelines and of the documents on the subject where the change touches
+    them.
+*   **The design.** Every principle of "Design principles" in `WORKFLOW.md`, and every question of
     its self-review. Does the change follow the pattern and the interface it was told of - and if
     none was named, which existing pattern should it have followed?
 *   **Documents.** Does the change alter a concept, a rule or how the parts fit together without
@@ -65,7 +67,7 @@ lies in the code around it, which goes to the maintainer as a finding. Group wha
 - `file:line` - the rule (its section) - what is wrong - the fix.
 
 ## Design findings
-- `file:line` - the principle (AGENTS.md) - what is wrong - the refactoring you propose; in the
+- `file:line` - the principle (WORKFLOW.md) - what is wrong - the refactoring you propose; in the
   change, or around it.
 
 ## Documents

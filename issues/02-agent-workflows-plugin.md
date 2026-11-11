@@ -1,6 +1,6 @@
 # 02 — Turn the project template into the plugin agent-workflows
 
-**Status:** open
+**Status:** in progress
 **Type:** feature
 **Priority:** high
 **Area:** Tooling and process
@@ -28,8 +28,8 @@ every project would write again.
 ## Why it matters
 
 The rules are the part of a project that improves fastest, through the corrections of every review
-([AGENTS.md](../AGENTS.md#corrections-become-rules)). As long as each project holds a copy nobody
-keeps in step, every improvement is made once and lost everywhere else.
+([WORKFLOW.md](../dev/agent-workflows/WORKFLOW.md#corrections-become-rules)). As long as each
+project holds a copy nobody keeps in step, every improvement is made once and lost everywhere else.
 
 ## Considerations
 
@@ -120,3 +120,12 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
 - **2026-11-11** — Opened after discussing with the maintainer how the template could become
   something every project keeps in step with; the options and the decisions above are the outcome
   of that discussion. The step for a language module Python follows once its rules are at hand.
+- **2026-11-11** — Step 1: the rules split in place. `AGENTS.md` became the part of the project -
+  its documents, issues, checks and rules of its own -, the rules for every project moved to
+  `dev/agent-workflows/WORKFLOW.md` and `CODING.md`, the architecture to `dev/`. The documents that
+  are to be managed speak of the issues of a project only in general and defer to its `AGENTS.md`;
+  the rules for issues kept as files are in `issues/README.md`, and summed up in the `AGENTS.md` of
+  a project that keeps them. Beyond moving rules, the step writes down what this issue decided: the
+  split of the documents into `dev/` and `docs/` by purpose, and that a rule of `CODING.md` which
+  does not apply is named as such in `AGENTS.md`, since `CODING.md` can no longer be cut down per
+  project.

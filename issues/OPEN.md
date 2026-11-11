@@ -8,5 +8,4 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
-| [01](01-initial-project-setup.md) | open | high | feature | The repository is still the generic project template: its documents, checks and issue areas say nothing yet about this project, its language or its tools. |
-| [02](02-agent-workflows-plugin.md) | open | high | feature | The rules of how we work together exist only as a template that is copied once into a new project, so they cannot be kept in step across projects, and the file-based issues come with every project whether it wants them or not. |
+| [02](02-agent-workflows-plugin.md) | in progress | high | feature | The rules of how we work together exist only as a template that is copied once into a new project, so they cannot be kept in step across projects, and the file-based issues come with every project whether it wants them or not. |

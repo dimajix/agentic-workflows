@@ -4,12 +4,12 @@
 # - issues/INDEX.md and issues/OPEN.md are kept in step with the issue files: whenever something in
 #   issues/ is part of a commit, both are generated from the issue files as they are staged and
 #   added to the commit. An issue file whose fields are missing or unknown refuses the commit.
-# - Prose is wrapped by the rules of docs/CODING-GUIDELINES.md: `scripts/wrapping.sh` must find no
-#   line too long, and none beginning with a dash, in the files a commit adds or changes that the
-#   rules cover, read whole from the working tree; files the commit leaves out are not checked.
-# - The code is laid out by the formatter and the linter stays silent, as "Checks" in
-#   docs/CODING-GUIDELINES.md names them: each runs whenever a file it checks is part of a commit,
-#   on the working tree, so that changes that are not staged count too.
+# - Prose is wrapped by the rules of dev/agent-workflows/CODING.md: `scripts/wrapping.sh` must find
+#   no line too long, and none beginning with a dash, in the files a commit adds or changes that
+#   the rules cover, read whole from the working tree; files the commit leaves out are not checked.
+# - The code is laid out by the formatter and the linter stays silent, as "Checks" in AGENTS.md
+#   names them: each runs whenever a file it checks is part of a commit, on the working tree, so
+#   that changes that are not staged count too.
 #
 # `git commit --no-verify` skips all of them.
 set -eu

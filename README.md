@@ -5,10 +5,12 @@
 
 ## Documentation
 
-- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: The overall picture - the parts of the project,
-  how they work together, and the principles of the design -, with the detailed documents in
-  [docs/](docs/).
-- **[AGENTS.md](AGENTS.md)**: How we work together - for coding agents and contributors alike.
+- **[dev/ARCHITECTURE.md](dev/ARCHITECTURE.md)**: The overall picture for working on the code - the
+  parts of the project, how they work together, and the principles of the design -, with the
+  detailed documents in [dev/](dev/).
+- **[AGENTS.md](AGENTS.md)**: The entry point for coding agents; how we work together is in
+  [dev/agent-workflows/WORKFLOW.md](dev/agent-workflows/WORKFLOW.md), for agents and contributors
+  alike.
 - **[issues/INDEX.md](issues/INDEX.md)**: Every issue, one line each, by area;
   [issues/OPEN.md](issues/OPEN.md) those still open. The reasoning is in
   `issues/<number>-<slug>.md`, how issues are kept in [issues/README.md](issues/README.md).
@@ -30,7 +32,7 @@ TODO (issue 01): the command that runs the tests.
 ### Working on the Repository
 
 The pre-commit hook in `.githooks` keeps the issue overviews up to date and checks every commit
-(see [docs/CODING-GUIDELINES.md](docs/CODING-GUIDELINES.md#checks)). Enable it once per clone:
+(see [AGENTS.md](AGENTS.md#checks)). Enable it once per clone:
 
 ```bash
 git config core.hooksPath .githooks

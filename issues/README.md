@@ -66,6 +66,8 @@ lines, each on a line of its own:
 - **What happened goes under "History"** at the end of the issue file, with a date, as a new
   paragraph. The existing text stays, even once it is outdated — it is the record of the problem,
   not of the solution.
+- **Changing an existing issue** - its status, its history, a decision recorded - belongs to the
+  work on it, on its branch; only opening a new one happens on `main` (below).
 
 ## Creating a new issue
 

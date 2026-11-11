@@ -1,6 +1,6 @@
 # 01 — Initial project setup
 
-**Status:** open
+**Status:** rejected
 **Type:** feature
 **Priority:** high
 **Area:** Tooling and process
@@ -74,3 +74,7 @@ remarks of the template that no longer say anything once filled in.
 
 - **2026-10-29** — Opened with the template, whose rules and tools are taken from an existing
   project and written for any language.
+- **2026-11-11** — Rejected in this form: the template becomes the plugin agent-workflows
+  ([02](02-agent-workflows-plugin.md)). A project is no longer made from a copy with places to fill
+  in; the questions above become the interview of its setup skill, and the setup of this repository
+  as a project of its own is a step of 02.

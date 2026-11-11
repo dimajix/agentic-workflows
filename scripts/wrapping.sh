@@ -1,11 +1,11 @@
 #!/bin/sh
-# Finds lines of prose wrapped against the rules of docs/CODING-GUIDELINES.md, "Comments and
+# Finds lines of prose wrapped against the rules of dev/agent-workflows/CODING.md, "Comments and
 # documentation": longer than 100 characters, or beginning with a dash that goes on with the
 # sentence of the line before.
 #
 #   wrapping.sh [file...]
 #
-# It checks the files the rules cover - the Markdown documents in docs/, issues/ and
+# It checks the files the rules cover - the Markdown documents in dev/, docs/, issues/ and
 # .claude/agents/, AGENTS.md, and the comments of the source files whose comment markers it knows,
 # by their extensions below. Without files, it checks what is changed against HEAD: the lines added
 # or changed, and untracked files whole. With files, it checks those of them the rules cover, whole,
@@ -39,7 +39,7 @@ trap 'rm -f "$checked"' EXIT
 # Whether the rules cover `path`, relative to the top of the repository.
 is_covered() {
     case "$1" in
-        docs/*.md | issues/*.md | .claude/agents/*.md | AGENTS.md) return 0 ;;
+        dev/*.md | docs/*.md | issues/*.md | .claude/agents/*.md | AGENTS.md) return 0 ;;
         *.*) ;;
         *) return 1 ;;
     esac
