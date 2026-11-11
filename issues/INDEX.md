@@ -6,6 +6,12 @@ pre-commit hook (`.githooks/pre-commit`) or a run of the script brings this file
 issues are kept is described in [README.md](README.md); those open or in progress are listed in
 [OPEN.md](OPEN.md).
 
+## Code structure
+
+| No. | Status | Issue |
+|---|---|---|
+| [03](03-awk-functions-without-comments.md) | open | Six functions in the awk programs of the managed scripts have no comment that says what they do, while every function of the shell around them has one. |
+
 ## Tooling and process
 
 | No. | Status | Issue |
