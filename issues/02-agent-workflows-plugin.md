@@ -1,0 +1,122 @@
+# 02 — Turn the project template into the plugin agent-workflows
+
+**Status:** open
+**Type:** feature
+**Priority:** high
+**Area:** Tooling and process
+**Summary:** The rules of how we work together exist only as a template that is copied once into a new project, so they cannot be kept in step across projects, and the file-based issues come with every project whether it wants them or not.
+
+## The problem
+
+This repository is a project template: a new project starts as a copy of it and fills in the places
+marked `TODO (issue 01)`. From then on, the copy is on its own. A rule improved in one project
+reaches no other, and the template itself does not learn from the projects made from it. Three
+kinds of content are mixed in the same files:
+
+*   **The rules that hold for every project** - the goal, the design principles, the workflow, how
+    we work together, and the coding rules written for any language.
+*   **What only one project can say** - what it is, its parts, the commands of its checks, rules of
+    its own.
+*   **The file-based issues** - `issues/`, its README, `generate.sh` and the part of the hook that
+    runs it -, woven into `AGENTS.md` at several places, although a project may well keep its
+    issues elsewhere or keep none.
+
+The coding guidelines mix a fourth: rules that are the same for every project in one language -
+its error types, its logging library, how visibility is narrowed, where tests live -, which today
+every project would write again.
+
+## Why it matters
+
+The rules are the part of a project that improves fastest, through the corrections of every review
+([AGENTS.md](../AGENTS.md#corrections-become-rules)). As long as each project holds a copy nobody
+keeps in step, every improvement is made once and lost everywhere else.
+
+## Considerations
+
+**Where the shared rules live.** Three options were weighed:
+
+1.  In the personal configuration of Claude Code (`~/.claude/CLAUDE.md` importing a central copy).
+    The simplest, but Claude-only and per person: colleagues, other agents and CI never see the
+    rules.
+2.  Delivered by a Claude Code plugin alone. Shared and versioned, but still Claude-only, and a
+    plugin cannot supply persistent instructions: a `CLAUDE.md` in a plugin is not loaded, and a
+    SessionStart hook is capped at 10,000 characters, less than `AGENTS.md` alone.
+3.  **Copied into every project and kept in step from one source** - chosen. Every project stays
+    readable on its own, by every agent and every person, at the price of copies that can drift;
+    the drift is caught by a tool, not by care.
+
+**Who owns which file.** Every file in a project is owned either by the project or by
+agent-workflows: a *managed file* is written by agent-workflows, overwritten by every update and
+never edited in the project. Ownership is by whole files, not by marked sections inside a file,
+so that an update is a copy and a check is a comparison, without merging. A first draft made
+`AGENTS.md` managed and composed it from a core and an issues part; it was rejected, because
+project-specific rules then have no place in it, and `AGENTS.md` is by convention where every agent
+looks for exactly those. `AGENTS.md` therefore belongs to the project and refers to the managed
+documents; Claude Code gets them through an import in the managed `CLAUDE.md`, other agents by
+following the reference, as they already do for the coding guidelines.
+
+**The coding rules, in three layers.** The general rules (managed), the rules of a language
+(managed, one *language module* per language, chosen per project), and the rules of the project
+(owned by the project, in its `AGENTS.md` until they outgrow it).
+
+**Documentation by purpose.** `docs/` holds what the users of the product read, and is created
+only once there is something to say; `dev/` holds what is needed to work on the code - the
+architecture, the rules -, as detailed as an agent needs it. Other names were weighed: `agents/`
+excludes the people who develop too and collides with code in projects that build agents; a hidden
+`.agents/` is skipped by ripgrep, and so by the searches of agents; `internals/` and `design/` fit
+the architecture but not the rules.
+
+**The mechanics belong in a script.** Copying the managed files, recording them and finding a
+managed file edited in a project is done by a script, `agent-workflows install` and
+`agent-workflows update`, which a person can run without Claude Code. A manifest in the project
+records the version, the modules chosen and a hash of every managed file; the pre-commit hook
+compares the hashes, so that an edit to a managed file is refused for every agent and every person.
+A correction to a managed file is made in agent-workflows, not in the project.
+
+**One skill, no issues skill.** The skill `agent-workflows:setup` holds the interview with the
+maintainer - the questions of [01](01-initial-project-setup.md) -, writes the files the project
+owns from the answers, and leaves everything mechanical to the script. A skill on keeping issues
+would only repeat `issues/README.md`, which already serves every agent.
+
+## The new shape of a project
+
+| Managed | Owned by the project |
+|---|---|
+| `dev/agent-workflows/WORKFLOW.md` - goal, principles, workflow, working together | `AGENTS.md` - the entry point for agents, the checks, the rules of the project |
+| `dev/agent-workflows/CODING.md` - the general coding rules | `README.md` - the entry point for people |
+| `dev/agent-workflows/<language>.md` - one per language module | `dev/ARCHITECTURE.md` |
+| `CLAUDE.md`, `scripts/wrapping.sh`, `.githooks/pre-commit`, `.claude/agents/reviewer.md` | `.githooks/checks` - the formatter and the linter of the language |
+| Module issues: `issues/README.md`, `issues/generate.sh` | `issues/<number>-<slug>.md`, `docs/` |
+
+This repository is a project under these rules itself: its own managed files are written by its
+own script from their sources, and its hook checks them like any other project's.
+
+## Steps
+
+Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-plugin`:
+
+1.  **Split the rules in place**, without changing what they say: `AGENTS.md` into the part of the
+    project and `WORKFLOW.md`, the coding guidelines into the general rules and the rules of the
+    project, the parts on issues separable, the documents moved to `dev/`.
+2.  **The sources and the script**: the managed files under one directory, `install` and `update`,
+    the manifest, its check in the hook; this repository's own copies written by the script.
+3.  **The skill, the templates of the files a project owns, and the manifests of the plugin and
+    its marketplace.**
+4.  **The language module Rust**, taken from the project the rules come from.
+5.  **This repository as a project of its own**: its README with how to install the plugin, its
+    architecture, its checks.
+
+## Done when
+
+- A new project set up with `agent-workflows:setup` has its managed files, its own `AGENTS.md`
+  and, if chosen, the issues and a language module, and its checks pass.
+- `agent-workflows update` brings the managed files of a project to the current version, and
+  refuses when one of them was edited in the project.
+- A commit that edits a managed file is refused by the hook of the project.
+- This repository's own managed files are written by its own script, and its checks pass.
+
+## History
+
+- **2026-11-11** — Opened after discussing with the maintainer how the template could become
+  something every project keeps in step with; the options and the decisions above are the outcome
+  of that discussion. The step for a language module Python follows once its rules are at hand.
