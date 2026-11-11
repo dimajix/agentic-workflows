@@ -4,6 +4,12 @@ The issues that are `open` or `in progress`: the bugs first, then by area, those
 `low` last; within a section by priority, then by number. Generated from the field lines of the
 issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it by hand.
 
+## Features
+
+| No. | Status | Priority | Type | Issue |
+|---|---|---|---|---|
+| [04](04-go-language-module.md) | open | medium | feature | A project in Go has no language module: the rules of CODING.md have no form in Go, and no part of the hook runs its formatter and linter. |
+
 ## Low priority
 
 | No. | Status | Priority | Type | Issue |

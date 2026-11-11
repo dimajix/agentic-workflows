@@ -6,6 +6,12 @@ pre-commit hook (`.githooks/pre-commit`) or a run of the script brings this file
 issues are kept is described in [README.md](README.md); those open or in progress are listed in
 [OPEN.md](OPEN.md).
 
+## Features
+
+| No. | Status | Issue |
+|---|---|---|
+| [04](04-go-language-module.md) | open | A project in Go has no language module: the rules of CODING.md have no form in Go, and no part of the hook runs its formatter and linter. |
+
 ## Code structure
 
 | No. | Status | Issue |
