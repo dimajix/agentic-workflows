@@ -10,6 +10,9 @@
 set -eu
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
+# The ruff the settings of the module python are tried with, run by uv, which the tests expect, as
+# they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust.
+ruff=ruff@0.14.3
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
@@ -257,6 +260,204 @@ the_areas_of_issues_are_the_projects() {
     grep -q "unknown area .Features." "$work/refusal" || fail "$(cat "$work/refusal")"
 }
 
+an_install_with_python_brings_it() {
+    project python
+    "$repo/bin/agent-workflows" install python >/dev/null
+    for path in dev/agent-workflows/python.md dev/agent-workflows/ruff.toml; do
+        [ -f "$path" ] || fail "$path is missing"
+    done
+    [ -x .githooks/pre-commit.d/40-python ] || fail "the hook part of python is missing"
+    grep -qx "module python" .agent-workflows || fail "the module is not recorded"
+}
+
+the_ruff_settings_of_python_hold_in_a_project() {
+    project ruff
+    "$repo/bin/agent-workflows" install python >/dev/null
+    mkdir -p src/shop tests
+    cat >pyproject.toml <<'TOML'
+[tool.ruff]
+extend = "dev/agent-workflows/ruff.toml"
+src = ["src"]
+
+[tool.ruff.lint.extend-per-file-ignores]
+"src/shop/cli.py" = ["TID251"]
+TOML
+    printf '"""Ends the program."""\n\nimport sys\n\n\ndef end() -> None:\n' >src/shop/store.py
+    printf '    """Ends it."""\n    sys.exit(1)\n' >>src/shop/store.py
+    cp src/shop/store.py src/shop/cli.py
+    printf '"""Tests the store."""\n\n\ndef test_it_ends() -> None:\n    assert True\n' \
+        >tests/test_store.py
+    uvx --quiet "$ruff" check --output-format concise . >"$work/lints" || true
+    grep -q "^src/shop/store.py:.* TID251 " "$work/lints" \
+        || fail "a ban of ruff.toml does not hold: $(cat "$work/lints")"
+    ! grep -q "^src/shop/cli.py:" "$work/lints" \
+        || fail "the exception of the entry point does not hold: $(cat "$work/lints")"
+    ! grep -q "^tests/" "$work/lints" \
+        || fail "the exception of the tests does not hold: $(cat "$work/lints")"
+}
+
+the_hook_part_of_python_runs_the_tools_when_code_is_committed() {
+    project tools
+    "$repo/bin/agent-workflows" install python >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir "$work/uv-stub"
+    printf '#!/bin/sh\necho "$*" >>"%s/calls"\n' "$work" >"$work/uv-stub/uv"
+    chmod +x "$work/uv-stub/uv"
+    echo "More." >>README.md
+    git add README.md
+    PATH="$work/uv-stub:$PATH" git commit -q -m prose || fail "the commit was refused"
+    [ ! -e "$work/calls" ] || fail "the tools ran without code: $(cat "$work/calls")"
+    printf '%s\n' "run --locked --quiet ruff format --check" "run --locked --quiet ruff check" \
+        "run --locked --quiet mypy" >"$work/expected"
+    for path in shop.py sub/pyproject.toml uv.lock; do
+        mkdir -p "$(dirname "$path")"
+        echo "# $path" >"$path"
+        git add "$path"
+        PATH="$work/uv-stub:$PATH" git commit -q -m "$path" \
+            || fail "the commit of $path was refused"
+        cmp -s "$work/calls" "$work/expected" \
+            || fail "the tools ran for $path as: $(cat "$work/calls")"
+        rm "$work/calls"
+    done
+}
+
+an_install_with_rust_brings_it() {
+    project rust
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    [ -f dev/agent-workflows/rust.md ] || fail "rust.md is missing"
+    [ ! -e clippy.toml ] || fail "clippy.toml, the project's, was written"
+    for path in scripts/import-blocks.sh scripts/tuple-bindings.sh .githooks/pre-commit.d/40-rust
+    do
+        [ -x "$path" ] || fail "$path is missing or not executable"
+    done
+    grep -qx "module rust" .agent-workflows || fail "the module is not recorded"
+}
+
+# The block of TOML number `$1` of `rust.md`: 1 is what it asks of the `Cargo.toml` of a workspace,
+# 2 what it asks of `clippy.toml`, 3 what it asks of `rustfmt.toml`.
+toml_of_rust() {
+    awk -v wanted="$1" '/^```toml$/ { n++; inside = n == wanted; next } /^```$/ { inside = 0 }
+        inside' "$repo/managed/rust/dev/agent-workflows/rust.md"
+}
+
+the_settings_of_rust_hold_in_a_project() {
+    project settings
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    mkdir -p shop/src shop/tests shop/examples
+    {
+        printf '[workspace]\nmembers = ["shop"]\nresolver = "3"\n\n'
+        toml_of_rust 1
+    } >Cargo.toml
+    toml_of_rust 2 >clippy.toml
+    toml_of_rust 3 >rustfmt.toml
+    printf '[package]\nname = "shop"\nedition = "2024"\n\n[lints]\nworkspace = true\n' \
+        >shop/Cargo.toml
+    cat >shop/src/lib.rs <<'RUST'
+//! A shop.
+
+/// The larger of two counts.
+pub fn larger(a: u8, b: u8) -> u8 {
+    std::cmp::max(a, b)
+}
+
+pub fn smaller(a: u8, b: u8) -> u8 {
+    a.min(b)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cmp;
+
+    #[test]
+    fn the_larger_is_not_the_smaller() {
+        let larger = super::larger(1, "2".parse().unwrap());
+        println!("{larger}");
+        assert_eq!(cmp::min(larger, 1), super::smaller(1, "1".parse().expect("a number")));
+    }
+}
+RUST
+    printf '#[test]\nfn the_larger_is_larger() {\n    assert_eq!(shop::larger(1, 2), 2);\n}\n' \
+        >shop/tests/it.rs
+    # A call of 70 characters, which rustfmt breaks by its defaults, and keeps on one line by
+    # `use_small_heuristics = "Max"`.
+    cat >shop/examples/sums.rs <<'RUST'
+//! Sums.
+
+fn sum(a: u32, b: u32, c: u32, d: u32) -> u32 {
+    a + b + c + d
+}
+
+fn main() {
+    sum(first_value_of_it(), second_value_of_it(), 3_000_000, 4_000_000);
+}
+
+fn first_value_of_it() -> u32 {
+    1
+}
+
+fn second_value_of_it() -> u32 {
+    2
+}
+RUST
+    cargo fmt --all --check >"$work/layout" 2>&1 \
+        || fail "rustfmt lays out otherwise: $(cat "$work/layout")"
+    CARGO_TARGET_DIR="$work/target" cargo clippy --offline --workspace --all-targets --quiet \
+        --message-format short >"$work/lints" 2>&1 || true
+    grep -q "shop/src/lib.rs:5:.*absolute_paths\|shop/src/lib.rs:5:.*bringing this path" \
+        "$work/lints" || fail "a path of three segments goes unreported: $(cat "$work/lints")"
+    grep -q "shop/src/lib.rs:8:.*missing documentation" "$work/lints" \
+        || fail "a public function without a doc comment goes unreported: $(cat "$work/lints")"
+    grep -q "shop/tests/it.rs:1:.*missing documentation for the crate" "$work/lints" \
+        || fail "an integration test without //! goes unreported: $(cat "$work/lints")"
+    ! grep -q "shop/src/lib.rs:\(1[2-9]\|2[0-9]\):" "$work/lints" \
+        || fail "the test may not unwrap, print or call by its module: $(cat "$work/lints")"
+}
+
+the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
+    project cargo
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir "$work/cargo-stub"
+    printf '#!/bin/sh\necho "$*" >>"%s/calls"\n' "$work" >"$work/cargo-stub/cargo"
+    chmod +x "$work/cargo-stub/cargo"
+    echo "More." >>README.md
+    git add README.md
+    PATH="$work/cargo-stub:$PATH" git commit -q -m prose || fail "the commit was refused"
+    [ ! -e "$work/calls" ] || fail "the tools ran without code: $(cat "$work/calls")"
+    printf 'use std::fmt;\n\nuse std::io;\n' >split.rs
+    git add split.rs
+    ! PATH="$work/cargo-stub:$PATH" git commit -q -m split 2>"$work/refusal" \
+        || fail "a module of split imports was committed"
+    grep -q "split.rs:3: the imports are split" "$work/refusal" || fail "$(cat "$work/refusal")"
+    git rm -q --cached split.rs
+    printf 'fn f() {\n    let (a, b) =\n        (1, 2);\n}\n' >long.rs
+    git add long.rs
+    ! PATH="$work/cargo-stub:$PATH" git commit -q -m long 2>"$work/refusal" \
+        || fail "a tuple binding across lines was committed"
+    grep -q "long.rs:2: across 2 lines" "$work/refusal" || fail "$(cat "$work/refusal")"
+    git rm -q --cached long.rs
+    rm -f "$work/calls"
+    fmt="fmt --all --check"
+    clippy="clippy --workspace --all-targets --quiet -- -D warnings"
+    for path in shop.rs sub/Cargo.toml Cargo.lock clippy.toml rustfmt.toml; do
+        case "$path" in
+            *.rs) printf '%s\n' "$fmt" "$clippy" ;;
+            rustfmt.toml) printf '%s\n' "$fmt" ;;
+            *) printf '%s\n' "$clippy" ;;
+        esac >"$work/expected"
+        mkdir -p "$(dirname "$path")"
+        echo "# $path" >"$path"
+        git add "$path"
+        PATH="$work/cargo-stub:$PATH" git commit -q -m "$path" \
+            || fail "the commit of $path was refused"
+        cmp -s "$work/calls" "$work/expected" \
+            || fail "the tools ran for $path as: $(cat "$work/calls")"
+        rm "$work/calls"
+    done
+}
+
 run an_install_writes_core_and_records_it
 run an_install_with_issues_brings_them
 run an_unknown_module_is_refused
@@ -275,4 +476,10 @@ run an_update_takes_no_arguments_and_needs_an_install
 run the_hook_runs_the_parts_of_the_project_in_order_and_stops_at_a_failure
 run the_hook_refuses_a_part_that_is_not_executable
 run the_areas_of_issues_are_the_projects
+run an_install_with_python_brings_it
+run the_ruff_settings_of_python_hold_in_a_project
+run the_hook_part_of_python_runs_the_tools_when_code_is_committed
+run an_install_with_rust_brings_it
+run the_settings_of_rust_hold_in_a_project
+run the_hook_part_of_rust_runs_the_tools_and_the_scripts
 exit "$failed"

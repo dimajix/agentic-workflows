@@ -59,9 +59,10 @@ following the reference, as they already do for the coding guidelines.
 (managed, one *language module* per language, chosen per project), and the rules of the project
 (owned by the project, in its `AGENTS.md` until they outgrow it). A language module is the document
 of the rules of its language, the scripts that check those of them no linter checks, and the
-configuration of its linter where the linter reads it from a file of its own - a `ruff.toml` that
-the project's `pyproject.toml` extends, a `clippy.toml`; what a project has to keep in a file of its
-own, such as `[workspace.lints]` in `Cargo.toml`, the document names.
+configuration of its linter where the project's configuration can extend it - a `ruff.toml` that
+the project's `pyproject.toml` extends; what a project has to keep in a file of its own, such as
+`[tool.mypy]` in `pyproject.toml`, `[workspace.lints]` in `Cargo.toml` or `clippy.toml`, the
+document names.
 
 **Documentation by purpose.** `docs/` holds what the users of the product read, and is created
 only once there is something to say; `dev/` holds what is needed to work on the code - the
@@ -88,8 +89,8 @@ would only repeat `issues/README.md`, which already serves every agent.
 |---|---|
 | `dev/agent-workflows/WORKFLOW.md` - goal, principles, workflow, working together | `AGENTS.md` - the entry point for agents, the checks, the rules of the project |
 | `dev/agent-workflows/CODING.md` - the general coding rules | `README.md` - the entry point for people |
-| `dev/agent-workflows/<language>.md` - one per language module | `dev/ARCHITECTURE.md` |
-| `CLAUDE.md`, `scripts/wrapping.sh`, `scripts/managed-files.sh`, `.githooks/pre-commit` and its parts `10-managed-files` and `80-wrapping`, `.claude/agents/reviewer.md` | `.githooks/pre-commit.d/50-checks` - the formatter and the linter of the language; the links `.cursorrules` and `.clinerules` |
+| A language module: `dev/agent-workflows/<language>.md`, its configuration and checks, such as `ruff.toml` and `.githooks/pre-commit.d/40-python` | `dev/ARCHITECTURE.md`, the configuration of the project, such as `pyproject.toml` |
+| `CLAUDE.md`, `scripts/wrapping.sh`, `scripts/managed-files.sh`, `.githooks/pre-commit` and its parts `10-managed-files` and `80-wrapping`, `.claude/agents/reviewer.md` | `.githooks/pre-commit.d/50-checks` - the checks of the project no module brings; the links `.cursorrules` and `.clinerules` |
 | Module issues: `issues/README.md`, `issues/generate.sh`, `.githooks/pre-commit.d/20-issues` | `issues/<number>-<slug>.md`, `issues/areas`, `docs/` |
 
 This repository is a project under these rules itself: its own managed files are links to their
@@ -185,3 +186,35 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
   the skill and puts `agent-workflows` on the path. Installed from git - from the branch of this
   issue, pushed for it -, the plugin keeps the link `managed/core/CLAUDE.md`, and its
   `agent-workflows install` writes the whole `CLAUDE.md` into a project.
+- **2026-11-11** — Step 5, the module `python`, from the Python project's guidelines and
+  configuration: `dev/agent-workflows/python.md` gives the rules of `CODING.md` their form in
+  Python, with their lints; `dev/agent-workflows/ruff.toml` holds the settings of ruff, which the
+  `pyproject.toml` of the project extends; `.githooks/pre-commit.d/40-python` runs the formatter,
+  the linter and mypy by `uv run --locked`. Decided with the maintainer: the settings of ruff lie
+  beside the documents, since a `ruff.toml` at the top would take the place of `pyproject.toml`;
+  ruff reads the patterns of `per-file-ignores` from the directory of the file, so the exception of
+  the tests leads out of it (`../../**/tests/**`), as a test showed; mypy reads no other file, so
+  its strict settings are lines `python.md` asks of every `pyproject.toml`; `banned-api` cannot be
+  extended, so a project that bans an API of its own repeats the bans of `ruff.toml`; the module
+  expects uv. What was the Python project's alone - its package of commands, its database, its
+  generated documents - stays out, and the entry point of a program takes the place of its commands.
+  After the review, with the maintainer: `typing.Protocol` stays banned for every type, so that
+  there is one way to state what an object offers, and a function may be called by its module as
+  `CODING.md` allows, not only one of the standard library.
+- **2026-11-11** — Step 5, the module `rust`, from the guidelines of Caelumora, its `clippy.toml`,
+  its `[workspace.lints]` and its scripts: `dev/agent-workflows/rust.md` gives the rules of
+  `CODING.md` their form in Rust, with the lints and scripts that check them, and the lints the
+  `Cargo.toml` of the workspace holds, and every crate takes, since cargo reads them from no other
+  file; `scripts/import-blocks.sh` and `scripts/tuple-bindings.sh` check the order of the imports
+  and the length of a tuple binding; `.githooks/pre-commit.d/40-rust` runs rustfmt and clippy with
+  `-D warnings`, and the scripts on the Rust files of a commit. What was Caelumora's alone - its
+  crates, kernel, managers, REST errors, turns, its stored data and its helpers - stays out. After
+  the review, with the maintainer: `clippy.toml` is the project's, its lines named by `rust.md`,
+  since clippy reads one file and extends none, and a managed one would leave a project no setting
+  of its own - a configuration is managed only where the project's can extend it; a function that
+  was longer before its lint was turned on is silenced in the form that is noticed once it is
+  shorter, a rule `CODING.md` now states for every language; and `missing_docs` is among the lints,
+  as `D` is for Python. Then, from Caelumora's `rustfmt.toml` and hook: `rustfmt.toml` is the
+  project's as `clippy.toml` is, with `use_small_heuristics = "Max"`, so that code fills the width
+  comments are wrapped to; `40-rust` runs rustfmt and clippy each on what it reads, as Caelumora's
+  hook does, whose checks of its crates stay its own.

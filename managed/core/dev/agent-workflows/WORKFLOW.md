@@ -101,9 +101,10 @@ already rejected.
 
 ## Workflow
 
-1.  **Read.** Before any work on code, read the rules of code - [CODING.md](CODING.md) and the
-    rules of the project in its `AGENTS.md` - in full, also when you believe you know them: they
-    are the ones most often missed. Then read the documents on the subject of the work (the table
+1.  **Read.** Before any work on code, read the rules of code - [CODING.md](CODING.md), the
+    document of the language module of the project beside it, such as `python.md`, and the rules
+    of the project in its `AGENTS.md` - in full, also when you believe you know them: they are the
+    ones most often missed. Then read the documents on the subject of the work (the table
     in `AGENTS.md`), and look for an issue covering it.
 2.  **Analyse.** Understand the requirement and where it belongs in the overall structure. Find
     the closest existing pattern. If the change only fits by bending the existing code, the
@@ -129,8 +130,8 @@ already rejected.
         one sentence? Did one of them get a method that does not fit that sentence?
     *   Does the code follow the pattern named in the plan, and the interface agreed?
     *   Does it keep the rules of code? Go through the
-        [checklist of CODING.md](CODING.md#rules-for-every-change) and the rules of the project in
-        its `AGENTS.md`, rule by rule against the diff.
+        [checklist of CODING.md](CODING.md#rules-for-every-change), the document of the language
+        module and the rules of the project in its `AGENTS.md`, rule by rule against the diff.
 
     Change what the answers call for. Then have the change reviewed with fresh eyes, by an agent
     that has not seen the work - in Claude Code the `reviewer` agent

@@ -25,15 +25,21 @@ committed unless the maintainer agrees.
 *   **The modules**, the directories of `${CLAUDE_PLUGIN_ROOT}/managed/` other than `core`, each
     laid out as its files lie in a project: list them, and read the files of a module to tell the
     maintainer what it brings. `issues` keeps the issues as files in the repository, as its
-    `issues/README.md` describes.
+    `issues/README.md` describes; `python` brings the rules of Python, the settings of ruff and the
+    part of the hook that runs the formatter, the linter and the type checker, as its
+    `dev/agent-workflows/python.md` describes; `rust` the rules of Rust, the scripts that check the
+    imports and the tuple bindings, and the part of the hook that runs them with rustfmt and clippy,
+    as its `dev/agent-workflows/rust.md` describes.
 *   **The templates** of the files the project owns, in
-    `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`,
-    `dev/ARCHITECTURE.md` and `.githooks/pre-commit.d/50-checks`. Every place they leave to the
-    project carries the marker `TODO (setup)`. Some parts belong to the module `issues`, and are
-    left out without it: in `AGENTS.md`, the row on issues in "Documentation", the section "Issues"
-    and the row "The issue overviews" in "Checks"; in `README.md`, the entry of `issues/INDEX.md`;
-    in `dev/ARCHITECTURE.md`, the entry of `issues/`, the issue overviews in the entry of
-    `.githooks/`, and the line of `issues/README.md` under "Documents".
+    `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
+    and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
+    `TODO (setup)`. Some parts belong to the module `issues`, and are left out without it: in
+    `AGENTS.md`, the row on issues in "Documentation", the section "Issues" and the row "The issue
+    overviews" in "Checks"; in `README.md`, the entry of `issues/INDEX.md`; in
+    `dev/ARCHITECTURE.md`, the entry of `issues/`, the issue overviews in the entry of `.githooks/`,
+    and the line of `issues/README.md` under "Documents". The document of a language module is named
+    in three places, left out without one: in `AGENTS.md`, the row on any code in "Documentation"
+    and "Rules of this project"; in `dev/ARCHITECTURE.md`, its line under "Documents".
 
 ## Which case it is
 
@@ -70,9 +76,14 @@ repository without a commit, it is the first commit on `main`.
 3.  **The files the project owns.**
     *   `AGENTS.md`, `README.md` and `dev/ARCHITECTURE.md`, from the templates and the answers. A
         section of a template with nothing to say yet is left out rather than kept empty.
-    *   `.githooks/pre-commit.d/50-checks`, if the project has checks of its own for the hook,
-        executable, since the hook refuses a part that is not; and the configuration of the
-        formatter and the linter.
+    *   With a language module, what its section "The configuration" asks of the files of the
+        project: with `python`, the lines of `pyproject.toml`; with `rust`, the lints of the
+        `Cargo.toml` of the workspace, `[lints] workspace = true` in that of every crate,
+        `clippy.toml` and `rustfmt.toml`.
+    *   `.githooks/pre-commit.d/50-checks`, if the project has checks of its own for the hook -
+        those of a language without a module, or of the project alone -, executable, since the hook
+        refuses a part that is not; and the configuration of the formatter and the linter, if no
+        module brings it.
     *   The links `.cursorrules` and `.clinerules` to `AGENTS.md`, for Cursor and Cline.
     *   With the module `issues`: `issues/areas`, if the areas differ from the default ones; then
         run `issues/generate.sh`, which writes `issues/INDEX.md` and `issues/OPEN.md`.

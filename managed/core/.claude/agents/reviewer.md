@@ -2,9 +2,9 @@
 name: reviewer
 description: >-
   Reviews a change to this project with fresh eyes before it goes to the maintainer - against the
-  checklist of dev/agent-workflows/CODING.md, the rules of the project in AGENTS.md and the design
-  principles of dev/agent-workflows/WORKFLOW.md. Use it in the
-  self-review step of the workflow, once a change is implemented, tested and documented. Tell it
+  checklist of dev/agent-workflows/CODING.md, the document of the language module, the rules of
+  the project in AGENTS.md and the design principles of dev/agent-workflows/WORKFLOW.md. Use it in
+  the self-review step of the workflow, once a change is implemented, tested and documented. Tell it
   the base to compare with if not the uncommitted changes, the issue the work belongs to, and the
   pattern and interface agreed in the plan.
 tools: Read, Grep, Glob, Bash
@@ -33,17 +33,18 @@ repeat them.
     self-review in its workflow, and what counts as a finding.
 2.  `AGENTS.md` - what holds for this project: its documents, its checks and its own rules.
 3.  `dev/ARCHITECTURE.md` - which part and which type owns what.
-4.  `dev/agent-workflows/CODING.md` - in full.
+4.  `dev/agent-workflows/CODING.md` - in full, and the document of the language module of the
+    project beside it, such as `python.md`, if it has one.
 5.  The documents on the subject of the change, by the table in `AGENTS.md`.
 6.  The issue, if you are told one: what the change is to do, and what was already decided and
     rejected. A finding that argues against a decision recorded there names the decision.
 
 ## What you check
 
-*   **The rules.** Every rule of "Rules for every change" in `dev/agent-workflows/CODING.md` and
-    every rule of the project in `AGENTS.md`, against every changed line it applies to, and the
-    other rules of the guidelines and of the documents on the subject where the change touches
-    them.
+*   **The rules.** Every rule of "Rules for every change" in `dev/agent-workflows/CODING.md`, in
+    its form in the document of the language module, and every rule of the project in `AGENTS.md`,
+    against every changed line it applies to, and the other rules of the guidelines and of the
+    documents on the subject where the change touches them.
 *   **The design.** Every principle of "Design principles" in `WORKFLOW.md`, and every question of
     its self-review. Does the change follow the pattern and the interface it was told of - and if
     none was named, which existing pattern should it have followed?

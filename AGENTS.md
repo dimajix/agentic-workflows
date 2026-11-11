@@ -40,7 +40,7 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 
 | Check | Command | In the pre-commit hook |
 |---|---|---|
-| The tests | `tests/agent-workflows.sh` | no - they are run before every report |
+| The tests | `tests/agent-workflows.sh`, which runs ruff by `uvx`, and cargo with clippy of Rust 1.85 or later | no - they are run before every report |
 | The layout of the code | TODO (issue 01) | yes, when code is part of the commit |
 | The linter | TODO (issue 01) | yes, when code or its configuration is part of the commit |
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |

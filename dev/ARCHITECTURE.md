@@ -42,8 +42,8 @@ The design repeats a few decisions; new code follows them.
 *   **`issues/`** - the issues, one file each, and the overviews generated from them (see
     [issues/README.md](../issues/README.md)).
 *   **`managed/`** - the sources of the managed files, one directory per module, laid out as the
-    files lie in a project: `core`, which every project has, and the modules a project chooses,
-    such as `issues`.
+    files lie in a project: `core`, which every project has, and the modules a project chooses -
+    `issues`, and a *language module* for each language, `python` and `rust`.
 *   **`bin/agent-workflows`** - the program that installs the managed files of `core` and the
     modules chosen into a project, records them in its `.agent-workflows`, and updates them.
 *   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
@@ -52,7 +52,8 @@ The design repeats a few decisions; new code follows them.
 *   **`.claude-plugin/`** - the manifests that make this repository the plugin `agent-workflows`
     and the marketplace `dimajix` that offers it; Claude Code puts `bin/` on the path of its Bash
     tool while the plugin is enabled.
-*   **`tests/`** - the tests of `bin/agent-workflows`, each in a project of its own made for it.
+*   **`tests/`** - the tests of `bin/agent-workflows` and of what the modules bring, each in a
+    project of its own made for it.
 *   **`scripts/`** - the tools that check the rules of the documents, such as
     `scripts/wrapping.sh`.
 *   **`.githooks/`** - the pre-commit hook, which runs its parts in `.githooks/pre-commit.d`: the
@@ -66,13 +67,13 @@ The design repeats a few decisions; new code follows them.
     point Cursor and Cline to it.
 
 This repository is the source of the managed files, and uses them itself, as a project with the
-module `issues`. It does not copy them, as a project does, but links them: `dev/agent-workflows/`,
-the scripts, the hooks, the reviewer and the files of `issues/` that are managed are links into
-`managed/`, so that a change to a source is the change to the file, and no copy can fall behind.
-`CLAUDE.md` is the one link the other way: Claude Code resolves the imports of a linked `CLAUDE.md`
-from where the link points, so the file lies at the top and `managed/core/CLAUDE.md` links to it.
-This repository has no `.agent-workflows`; `bin/agent-workflows` is tried out in the projects its
-tests make.
+module `issues` and no language module. It does not copy them, as a project does, but links them:
+`dev/agent-workflows/`, the scripts, the hooks, the reviewer and the files of `issues/` that are
+managed are links into `managed/`, so that a change to a source is the change to the file, and no
+copy can fall behind. `CLAUDE.md` is the one link the other way: Claude Code resolves the imports of
+a linked `CLAUDE.md` from where the link points, so the file lies at the top and
+`managed/core/CLAUDE.md` links to it. This repository has no `.agent-workflows`;
+`bin/agent-workflows` is tried out in the projects its tests make.
 
 ## Documents
 

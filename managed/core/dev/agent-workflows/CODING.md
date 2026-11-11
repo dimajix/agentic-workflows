@@ -1,9 +1,11 @@
 # Coding Guidelines
 
 The general rules for code, the same in every project: style, structure, error handling, logging and
-tests. They are written for any language: the `AGENTS.md` of a project names its language, gives
-each rule below that depends on it its form there, adds the rules of the project, and names the
-commands of its [checks](#checks). Rules that belong to one subject live with the document on it.
+tests. They are written for any language: each rule below that depends on the language takes its
+form there in the document of the *language module* of the project, such as `python.md` beside this
+one, or in its `AGENTS.md` for a language without a module. The `AGENTS.md` of a project names its
+language, adds the rules of the project, and names the commands of its [checks](#checks). Rules
+that belong to one subject live with the document on it.
 [ARCHITECTURE.md](../ARCHITECTURE.md) gives the overall picture, the principles of design are in
 [WORKFLOW.md](WORKFLOW.md#design-principles).
 
@@ -43,7 +45,9 @@ hook in `.githooks` runs them on every commit, once a clone has it enabled
 (`git config core.hooksPath .githooks`); `git commit --no-verify` skips them. Each check of the hook
 is a part of its own in `.githooks/pre-commit.d`, an executable file, run in the order of their
 names; one that is not executable fails the hook. The parts of agent-workflows and its modules are
-managed files, the project adds its own, such as `50-checks` for the formatter and the linter.
+managed files, such as `40-python` for the formatter, the linter and the type checker of Python;
+the project adds its own, such as `50-checks` for those of a language without a module, or checks
+of the project alone.
 
 The checks of a project - the tests, the layout of the code, the linter, the wrapping of prose and
 any of its own - are named in its `AGENTS.md`, each with its command and whether the pre-commit hook
@@ -59,7 +63,11 @@ runs it.
     this document, and the rule names its lint. A rule missed twice gets a lint, a test or a check
     of the hook ([WORKFLOW.md](WORKFLOW.md#corrections-become-rules)).
 *   **Long functions** are split, not silenced: a function longer than a screen, or one of many
-    branches, does more than one thing.
+    branches, does more than one thing. A new function, or one that grows past the limit of its
+    lint, is split. Only a function that was over the limit before the lint was turned on - in a
+    project that takes the lint up - is silenced, as above, grows no further, and loses its
+    silencing once it is under the limit: these silencings are the list of what is still to be
+    simplified, and it only gets shorter.
 
 ## Comments and documentation
 

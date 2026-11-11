@@ -1,22 +1,17 @@
 #!/bin/sh
-# A part of the pre-commit hook: the code is laid out by the formatter and the linter stays silent,
-# as "Checks" in AGENTS.md names them. Each runs whenever a file it checks is part of a commit, on
-# the working tree, so that changes that are not staged count too.
+# A part of the pre-commit hook: the checks of the project that no module brings, as "Checks" in
+# AGENTS.md names them. Each runs whenever a file it checks is part of a commit, on the working
+# tree, so that changes that are not staged count too.
 set -eu
 
-# TODO (setup): the formatter and the linter of the project's language, for example
-#
-#   if ! git diff --cached --quiet -- '*.rs' '*Cargo.toml' Cargo.lock; then
-#       cargo fmt --all --check
-#       cargo clippy --workspace --all-targets --quiet -- -D warnings
-#   fi
-#
-#   if ! git diff --cached --quiet -- '*.py' pyproject.toml; then
-#       ruff format --check
-#       ruff check
-#   fi
+# TODO (setup): the formatter and the linter of a language without a module, and the checks of
+# the project alone, for example
 #
 #   if ! git diff --cached --quiet -- '*.go' go.mod; then
 #       test -z "$(gofmt -l .)"
 #       go vet ./...
+#   fi
+#
+#   if ! git diff --cached --quiet -- '*.py' docs/; then
+#       uv run --locked --quiet scripts/generate.py --check
 #   fi

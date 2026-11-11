@@ -47,18 +47,19 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
 
-> **TODO (setup):** The commands of the language, for example `cargo test`,
-> `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --quiet -- -D warnings` for
-> Rust; `pytest`, `ruff format --check` and `ruff check` for Python; `go test ./...`,
-> `test -z "$(gofmt -l .)"` and
-> `go vet ./...` for Go. Add the formatter and the linter as a part of the hook,
+> **TODO (setup):** With a language module, the rows of the table of checks in its document, in
+> place of those of the tests, the layout and the linter; its part of the hook runs those it says.
+> Otherwise the commands of the language, for example `go test ./...`, `test -z "$(gofmt -l .)"`
+> and `go vet ./...` for Go, and the formatter and the linter as a part of the hook,
 > `.githooks/pre-commit.d/50-checks`.
 
 ## Rules of this project
 
-> **TODO (setup):** Name the language of the project, and give each rule of
-> [CODING.md](dev/agent-workflows/CODING.md) that depends on the language its form in it - the error
-> types, the logging library, how visibility is narrowed, where tests and shared fixtures live -,
-> with an example from the code once there is one. A rule of CODING.md that does not apply is named
-> here as not applying. Then the rules that hold for this project alone; they get a document of
-> their own in `dev/` once they outgrow this section.
+> **TODO (setup):** Name the language of the project. With a language module, name its document,
+> such as [python.md](dev/agent-workflows/python.md), here and in the row on any code of
+> "Documentation", and give only what it leaves to the project, such as its entry point. Without
+> one, give each rule of [CODING.md](dev/agent-workflows/CODING.md) that depends on the language
+> its form in it - the error types, the logging library, how visibility is narrowed, where tests
+> and shared fixtures live -, with an example from the code once there is one. A rule of CODING.md
+> that does not apply is named here as not applying. Then the rules that hold for this project
+> alone; they get a document of their own in `dev/` once they outgrow this section.
