@@ -1,6 +1,6 @@
 # 03 — Six awk functions of the managed scripts have no comment
 
-**Status:** open
+**Status:** in progress
 **Type:** refactoring
 **Priority:** low
 **Area:** Code structure
@@ -24,3 +24,10 @@ to this issue.
 
 Each of the six gets its comment, as the others of its program have one; then the rule in
 `AGENTS.md` is widened to the functions of awk as well.
+
+## History
+
+**2026-11-11.** The six functions have their comments. The rule they keep has moved since the
+issue was opened: it is in `shell.md` of the module `shell` (issue 05), not in `AGENTS.md`, so it
+is widened there, to the functions of a program of `awk`, and holds in every project with the
+module.

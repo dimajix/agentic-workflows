@@ -45,6 +45,7 @@ fi
 # something else has followed it since; `level` is the level of the last line that is not blank.
 # An import or an attribute that rustfmt breaks over several lines ends where `rest` matches.
 LC_ALL=C awk '
+# Names `message` as a finding at the line being read, and notes that there is one.
 function report(message) {
     printf "%s:%d: %s\n", FILENAME, FNR, message
     found = 1

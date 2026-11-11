@@ -8,4 +8,4 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
-| [03](03-awk-functions-without-comments.md) | open | low | refactoring | Six functions in the awk programs of the managed scripts have no comment that says what they do, while every function of the shell around them has one. |
+| [03](03-awk-functions-without-comments.md) | in progress | low | refactoring | Six functions in the awk programs of the managed scripts have no comment that says what they do, while every function of the shell around them has one. |

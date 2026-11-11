@@ -146,6 +146,8 @@ function binding(n,    p, q, r, taken) {
     return taken
 }
 
+# Names the tuple bindings of the file read, whose `size` it sets, that take more than one line, or
+# more than `max` characters on one, and notes that there is one.
 function check(    n, taken) {
     size = length(text)
     for (n = 1; n <= count; n++) {
