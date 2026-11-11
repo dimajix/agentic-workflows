@@ -23,7 +23,7 @@ issues are kept is described in [README.md](README.md); those open or in progres
 
 | No. | Status | Issue |
 |---|---|---|
-| [07](07-tests-count-by-seq.md) | open | tests/agent-workflows.sh makes its repeated lines with `$(seq …)`, which is no POSIX tool, and splits its output into words without `set -f`, against the rules "Portability" and "Paths" of shell.md. |
+| [07](07-tests-count-by-seq.md) | done | tests/agent-workflows.sh makes its repeated lines with `$(seq …)`, which is no POSIX tool, and splits its output into words without `set -f`, against the rules "Portability" and "Paths" of shell.md. |
 
 ## Tooling and process
 
