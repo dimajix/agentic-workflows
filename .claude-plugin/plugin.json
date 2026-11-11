@@ -1,0 +1,9 @@
+{
+  "name": "agent-workflows",
+  "description": "How we work together, the same in every project: the rules, the scripts and hook parts that check them, and the skill that sets a project up with them",
+  "author": {
+    "name": "Dimajix"
+  },
+  "repository": "git@gitlab.dimajix.net:dimajix/agent-workflows.git",
+  "license": "Apache-2.0"
+}

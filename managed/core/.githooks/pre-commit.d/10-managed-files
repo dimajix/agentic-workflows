@@ -1,0 +1,7 @@
+#!/bin/sh
+# A part of the pre-commit hook: refuses a commit while a file that agent-workflows manages differs
+# from what it wrote (`scripts/managed-files.sh`), so that a managed file is changed in
+# agent-workflows alone.
+set -eu
+
+scripts/managed-files.sh

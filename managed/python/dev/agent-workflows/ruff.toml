@@ -1,0 +1,49 @@
+# The settings of ruff every Python project shares, which the `pyproject.toml` of the project
+# extends (`[tool.ruff] extend = "dev/agent-workflows/ruff.toml"`), as python.md describes. A
+# project adds lints and exceptions by `extend-select` and `extend-per-file-ignores`, which keep
+# those below; `select`, `per-file-ignores` and `banned-api` would replace them.
+line-length = 100
+
+[lint]
+select = [
+    "E", "W", "F", "I", "N", "B", "UP", "SIM", "RUF",
+    # The rules of python.md a lint checks, by their sections there:
+    "D",        # Comments and documentation: module docs and docstrings
+    "PLC0415",  # Imports: at the top of the module
+    "TID252",   # Imports: absolute, never relative
+    "SLF001",   # Visibility: a name with an underscore stays in its class
+    "T20",      # Logging: never by printing
+    "BLE001",   # Error handling: no exception caught without telling it apart
+    "S110",     # Error handling: no exception dropped
+    "S112",     # Error handling: no exception dropped
+    "TID251",   # the APIs banned below, each by the rule that bans it
+    "C901",     # Checks: functions that do more than one thing are split - by their branches
+    "PLR0915",  # Checks: functions that do more than one thing are split - by their length
+    "PGH004",   # Checks: a lint is silenced by its code
+]
+ignore = [
+    "SIM105",   # proposes `contextlib.suppress`, which drops an exception as S110 forbids
+]
+
+# Ruff reads these patterns from the directory of this file, so they lead out of it, to the top of
+# the project.
+[lint.per-file-ignores]
+"../../**/tests/**" = ["D103"]  # Testing: the functions of a test module need no docstring
+
+[lint.flake8-bandit]
+check-typed-exception = true
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[lint.flake8-tidy-imports.banned-api]
+"typing.Protocol".msg = "Interfaces between parts are abstract classes (abc.ABC)."
+"sys.exit".msg = "Only the entry point of the program ends it."
+"signal.raise_signal".msg = "Only the entry point of the program ends it."
+"sys.stdout".msg = "Nothing is printed: log through logging."
+"sys.stderr".msg = "Nothing is printed: log through logging."
+"logging.basicConfig".msg = "Only the entry point of the program configures where logs go."
+"logging.config".msg = "Only the entry point of the program configures where logs go."
+
+[lint.pydocstyle]
+convention = "google"
