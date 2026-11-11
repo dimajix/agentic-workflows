@@ -1,6 +1,6 @@
 # 07 — The tests count by `seq`, which POSIX does not have, and split its output unguarded
 
-**Status:** in progress
+**Status:** done
 **Type:** refactoring
 **Priority:** low
 **Area:** Testing
@@ -48,3 +48,6 @@ of `awk`, counting from 1 as `seq` did, and the test of issue 06 counts the same
 what it printed before, byte for byte. `tests/agent-workflows.sh` calls no `seq` any more, and
 splits no output of a command into words. The comment on the Go function `Sized` counted 85 lines
 and 45 statements, where 84 and 44 are generated; it says so now.
+
+**2026-11-11.** Done. The tests call no tool beyond POSIX to make their lines, and split nothing
+into words.
