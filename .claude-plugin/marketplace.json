@@ -1,0 +1,13 @@
+{
+  "name": "dimajix",
+  "description": "The Claude Code plugins of Dimajix",
+  "owner": {
+    "name": "Dimajix"
+  },
+  "plugins": [
+    {
+      "name": "agent-workflows",
+      "source": "./"
+    }
+  ]
+}

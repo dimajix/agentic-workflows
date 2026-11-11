@@ -89,8 +89,8 @@ would only repeat `issues/README.md`, which already serves every agent.
 | `dev/agent-workflows/WORKFLOW.md` - goal, principles, workflow, working together | `AGENTS.md` - the entry point for agents, the checks, the rules of the project |
 | `dev/agent-workflows/CODING.md` - the general coding rules | `README.md` - the entry point for people |
 | `dev/agent-workflows/<language>.md` - one per language module | `dev/ARCHITECTURE.md` |
-| `CLAUDE.md`, `scripts/wrapping.sh`, `scripts/managed-files.sh`, `.githooks/pre-commit` and its parts `10-managed-files` and `80-wrapping`, `.claude/agents/reviewer.md` | `.githooks/pre-commit.d/50-checks` - the formatter and the linter of the language |
-| Module issues: `issues/README.md`, `issues/generate.sh`, `.githooks/pre-commit.d/20-issues` | `issues/<number>-<slug>.md`, `docs/` |
+| `CLAUDE.md`, `scripts/wrapping.sh`, `scripts/managed-files.sh`, `.githooks/pre-commit` and its parts `10-managed-files` and `80-wrapping`, `.claude/agents/reviewer.md` | `.githooks/pre-commit.d/50-checks` - the formatter and the linter of the language; the links `.cursorrules` and `.clinerules` |
+| Module issues: `issues/README.md`, `issues/generate.sh`, `.githooks/pre-commit.d/20-issues` | `issues/<number>-<slug>.md`, `issues/areas`, `docs/` |
 
 This repository is a project under these rules itself: its own managed files are links to their
 sources, so that none can fall behind them.
@@ -176,3 +176,12 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
   `issues/generate.sh`, are the project's, decided with the maintainer: `issues/areas` lists them,
   and without it the areas are those the template had. A module is not added to a project later
   until a project needs it.
+- **2026-11-11** — Step 4: the skill `agent-workflows:setup`, invoked by the maintainer alone, for a
+  new project - the questions of [01](01-initial-project-setup.md) as its interview - and for an
+  existing one, where it puts a plan before the maintainer before anything is installed; its
+  templates are the files this repository owned as a template, and an example of the hook part
+  `50-checks`, marked `TODO (setup)`. The marketplace `dimajix` offers the plugin, which sets no
+  `version`, so that every commit is one. Loaded with `--plugin-dir`, the plugin brings
+  the skill and puts `agent-workflows` on the path. Installed from git - from the branch of this
+  issue, pushed for it -, the plugin keeps the link `managed/core/CLAUDE.md`, and its
+  `agent-workflows install` writes the whole `CLAUDE.md` into a project.

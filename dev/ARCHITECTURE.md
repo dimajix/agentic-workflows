@@ -46,6 +46,12 @@ The design repeats a few decisions; new code follows them.
     such as `issues`.
 *   **`bin/agent-workflows`** - the program that installs the managed files of `core` and the
     modules chosen into a project, records them in its `.agent-workflows`, and updates them.
+*   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
+    project up: an interview for a new project, a plan for an existing one, and in `templates/` the
+    files a project owns, each place left to the project marked `TODO (setup)`.
+*   **`.claude-plugin/`** - the manifests that make this repository the plugin `agent-workflows`
+    and the marketplace `dimajix` that offers it; Claude Code puts `bin/` on the path of its Bash
+    tool while the plugin is enabled.
 *   **`tests/`** - the tests of `bin/agent-workflows`, each in a project of its own made for it.
 *   **`scripts/`** - the tools that check the rules of the documents, such as
     `scripts/wrapping.sh`.
@@ -75,3 +81,5 @@ tests make.
     commits.
 *   [agent-workflows/CODING.md](agent-workflows/CODING.md) - coding style, error handling, logging,
     tests, and what the checks of a project are for.
+*   [issues/README.md](../issues/README.md) - how the issues are kept: their fields, the overviews
+    generated from them, and how one is opened.

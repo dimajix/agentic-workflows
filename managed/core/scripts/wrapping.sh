@@ -9,7 +9,8 @@
 # .claude/agents/, AGENTS.md, CLAUDE.md and README.md, the comments of the source files whose
 # comment markers it knows, by their extensions below, and those of the hooks in .githooks/, of the
 # programs without an extension in bin/, of .gitattributes and of .gitignore. In agent-workflows,
-# the sources of the managed files, in managed/<module>/, are checked as the files they become.
+# the sources of the managed files, in managed/<module>/, and the templates of a skill, in
+# skills/<skill>/templates/, are checked as the files they become.
 # Without files, it checks what is changed against HEAD: the lines added or changed, and untracked
 # files whole. With files, it checks those of them the rules cover, whole, and passes over the
 # others.
@@ -50,6 +51,7 @@ trap 'rm -f "$checked"' EXIT
 is_covered() {
     case "$1" in
         managed/*/*) is_covered "${1#managed/*/}"; return ;;
+        skills/*/templates/*) is_covered "${1#skills/*/templates/}"; return ;;
         dev/*.md | docs/*.md | issues/*.md | skills/*.md | .claude/agents/*.md) return 0 ;;
         AGENTS.md | CLAUDE.md | README.md) return 0 ;;
         .githooks/* | .gitattributes | .gitignore) return 0 ;;
