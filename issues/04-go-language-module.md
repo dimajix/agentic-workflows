@@ -1,6 +1,6 @@
 # 04 — A language module for Go
 
-**Status:** in progress
+**Status:** done
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -111,3 +111,7 @@ golangci-lint 2.11.3. Trying the tools changed the first mapping in five points:
 `gocyclo` counts the branches rather than `gocognit`, since it counts as `C901` of ruff does, with
 its limit of 10; `funlen` counts the statements with the limit of `PLR0915`, 50, and the lines with
 that of Rust, 100.
+
+**2026-11-11.** Done. The module `go` is in `managed/go/` with its document and its part of the
+hook, and the tests try every linter and setting of it. `CODING.md` calls `strings.Cut` by its
+module where it called `fmt.Println`, which `go.md` bans.

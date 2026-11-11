@@ -10,7 +10,7 @@ issues are kept is described in [README.md](README.md); those open or in progres
 
 | No. | Status | Issue |
 |---|---|---|
-| [04](04-go-language-module.md) | in progress | A project in Go has no language module: the rules of CODING.md have no form in Go, and no part of the hook runs its formatter and linter. |
+| [04](04-go-language-module.md) | done | A project in Go has no language module: the rules of CODING.md have no form in Go, and no part of the hook runs its formatter and linter. |
 
 ## Code structure
 
