@@ -1,0 +1,10 @@
+#!/bin/sh
+# A part of the pre-commit hook: the Go code is laid out by the formatters, and the linters stay
+# silent, as dev/agent-workflows/go.md names them. golangci-lint runs both whenever Go code, the
+# module's go.mod or go.sum, or its configuration is part of a commit, on the working tree, so that
+# changes that are not staged count too.
+set -eu
+
+if ! git diff --cached --quiet -- '*.go' go.mod go.sum .golangci.yml; then
+    golangci-lint run
+fi

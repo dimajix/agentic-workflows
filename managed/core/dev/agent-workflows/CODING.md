@@ -147,7 +147,7 @@ document states is moved, not dropped, when the document is shortened.
 A type, function or module used by name is imported at the top of the module and written by its
 name, not by its path - also when adding the import means touching the import block for a single
 use. A function may be called by its module where the module says where it comes from
-(`time.sleep`, `fmt.Println`); two things of one name in one module are told apart by their modules,
+(`time.sleep`, `strings.Cut`); two things of one name in one module are told apart by their modules,
 or one is renamed on import.
 
 ### Small return values

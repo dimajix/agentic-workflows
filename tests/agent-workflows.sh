@@ -12,7 +12,8 @@ set -eu
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 # The ruff the settings of the module python are tried with, run by uv, which the tests expect, as
-# they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust.
+# they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, and Go
+# 1.21 or later with golangci-lint 2.11 or later for those of the module go.
 ruff=ruff@0.14.3
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -475,6 +476,283 @@ the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
     done
 }
 
+an_install_with_go_brings_it() {
+    project go
+    "$repo/bin/agent-workflows" install go >/dev/null
+    [ -f dev/agent-workflows/go.md ] || fail "go.md is missing"
+    [ ! -e .golangci.yml ] || fail ".golangci.yml, the project's, was written"
+    [ -x .githooks/pre-commit.d/40-go ] || fail "the hook part of go is missing"
+    grep -qx "module go" .agent-workflows || fail "the module is not recorded"
+}
+
+# The configuration of golangci-lint that `go.md` asks of a project, for the module
+# `example.com/shop`.
+yaml_of_go() {
+    awk '/^```yaml$/ { inside = 1; next } /^```$/ { inside = 0 } inside' \
+        "$repo/managed/go/dev/agent-workflows/go.md" | sed 's|<module>|example.com/shop|'
+}
+
+the_settings_of_go_hold_in_a_project() {
+    project golangci
+    "$repo/bin/agent-workflows" install go >/dev/null
+    yaml_of_go >.golangci.yml
+    mkdir -p store cmd/shop
+    printf 'module example.com/shop\n\ngo 1.21\n' >go.mod
+    # Line 16 is of 100 characters, its two tabs counted as one each, which golines keeps; by its
+    # defaults, which count a tab as four, it breaks it.
+    cat >store/store.go <<'GO'
+// Package store keeps documents.
+package store
+
+import "fmt"
+
+// Loader loads a document.
+type Loader interface {
+	// Load loads it.
+	Load() error
+}
+
+// Load loads by loader, and passes its error on, as one of the project's own.
+func Load(loader Loader, first, second string) error {
+	if first != second {
+		fmt.Println(first)
+		_ = fmt.Sprintf("the documents %s and %s differ, and only one of them gets loaded", first, second)
+	}
+	return loader.Load()
+}
+
+func Unexplained() {}
+GO
+    cat >shop.go <<'GO'
+// Package shop is the shop.
+package shop
+
+// Saver saves a document.
+type Saver interface {
+	// Save saves it.
+	Save() error
+}
+GO
+    cat >store/save.go <<'GO'
+package store
+
+import "example.com/shop"
+
+// Save saves by saver, and passes its error on, as one of the project's own.
+func Save(saver shop.Saver) error {
+	return saver.Save()
+}
+GO
+    cat >store/bans.go <<'GO'
+package store
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"log/slog"
+	"os"
+)
+
+// Bans does what only the programs may do, and logs as no one may.
+func Bans(ctx context.Context, logger *slog.Logger, id string) {
+	print(id)
+	log.Printf("%s", id)
+	slog.Info("global")
+	logger.InfoContext(ctx, "loaded "+id)
+	logger.Info("without its context", "id", id)
+	logger.InfoContext(ctx, "with its context", "id", id)
+	if _, err := fmt.Fprintln(os.Stdout, id); err != nil {
+		os.Exit(1)
+	}
+}
+GO
+    # Sized, of 85 lines and 45 statements, is within the limits of funlen, and over its defaults;
+    # Branchy, of eleven branches, is over the limit of gocyclo, and within its default.
+    {
+        printf 'package store\n\n// Sized is long.\nfunc Sized() {\n'
+        for i in $(seq 20); do printf '\t_ = []int{\n\t\t%d,\n\t}\n' "$i"; done
+        for i in $(seq 24); do printf '\t_ = %d\n' "$i"; done
+        printf '}\n\n// Branchy branches.\nfunc Branchy(n int) int {\n'
+        for i in $(seq 11); do printf '\tif n == %d {\n\t\treturn %d\n\t}\n' "$i" "$i"; done
+        printf '\treturn n\n}\n\n// Unreasoned branches.\n'
+        printf 'func Unreasoned(n int) int { //nolint:gocyclo\n'
+        for i in $(seq 11); do printf '\tif n == %d {\n\t\treturn %d\n\t}\n' "$i" "$i"; done
+        printf '\treturn n\n}\n\n// Unnamed prints.\n'
+        printf 'func Unnamed() {\n\tprint(1) //nolint // on purpose\n}\n'
+    } >store/limits.go
+    cat >store/states.go <<'GO'
+package store
+
+// Answer is what a request gets.
+//
+//sumtype:decl
+type Answer interface{ answer() }
+
+// Accepted is an answer.
+type Accepted struct{}
+
+func (Accepted) answer() {}
+
+// Refused is an answer.
+type Refused struct{}
+
+func (Refused) answer() {}
+
+// Accepts tells whether the answer accepts.
+func Accepts(answer Answer) bool {
+	switch answer.(type) {
+	case Accepted:
+		return true
+	default:
+		return false
+	}
+}
+GO
+    cat >store/rules.go <<'GO'
+package store
+
+import (
+	"errors"
+	"strconv"
+)
+
+// ErrMissing is the error of what is not there.
+var ErrMissing = errors.New("missing")
+
+var count = 0
+
+func init() {
+	count++
+}
+
+// State is a state.
+type State int
+
+const (
+	// Open is open.
+	Open State = iota
+	// Closed is closed.
+	Closed
+)
+
+// Name names the state.
+func Name(state State) string {
+	switch state {
+	case Open:
+		return "open"
+	default:
+		return "other"
+	}
+}
+
+// Parse parses text.
+func Parse(text string) (int, error) {
+	n, err := strconv.Atoi(text)
+	if err == ErrMissing {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return n + count, nil
+}
+GO
+    # Long, of 102 lines and 34 statements, is over the limit of funlen by its lines alone.
+    {
+        printf 'package store\n\n// Long is long.\nfunc Long() {\n'
+        for i in $(seq 34); do printf '\t_ = []int{\n\t\t%d,\n\t}\n' "$i"; done
+        printf '}\n'
+    } >store/long.go
+    printf 'package store\n\n// Branchiness is what tests see.\nconst Branchiness = 11\n' \
+        >store/export_test.go
+    # Laid out otherwise: the standard library split in two blocks, which gci joins, a slice that
+    # gofmt simplifies, and a line of 101 characters, its tab counted as one, which golines breaks.
+    {
+        printf 'package store\n\nimport (\n\t"strings"\n\n\t"fmt"\n)\n\n'
+        printf '// Upper uppers.\nfunc Upper() string { return strings.ToUpper(fmt.Sprint()) }\n\n'
+        printf '// Whole is whole.\nfunc Whole(s []int) []int { return s[0:len(s)] }\n'
+        printf '\n// Wide is wide.\nfunc Wide() string {\n'
+        printf '\treturn fmt.Sprint("the first value of it", "the second value of it", %s)\n}\n' \
+            '"the third item", "the fourth"'
+    } >store/layout.go
+    cat >cmd/shop/main.go <<'GO'
+// Shop runs the shop.
+package main
+
+import (
+	"fmt"
+	"os"
+
+	"example.com/shop/store"
+)
+
+func main() {
+	fmt.Println("the shop", store.Accepts(store.Accepted{}))
+	os.Exit(0)
+}
+GO
+    # Every finding, where golangci-lint shows no more than three of one text by its defaults.
+    GOTOOLCHAIN=local GOLANGCI_LINT_CACHE="$work/lint-cache" golangci-lint run \
+        --max-same-issues 0 --max-issues-per-linter 0 --output.text.print-issued-lines=false \
+        >"$work/lints" 2>&1 || true
+    for expected in "store.go:15:.*(forbidigo)" "store.go:21:.*(revive)" \
+        "bans.go:13:.*(forbidigo)" "bans.go:14:.*(forbidigo)" \
+        "bans.go:15:.*global logger.*(sloglint)" \
+        "bans.go:16:.*should be a string literal.*(sloglint)" "bans.go:17:.*(sloglint)" \
+        "bans.go:19:.*os.Stdout.*(forbidigo)" "bans.go:20:.*(forbidigo)" \
+        "limits.go:92:.*(gocyclo)" "limits.go:130:.*explanation.*(nolintlint)" \
+        "limits.go:169:.*specific linter.*(nolintlint)" "states.go:20:.*(gochecksumtype)" \
+        "export_test.go:1:.*(testpackage)" "layout.go:4:.*(gci)" "layout.go:13:.*(gofmt)" \
+        "rules.go:11:.*(gochecknoglobals)" "rules.go:13:.*(gochecknoinits)" \
+        "rules.go:29:.*(exhaustive)" "rules.go:40:.*(errorlint)" "rules.go:44:.*(wrapcheck)" \
+        "long.go:4:.*too long.*(funlen)" "layout.go:17:.*(golines)"
+    do
+        grep -q "^store/$expected" "$work/lints" \
+            || fail "store/$expected goes unreported: $(cat "$work/lints")"
+    done
+    ! grep -q "^store/bans.go:18:" "$work/lints" \
+        || fail "logging with the context is reported: $(cat "$work/lints")"
+    ! grep -q "^store/limits.go:4:" "$work/lints" \
+        || fail "a function within the limits of funlen is reported: $(cat "$work/lints")"
+    ! grep -v "^store/layout.go:" "$work/lints" | grep -q "(golines)\|(gci)\|(gofmt)" \
+        || fail "the layout is not what go.md says: $(cat "$work/lints")"
+    ! grep -v "^store/rules.go:" "$work/lints" | grep -q "(wrapcheck)" \
+        || fail "an error of the project's own packages must be wrapped: $(cat "$work/lints")"
+    ! grep -q "^cmd/" "$work/lints" \
+        || fail "the exception of the programs does not hold: $(cat "$work/lints")"
+}
+
+the_hook_part_of_go_runs_the_linter_when_code_is_committed() {
+    project lint
+    "$repo/bin/agent-workflows" install go >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir "$work/lint-stub"
+    printf '#!/bin/sh\necho "$*" >>"%s/calls"\n' "$work" >"$work/lint-stub/golangci-lint"
+    chmod +x "$work/lint-stub/golangci-lint"
+    echo "More." >>README.md
+    git add README.md
+    PATH="$work/lint-stub:$PATH" git commit -q -m prose || fail "the commit was refused"
+    [ ! -e "$work/calls" ] || fail "the linter ran without code: $(cat "$work/calls")"
+    mkdir sub
+    echo "module example.com/other" >sub/go.mod
+    git add sub/go.mod
+    PATH="$work/lint-stub:$PATH" git commit -q -m other || fail "the commit was refused"
+    [ ! -e "$work/calls" ] || fail "the linter ran for another module: $(cat "$work/calls")"
+    echo run >"$work/expected"
+    for path in shop.go go.mod go.sum .golangci.yml; do
+        mkdir -p "$(dirname "$path")"
+        echo "# $path" >"$path"
+        git add "$path"
+        PATH="$work/lint-stub:$PATH" git commit -q -m "$path" \
+            || fail "the commit of $path was refused"
+        cmp -s "$work/calls" "$work/expected" \
+            || fail "the linter ran for $path as: $(cat "$work/calls" 2>/dev/null)"
+        rm -f "$work/calls"
+    done
+}
+
 a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     project paths
     "$repo/bin/agent-workflows" install >/dev/null
@@ -545,4 +823,7 @@ run the_hook_part_of_python_runs_the_tools_when_code_is_committed
 run an_install_with_rust_brings_it
 run the_settings_of_rust_hold_in_a_project
 run the_hook_part_of_rust_runs_the_tools_and_the_scripts
+run an_install_with_go_brings_it
+run the_settings_of_go_hold_in_a_project
+run the_hook_part_of_go_runs_the_linter_when_code_is_committed
 exit "$failed"

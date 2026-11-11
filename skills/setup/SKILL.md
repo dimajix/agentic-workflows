@@ -29,7 +29,8 @@ committed unless the maintainer agrees.
     part of the hook that runs the formatter, the linter and the type checker, as its
     `dev/agent-workflows/python.md` describes; `rust` the rules of Rust, the scripts that check the
     imports and the tuple bindings, and the part of the hook that runs them with rustfmt and clippy,
-    as its `dev/agent-workflows/rust.md` describes.
+    as its `dev/agent-workflows/rust.md` describes; `go` the rules of Go, and the part of the hook
+    that runs golangci-lint, as its `dev/agent-workflows/go.md` describes.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
@@ -79,7 +80,8 @@ repository without a commit, it is the first commit on `main`.
     *   With a language module, what its section "The configuration" asks of the files of the
         project: with `python`, the lines of `pyproject.toml`; with `rust`, the lints of the
         `Cargo.toml` of the workspace, `[lints] workspace = true` in that of every crate,
-        `clippy.toml` and `rustfmt.toml`.
+        `clippy.toml` and `rustfmt.toml`; with `go`, `.golangci.yml`, with the path of the module
+        in it.
     *   `.githooks/pre-commit.d/50-checks`, if the project has checks of its own for the hook -
         those of a language without a module, or of the project alone -, executable, since the hook
         refuses a part that is not; and the configuration of the formatter and the linter, if no

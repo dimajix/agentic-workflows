@@ -18,7 +18,7 @@ from one source, and checked by the project's own pre-commit hook.
     they lie in the project. `core` is the module every project has: the documents of
     `dev/agent-workflows/`, `CLAUDE.md`, the reviewer, the hook and its parts that check the
     managed files and the wrapping. A project chooses the others.
-*   **A language module** - `python`, `rust` - is a module that gives the rules of `CODING.md`
+*   **A language module** - `python`, `rust`, `go` - is a module that gives the rules of `CODING.md`
     their form in one language: its document `dev/agent-workflows/<language>.md`, the scripts that
     check what no linter checks, the configuration of its linter where the project's own can extend
     it, and the part of the hook that runs its tools. What the project has to keep in a file of its
@@ -27,8 +27,8 @@ from one source, and checked by the project's own pre-commit hook.
     managed file, its path and its hash as `git hash-object` gives it.
 *   **A part of the hook** is an executable file in `.githooks/pre-commit.d/`, run by the
     pre-commit hook in the order of their names; each is owned by one module or by the project -
-    `10-managed-files` and `80-wrapping` by `core`, `20-issues` by `issues`, `40-python` and
-    `40-rust` by their modules, `50-checks` by the project.
+    `10-managed-files` and `80-wrapping` by `core`, `20-issues` by `issues`, `40-python`,
+    `40-rust` and `40-go` by their modules, `50-checks` by the project.
 
 ## How it works
 
@@ -50,8 +50,8 @@ from one source, and checked by the project's own pre-commit hook.
     rules in its own files - `AGENTS.md`, its documents, `50-checks` -, never in a managed one.
 *   **A configuration is managed only where the project's own can extend it.** `ruff.toml` is
     managed, since `pyproject.toml` extends it; the settings of mypy, the lints of `Cargo.toml`,
-    `clippy.toml` and `rustfmt.toml` are the project's, and the document of the module names what
-    they hold at least, since their tools read no other file.
+    `clippy.toml`, `rustfmt.toml` and `.golangci.yml` are the project's, and the document of the
+    module names what they hold at least, since their tools read no other file.
 *   **The mechanics are a program, not a skill.** Installing, updating and checking is done by
     shell scripts that run without Claude Code; the skill holds only what needs the maintainer.
 *   **Every commit is a version.** The plugin names no version, so that a project is brought the
@@ -66,7 +66,7 @@ from one source, and checked by the project's own pre-commit hook.
     [issues/README.md](../issues/README.md)).
 *   **`managed/`** - the sources of the managed files, one directory per module, laid out as the
     files lie in a project: `core`, which every project has, and the modules a project chooses -
-    `issues`, and a *language module* for each language, `python` and `rust`.
+    `issues`, and a *language module* for each language, `python`, `rust` and `go`.
 *   **`bin/agent-workflows`** - the program that installs the managed files of `core` and the
     modules chosen into a project, records them in its `.agent-workflows`, and updates them.
 *   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
@@ -108,7 +108,8 @@ a linked `CLAUDE.md` from where the link points, so the file lies at the top and
     tests, and what the checks of a project are for.
 *   [issues/README.md](../issues/README.md) - how the issues are kept: their fields, the overviews
     generated from them, and how one is opened.
-*   [python.md](../managed/python/dev/agent-workflows/python.md) and
-    [rust.md](../managed/rust/dev/agent-workflows/rust.md) - the rules of the language modules,
-    which this repository does not use itself.
+*   [python.md](../managed/python/dev/agent-workflows/python.md),
+    [rust.md](../managed/rust/dev/agent-workflows/rust.md) and
+    [go.md](../managed/go/dev/agent-workflows/go.md) - the rules of the language modules, which
+    this repository does not use itself.
 *   [skills/setup/SKILL.md](../skills/setup/SKILL.md) - how a project is set up, new or existing.

@@ -49,8 +49,8 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 
 > **TODO (setup):** With a language module, the rows of the table of checks in its document, in
 > place of those of the tests, the layout and the linter; its part of the hook runs those it says.
-> Otherwise the commands of the language, for example `go test ./...`, `test -z "$(gofmt -l .)"`
-> and `go vet ./...` for Go, and the formatter and the linter as a part of the hook,
+> Otherwise the commands of the language, for example `npm test`, `npx prettier --check .` and
+> `npx eslint .` for TypeScript, and the formatter and the linter as a part of the hook,
 > `.githooks/pre-commit.d/50-checks`.
 
 ## Rules of this project
