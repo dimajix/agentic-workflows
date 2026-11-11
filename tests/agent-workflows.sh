@@ -869,6 +869,32 @@ a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     done
 }
 
+the_wrapping_check_takes_a_script_by_its_first_line() {
+    project scripts
+    "$repo/bin/agent-workflows" install >/dev/null
+    mkdir tools bin data
+    printf '#!/bin/sh\n# Short.\n' >tools/release
+    git add -A
+    git commit -q --no-verify -m install
+    # A tracked script is checked by the lines it changes, the others whole.
+    long=$(awk 'BEGIN { printf "#"; for (i = 0; i < 25; i++) printf " word"; print " " }')
+    set -- tools/release x.bash bin/run .githooks/pre-commit.d/50-checks
+    for path; do
+        printf '#!/bin/sh\n%s\n' "$long" >"$path"
+    done
+    printf 'Notes.\n%s\n' "$long" >data/notes
+    scripts/wrapping.sh 2>"$work/found" || true
+    for path; do
+        grep -qxF "$path:2: 127 characters" "$work/found" \
+            || fail "$path is not checked: $(cat "$work/found")"
+    done
+    ! grep -q "^data/notes" "$work/found" \
+        || fail "a file without #! is checked: $(cat "$work/found")"
+    ! (cd tools && ../scripts/wrapping.sh release 2>/dev/null) \
+        || fail "release, given in tools/, passed"
+    scripts/wrapping.sh data/notes || fail "data/notes, given, is checked"
+}
+
 a_commit_that_only_deletes_calls_no_check_without_paths() {
     project deletion
     "$repo/bin/agent-workflows" install rust shell >/dev/null
@@ -908,6 +934,7 @@ run the_hook_runs_the_parts_of_the_project_in_order_and_stops_at_a_failure
 run the_hook_refuses_a_part_that_is_not_executable
 run the_areas_of_issues_are_the_projects
 run a_path_with_a_space_or_an_umlaut_is_checked_whole
+run the_wrapping_check_takes_a_script_by_its_first_line
 run a_commit_that_only_deletes_calls_no_check_without_paths
 run an_install_with_python_brings_it
 run the_ruff_settings_of_python_hold_in_a_project

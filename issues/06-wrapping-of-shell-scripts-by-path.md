@@ -1,6 +1,6 @@
 # 06 — The wrapping check chooses shell scripts by their path, not by their first line
 
-**Status:** open
+**Status:** in progress
 **Type:** bug
 **Priority:** low
 **Area:** Tooling and process
@@ -47,3 +47,11 @@ script, a test shows it for a script without an extension outside `bin/` and for
 ## History
 
 **2026-11-11.** Opened at the maintainer's request, from a finding of the work on issue 05.
+
+**2026-11-11.** By the first line, as the maintainer decided: `scripts/wrapping.sh` takes a file
+that neither its path nor its extension decides for a script if its first line begins with `#!`,
+and checks its comments as those of `#`; the paths of `.githooks/` and `bin/` are gone from it, and
+from `CODING.md` and `shell.md`. Since the first line is read now, the check without files
+decides once for all changed lines of a file. A test tries a script outside `bin/`, tracked, by the
+line it changes, one named `x.bash`, one in `bin/` and a hook, a script given from its directory,
+and a file without `#!`, which is passed over.

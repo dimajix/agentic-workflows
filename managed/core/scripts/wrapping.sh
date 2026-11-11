@@ -7,8 +7,8 @@
 #
 # It checks the files the rules cover - the Markdown documents in dev/, docs/, issues/, skills/ and
 # .claude/agents/, AGENTS.md, CLAUDE.md and README.md, the comments of the source files whose
-# comment markers it knows, by their extensions below, and those of the hooks in .githooks/, of the
-# programs without an extension in bin/, of .gitattributes and of .gitignore. In agent-workflows,
+# comment markers it knows, by their extensions below, and those of every other file whose first
+# line begins with `#!`, by the marker `#`, of .gitattributes and of .gitignore. In agent-workflows,
 # the sources of the managed files, in managed/<module>/, and the templates of a skill, in
 # skills/<skill>/templates/, are checked as the files they become.
 # Without files, it checks what is changed against HEAD: the lines added or changed, and untracked
@@ -48,35 +48,43 @@ top=$(cd "$(git rev-parse --show-toplevel)" && pwd -P)
 checked=$(mktemp)
 trap 'rm -f "$checked"' EXIT
 
-# Whether the rules cover `path`, relative to the top of the repository.
+# Whether the rules cover the file `$2`, whose path - or that of the file it becomes - is `$1`,
+# relative to the top of the repository.
 is_covered() {
     case "$1" in
         managed/*/*)
-            is_covered "${1#managed/*/}"
+            is_covered "${1#managed/*/}" "$2"
             return
             ;;
         skills/*/templates/*)
-            is_covered "${1#skills/*/templates/}"
+            is_covered "${1#skills/*/templates/}" "$2"
             return
             ;;
         dev/*.md | docs/*.md | issues/*.md | skills/*.md | .claude/agents/*.md) return 0 ;;
-        AGENTS.md | CLAUDE.md | README.md) return 0 ;;
-        .githooks/* | .gitattributes | .gitignore) return 0 ;;
-        bin/*.*) ;;
-        bin/*) return 0 ;;
-        *.*) ;;
-        *) return 1 ;;
+        AGENTS.md | CLAUDE.md | README.md | .gitattributes | .gitignore) return 0 ;;
+        *.md) return 1 ;;
     esac
-    case " $slash $block $hash $quotes " in
-        *" ${1##*.} "*) return 0 ;;
-        *) return 1 ;;
+    case "${1##*/}" in
+        *.*)
+            case " $slash $block $hash $quotes " in
+                *" ${1##*.} "*) return 0 ;;
+            esac
+            ;;
     esac
+    [ -f "$2" ] && head -n 1 "$2" | grep -q '^#!'
 }
 
-# The entries `file:…` read whose file the rules cover.
+# The entries `file:…` read whose file the rules cover, decided once for the entries of a file,
+# which come together.
 covered_only() {
+    last=
     while IFS= read -r entry; do
-        if is_covered "${entry%:*}"; then echo "$entry"; fi
+        if [ "${entry%:*}" != "$last" ]; then
+            last=${entry%:*}
+            covered=no
+            if is_covered "$last" "$last"; then covered=yes; fi
+        fi
+        if [ "$covered" = yes ]; then echo "$entry"; fi
     done
 }
 
@@ -103,7 +111,7 @@ else
     for file in "$@"; do
         dir=$(cd "$(dirname "$file")" && pwd -P)
         relative=${dir#"$top"}/$(basename "$file")
-        if is_covered "${relative#/}"; then echo "$file:*"; fi
+        if is_covered "${relative#/}" "$file"; then echo "$file:*"; fi
     done >"$checked"
 fi
 [ -s "$checked" ] || exit 0
@@ -135,14 +143,12 @@ function extension(file) {
     return file
 }
 
-# The style of the comments of `file`, or "" for a Markdown document. The hooks and the programs in
-# bin/ are shell scripts without an extension, and the files of git have comments as shell scripts
-# have.
+# The style of the comments of `file`, or "" for a Markdown document. Every other file of no
+# extension known, a script chosen by its first line `#!` or a file of git, has the comments of `#`.
 function style(file) {
     if (file ~ /\.md$/) return ""
-    if (file ~ /(^|\/)(\.githooks\/|\.gitattributes$|\.gitignore$)/) return "hash"
-    if (file ~ /(^|\/)bin\/[^\/.]+$/) return "hash"
-    return style_of[extension(file)]
+    if (extension(file) in style_of) return style_of[extension(file)]
+    return "hash"
 }
 
 # Where the prose of `line` begins: sets `mark`, the length of the comment marker before it, and
