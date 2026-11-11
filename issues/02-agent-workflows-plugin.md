@@ -73,7 +73,7 @@ the architecture but not the rules.
 **The mechanics belong in a script.** Copying the managed files, recording them and finding a
 managed file edited in a project is done by a script, `agent-workflows install` and
 `agent-workflows update`, which a person can run without Claude Code. A manifest in the project
-records the version, the modules chosen and a hash of every managed file; the pre-commit hook
+records the modules chosen and a hash of every managed file; the pre-commit hook
 compares the hashes, so that an edit to a managed file is refused for every agent and every person.
 A correction to a managed file is made in agent-workflows, not in the project.
 
@@ -89,11 +89,11 @@ would only repeat `issues/README.md`, which already serves every agent.
 | `dev/agent-workflows/WORKFLOW.md` - goal, principles, workflow, working together | `AGENTS.md` - the entry point for agents, the checks, the rules of the project |
 | `dev/agent-workflows/CODING.md` - the general coding rules | `README.md` - the entry point for people |
 | `dev/agent-workflows/<language>.md` - one per language module | `dev/ARCHITECTURE.md` |
-| `CLAUDE.md`, `scripts/wrapping.sh`, `.githooks/pre-commit`, `.claude/agents/reviewer.md` | `.githooks/checks` - the formatter and the linter of the language |
-| Module issues: `issues/README.md`, `issues/generate.sh` | `issues/<number>-<slug>.md`, `docs/` |
+| `CLAUDE.md`, `scripts/wrapping.sh`, `scripts/managed-files.sh`, `.githooks/pre-commit` and its parts `10-managed-files` and `80-wrapping`, `.claude/agents/reviewer.md` | `.githooks/pre-commit.d/50-checks` - the formatter and the linter of the language |
+| Module issues: `issues/README.md`, `issues/generate.sh`, `.githooks/pre-commit.d/20-issues` | `issues/<number>-<slug>.md`, `docs/` |
 
-This repository is a project under these rules itself: its own managed files are written by its
-own script from their sources, and its hook checks them like any other project's.
+This repository is a project under these rules itself: its own managed files are links to their
+sources, so that none can fall behind them.
 
 ## Steps
 
@@ -120,7 +120,7 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
 - `agent-workflows update` brings the managed files of a project to the current version, and
   refuses when one of them was edited in the project.
 - A commit that edits a managed file is refused by the hook of the project.
-- This repository's own managed files are written by its own script, and its checks pass.
+- This repository's own managed files are links to their sources, and its checks pass.
 
 ## History
 
@@ -156,3 +156,23 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
   the program on their own machine reads it, which the Rust project allows for the errors of
   reading its configuration as well. From the Rust project's `wrapping.sh`, a line beginning with
   `-,` or `--all` counts as beginning with a dash too, a line of dashes alone does not.
+- **2026-11-11** — Step 3: the sources and the script. The managed files lie in `managed/`, one
+  directory per module laid out as in a project, `core` among them; `bin/agent-workflows install`
+  and `update` copy them and record them in `.agent-workflows`, with the hash `git hash-object`
+  gives each - no version, which nothing would read. The check of the hashes is
+  `scripts/managed-files.sh`, a managed file, which the hook runs and `update` asks before it
+  writes. The hook runs its parts in `.githooks/pre-commit.d`, each owned by agent-workflows, a
+  module or the project, so that a project adds its checks without editing a managed file. Decided
+  with the maintainer and changed above: this repository links its managed files instead of
+  copying them, since a copy can fall behind its source unnoticed; `install` and `update` are tried
+  in the projects of `tests/agent-workflows.sh`. Claude Code resolves the imports of a linked
+  `CLAUDE.md` from where the link points, as a test showed, so `CLAUDE.md` is the one link the other
+  way round. `issues/generate.sh` now takes a project without issues, which a fresh install is.
+- **2026-11-11** — Step 3, after its review: `bin/agent-workflows` writes every file into a
+  temporary directory first, so that a failure leaves the project as it was; it takes a module by
+  its name alone, refuses one given twice, refuses to run in agent-workflows itself, and replaces a
+  file of the project only where what it held is committed. The hook fails on a part that is not
+  executable instead of passing over it. The areas of issues, which were kept in the managed
+  `issues/generate.sh`, are the project's, decided with the maintainer: `issues/areas` lists them,
+  and without it the areas are those the template had. A module is not added to a project later
+  until a project needs it.

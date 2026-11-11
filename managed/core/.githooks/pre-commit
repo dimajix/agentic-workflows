@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs the parts of the pre-commit hook: every file in .githooks/pre-commit.d, in the order of their
+# names. A part that is not executable fails the hook, naming it, rather than being passed over
+# unnoticed. Each part is one check and belongs to one owner - agent-workflows, one of its modules,
+# or the project, whose checks of its language and its own are parts it adds, such as `50-checks` -,
+# so that a part is added or replaced without touching another. The first part that fails refuses
+# the commit.
+#
+# The hook is enabled per clone with `git config core.hooksPath .githooks`; `git commit --no-verify`
+# skips it.
+set -eu
+
+for part in "$(dirname "$0")"/pre-commit.d/*; do
+    [ -e "$part" ] || continue
+    if [ ! -x "$part" ]; then
+        echo "pre-commit: $part is not executable" >&2
+        exit 1
+    fi
+    "$part"
+done

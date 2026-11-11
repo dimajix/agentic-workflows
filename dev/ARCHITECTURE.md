@@ -41,16 +41,32 @@ The design repeats a few decisions; new code follows them.
     here (see the list below).
 *   **`issues/`** - the issues, one file each, and the overviews generated from them (see
     [issues/README.md](../issues/README.md)).
+*   **`managed/`** - the sources of the managed files, one directory per module, laid out as the
+    files lie in a project: `core`, which every project has, and the modules a project chooses,
+    such as `issues`.
+*   **`bin/agent-workflows`** - the program that installs the managed files of `core` and the
+    modules chosen into a project, records them in its `.agent-workflows`, and updates them.
+*   **`tests/`** - the tests of `bin/agent-workflows`, each in a project of its own made for it.
 *   **`scripts/`** - the tools that check the rules of the documents, such as
     `scripts/wrapping.sh`.
-*   **`.githooks/`** - the pre-commit hook, which runs those checks and keeps the issue overviews up
-    to date; enabled per clone with `git config core.hooksPath .githooks`.
+*   **`.githooks/`** - the pre-commit hook, which runs its parts in `.githooks/pre-commit.d`: the
+    checks above, and keeping the issue overviews up to date; enabled per clone with
+    `git config core.hooksPath .githooks`.
 *   **`.claude/agents/`** - the agents Claude Code is given for the workflow of
     [WORKFLOW.md](agent-workflows/WORKFLOW.md#workflow), such as the `reviewer`.
 *   **`AGENTS.md`** - the entry point for agents: what holds for this project, and where the rules
     for every project are; `CLAUDE.md` points Claude Code to it and to
     [WORKFLOW.md](agent-workflows/WORKFLOW.md), and the links `.cursorrules` and `.clinerules`
     point Cursor and Cline to it.
+
+This repository is the source of the managed files, and uses them itself, as a project with the
+module `issues`. It does not copy them, as a project does, but links them: `dev/agent-workflows/`,
+the scripts, the hooks, the reviewer and the files of `issues/` that are managed are links into
+`managed/`, so that a change to a source is the change to the file, and no copy can fall behind.
+`CLAUDE.md` is the one link the other way: Claude Code resolves the imports of a linked `CLAUDE.md`
+from where the link points, so the file lies at the top and `managed/core/CLAUDE.md` links to it.
+This repository has no `.agent-workflows`; `bin/agent-workflows` is tried out in the projects its
+tests make.
 
 ## Documents
 

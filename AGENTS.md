@@ -40,16 +40,18 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 
 | Check | Command | In the pre-commit hook |
 |---|---|---|
-| The tests | TODO (issue 01) | no - they are run before every report |
+| The tests | `tests/agent-workflows.sh` | no - they are run before every report |
 | The layout of the code | TODO (issue 01) | yes, when code is part of the commit |
 | The linter | TODO (issue 01) | yes, when code or its configuration is part of the commit |
+| The managed files | `scripts/managed-files.sh` | yes, on every commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
 
 > **TODO (issue 01):** The commands of the language, for example `cargo test`,
 > `cargo fmt --all --check` and `cargo clippy --workspace --all-targets -- -D warnings` for Rust;
 > `pytest`, `ruff format --check` and `ruff check` for Python; `go test ./...`, `gofmt -l .` and
-> `go vet ./...` for Go. Add the formatter and the linter to `.githooks/pre-commit`.
+> `go vet ./...` for Go. Add the formatter and the linter as a part of the hook,
+> `.githooks/pre-commit.d/50-checks`.
 
 ## Rules of this project
 

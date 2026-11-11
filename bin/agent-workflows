@@ -1,0 +1,154 @@
+#!/bin/sh
+# Brings the managed files of agent-workflows into a project, and keeps them in step with it.
+#
+#   agent-workflows install [module...]
+#   agent-workflows update
+#
+# Run in the repository of a project, never in agent-workflows itself, which links its managed
+# files instead. A module is a directory of managed/ in agent-workflows, its name of lower-case
+# letters, digits and dashes, its files laid out as they lie in the project; `core` is the module
+# every project has, the others are chosen, such as `issues`. What a project has is recorded in
+# `.agent-workflows` at its top: a line `module <name>` for each module chosen, and a line
+# `file <hash> <path>` for each managed file, its hash as `git hash-object` gives it, which
+# `scripts/managed-files.sh` and the pre-commit hook compare with the file.
+#
+# `install` writes the files of `core` and of the modules given, records them and enables the hooks
+# of the project; it refuses if the project has `.agent-workflows` already. `update` refuses if
+# `scripts/managed-files.sh` finds a managed file edited or deleted in the project; otherwise it
+# writes the files of the modules recorded anew, deletes the files it recorded that no module brings
+# any more, and records them again. The files are first written whole into a temporary directory,
+# so that nothing in the project changes if one of them cannot be, and then each takes the place of
+# the file of its path, with the mode of its source. A file of the project that is not managed yet
+# is replaced only if it has no change that is not committed, so that what it held stays in git;
+# every file written that differs from the one before, and every file deleted, is named.
+set -euf
+
+# The directory of agent-workflows: the one above this program's, through the links that lead to it.
+self=$0
+while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case "$link" in
+        /*) self=$link ;;
+        *) self=$(dirname "$self")/$link ;;
+    esac
+done
+source=$(cd "$(dirname "$self")/.." && pwd -P)
+managed=$source/managed
+top=$(cd "$(git rev-parse --show-toplevel)" && pwd -P)
+cd "$top"
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+
+fail() {
+    echo "agent-workflows: $1" >&2
+    exit 1
+}
+
+[ "$top" != "$source" ] || fail "agent-workflows links its own managed files; run this in a project"
+
+# The files of the module `$1`, one path a line, relative to the module; a link among them stands
+# for the file it points to.
+files_of() {
+    (cd "$managed/$1" && find . \( -type f -o -type l \) | sed 's|^\./||' | sort)
+}
+
+# The paths of the managed files `.agent-workflows` records, one a line; none before an install.
+recorded() {
+    if [ -f .agent-workflows ]; then
+        sed -n 's/^file [0-9a-f]* //p' .agent-workflows
+    fi
+}
+
+# Checks the modules `$@`: each is the name of a directory of managed/ other than core, none is
+# given twice, and no two bring a file of the same path.
+check_modules() {
+    for module in "$@"; do
+        case "$module" in
+            core | "" | *[!a-z0-9-]*) fail "there is no module $module to choose" ;;
+        esac
+        [ -d "$managed/$module" ] || fail "there is no module $module to choose"
+    done
+    twice=$(printf '%s\n' "$@" | sort | uniq -d)
+    [ -z "$twice" ] || fail "the module $(echo "$twice" | head -n 1) is given twice"
+    taken=$(for module in core "$@"; do files_of "$module"; done | sort | uniq -d)
+    [ -z "$taken" ] || fail "more than one module brings $(echo "$taken" | head -n 1)"
+}
+
+# Writes the files of core and the modules `$@` into the project, and records them.
+write() {
+    mkdir "$stage/files"
+    {
+        echo "# The files agent-workflows manages here; written by agent-workflows, never by hand."
+        for module in "$@"; do
+            echo "module $module"
+        done
+    } >"$stage/record"
+    for module in core "$@"; do
+        files_of "$module" | while IFS= read -r path; do
+            mkdir -p "$stage/files/$(dirname "$path")"
+            cp "$managed/$module/$path" "$stage/files/$path"
+            if [ -x "$managed/$module/$path" ]; then
+                chmod +x "$stage/files/$path"
+            else
+                chmod -x "$stage/files/$path"
+            fi
+            hash=$(git hash-object --path="$path" "$stage/files/$path")
+            echo "file $hash $path" >>"$stage/record"
+        done
+    done
+    written=$(cd "$stage/files" && find . -type f | sed 's|^\./||' | sort)
+    managed_before=$(recorded)
+    blocked=$(echo "$written" | while IFS= read -r path; do
+        if [ -d "$path" ]; then
+            echo "$path"
+        elif [ -e "$path" ] && ! echo "$managed_before" | grep -qxF "$path" \
+            && [ -n "$(git status --porcelain -- "$path")" ]; then
+            echo "$path"
+        fi
+    done)
+    if [ -n "$blocked" ]; then
+        fail "nothing was written: these are in the way, a directory or with changes not committed:
+$blocked"
+    fi
+    echo "$written" | while IFS= read -r path; do
+        if [ ! -f "$path" ] || ! cmp -s "$stage/files/$path" "$path"; then
+            echo "agent-workflows: wrote $path"
+        fi
+        mkdir -p "$(dirname "$path")"
+        rm -f "$path"
+        mv "$stage/files/$path" "$path"
+    done
+    mv "$stage/record" .agent-workflows
+}
+
+case "${1:-}" in
+    install)
+        shift
+        [ ! -e .agent-workflows ] || fail "this project has its managed files; update them instead"
+        check_modules "$@"
+        write "$@"
+        git config core.hooksPath .githooks
+        ;;
+    update)
+        [ "$#" = 1 ] || fail "update takes no arguments"
+        [ -f .agent-workflows ] || fail "this project has no managed files; install them first"
+        scripts/managed-files.sh \
+            || fail "a managed file was edited or deleted here; nothing was updated"
+        modules=$(sed -n 's/^module //p' .agent-workflows)
+        before=$(recorded)
+        # The names are split at white space, which no name of a module holds; `-f` keeps a pattern
+        # among them from being expanded.
+        check_modules $modules
+        write $modules
+        after=$(recorded)
+        echo "$before" | while IFS= read -r path; do
+            if ! echo "$after" | grep -qxF "$path"; then
+                rm -f "$path"
+                echo "agent-workflows: deleted $path"
+            fi
+        done
+        ;;
+    *)
+        fail "usage: agent-workflows install [module...] | agent-workflows update"
+        ;;
+esac

@@ -1,0 +1,14 @@
+#!/bin/sh
+# A part of the pre-commit hook: issues/INDEX.md and issues/OPEN.md are kept in step with the issue
+# files and the areas of `issues/areas`. Whenever something in issues/ is part of a commit, both are
+# generated from the issue files as they are staged and added to the commit; an issue file whose
+# fields are missing or unknown refuses the commit.
+set -eu
+
+if ! git diff --cached --quiet -- issues/; then
+    staged=$(mktemp -d)
+    trap 'rm -rf "$staged"' EXIT
+    git ls-files -- 'issues/[0-9]*.md' issues/areas | git checkout-index --prefix="$staged/" --stdin
+    issues/generate.sh "$staged/issues"
+    git add issues/INDEX.md issues/OPEN.md
+fi
