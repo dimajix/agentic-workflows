@@ -13,8 +13,8 @@
 # tuple of two parts or more and a `;`, on as many lines as it takes, comments and string literals -
 # raw ones too - stepped over; a `let … else` matches a pattern instead, and is left alone. Whether
 # the values belong together is no script's to judge: only the length is checked. Characters are
-# counted, not bytes. Every binding found is printed as `file:line: 112 characters` or
-# `file:line: across 3 lines`, and the script fails if there is one.
+# counted, not bytes. Every binding found is printed on standard error as
+# `file:line: 112 characters` or `file:line: across 3 lines`, and the script fails if there is one.
 set -eu
 
 max=100
@@ -171,4 +171,4 @@ FNR == 1 { if (count) check(); file = FILENAME; count = 0; text = "" }
     text = text line "\n"
 }
 END { if (count) check(); exit found }
-' "$@"
+' "$@" >&2

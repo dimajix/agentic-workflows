@@ -6,7 +6,8 @@
 #
 # Without files, it checks every shell script git tracks; with files, those of them that are shell
 # scripts. A link is passed over, so that a script reached through the links into managed/ is
-# checked once, at its source. The script fails if ShellCheck finds anything.
+# checked once, at its source. What ShellCheck finds is printed on standard error, and the script
+# fails if there is anything.
 set -eu
 
 found=0
@@ -14,7 +15,7 @@ found=0
 # Runs ShellCheck on `$1` if it is a shell script, and notes what it finds.
 check() {
     if [ -f "$1" ] && [ ! -L "$1" ] && [ "$(head -n 1 "$1")" = '#!/bin/sh' ]; then
-        shellcheck "$1" || found=1
+        shellcheck "$1" >&2 || found=1
     fi
 }
 

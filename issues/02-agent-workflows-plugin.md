@@ -230,3 +230,9 @@ Each reviewed and committed on its own, on the branch `issue-02-agent-workflows-
   a path with a letter beyond ASCII: a file with a space went unchecked, one with an umlaut failed
   the hook. They now pass paths separated by NUL, or read them with `core.quotePath=false` and split
   them at line breaks alone, as `CODING.md` now says for the parts of every project.
+- **2026-11-11** — After the review of step 6, with the maintainer: every check prints its findings
+  on standard error, as `scripts/managed-files.sh` and `issues/generate.sh` did -
+  `scripts/wrapping.sh`, the two scripts of the module `rust` and `scripts/shellcheck.sh` printed
+  them on standard output; a finding is why a check fails. The two scripts of `rust` keep choosing
+  their files with the same lines for now; the six functions of awk without a comment are issue
+  [03](03-awk-functions-without-comments.md), opened on `main`.

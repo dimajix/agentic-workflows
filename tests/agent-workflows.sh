@@ -447,10 +447,10 @@ the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
         || fail "a tuple binding across lines in a path with a space was committed"
     grep -qxF "sub dir/Übersicht.rs:6: across 2 lines" "$work/refusal" \
         || fail "$(cat "$work/refusal")"
-    scripts/tuple-bindings.sh >"$work/found" || true
+    scripts/tuple-bindings.sh 2>"$work/found" || true
     grep -qxF "sub dir/Übersicht.rs:6: across 2 lines" "$work/found" \
         || fail "without files, the path is not checked for bindings: $(cat "$work/found")"
-    scripts/import-blocks.sh >"$work/found" || true
+    scripts/import-blocks.sh 2>"$work/found" || true
     grep -qxF "sub dir/Übersicht.rs:3: the imports are split" "$work/found" \
         || fail "without files, the path is not checked for imports: $(cat "$work/found")"
     git rm -q -r --cached "sub dir"
@@ -484,7 +484,7 @@ a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     long=$(printf 'word %.0s' $(seq 30))
     for path in "docs/my notes.md" "docs/Übersicht.md"; do
         printf '# Notes\n\n%s\n' "$long" >"$path"
-        scripts/wrapping.sh >"$work/found" || true
+        scripts/wrapping.sh 2>"$work/found" || true
         grep -qxF "$path:3: 150 characters" "$work/found" \
             || fail "an untracked $path is not checked: $(cat "$work/found")"
         git add "$path"
@@ -494,7 +494,7 @@ a_path_with_a_space_or_an_umlaut_is_checked_whole() {
         git add "$path"
         git commit -q -m "$path" || fail "the commit of $path was refused"
         printf '%s\n' "$long" >>"$path"
-        scripts/wrapping.sh >"$work/found" || true
+        scripts/wrapping.sh 2>"$work/found" || true
         grep -qxF "$path:4: 150 characters" "$work/found" \
             || fail "a change of $path is not checked: $(cat "$work/found")"
         git checkout -q -- "$path"

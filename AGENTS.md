@@ -81,8 +81,8 @@ The code is POSIX shell (`#!/bin/sh`) with `awk`, and has no language module; th
     it shows.
 *   **Visibility** does not apply: a script has no interface beyond its arguments, its output and
     its exit status, which its comment describes.
-*   **Logging** does not apply: a script prints what it did, what it found and what failed, as
-    its comment says, and nothing else.
+*   **Logging** does not apply: a script prints what it did on standard output, and what it found
+    and what failed on standard error - a finding is why a check fails -, and nothing else.
 *   **Paths** are passed on whole, as [CODING.md](dev/agent-workflows/CODING.md#checks) says: by
     NUL to `xargs -0`, or read from git with `core.quotePath=false` and split at line breaks alone,
     never split at white space.

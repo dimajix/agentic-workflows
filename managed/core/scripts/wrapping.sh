@@ -28,8 +28,8 @@
 # the line before where that line belongs to the same comment, its prose begins where the dash
 # stands or further left - after the list marker, if it is a list item -, is no heading or table
 # row, and does not end in `.`, `:`, `?`, `!` or `**`; otherwise the dash begins a list item. Every
-# line found is printed as `file:line: 112 characters` or `file:line: begins with a dash`, and the
-# script fails if there is one.
+# line found is printed on standard error as `file:line: 112 characters` or
+# `file:line: begins with a dash`, and the script fails if there is one.
 set -eu
 
 max=100
@@ -256,4 +256,4 @@ FNR == 1 {
     }
 }
 END { exit found }
-' "$checked" "$@"
+' "$checked" "$@" >&2
