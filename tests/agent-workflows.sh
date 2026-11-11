@@ -763,8 +763,8 @@ an_install_with_shell_brings_it() {
     grep -qx "module shell" .agent-workflows || fail "the module is not recorded"
 }
 
-the_linter_of_shell_checks_the_shell_scripts_alone() {
-    project shellcheck
+the_check_of_shell_takes_the_shell_scripts_alone() {
+    project shellscripts
     "$repo/bin/agent-workflows" install shell >/dev/null
     mkdir "sub dir"
     # shellcheck disable=SC2016 # the scripts are written, not run, here
@@ -778,12 +778,13 @@ the_linter_of_shell_checks_the_shell_scripts_alone() {
     ! scripts/check-shell.sh "sub dir/my script.sh" >"$work/out" 2>"$work/found" \
         || fail "a finding passed"
     [ ! -s "$work/out" ] || fail "a finding went to standard output: $(cat "$work/out")"
-    grep -q "SC2086" "$work/found" || fail "the finding is not named: $(cat "$work/found")"
+    grep -q "^sub dir/my script.sh:2:[0-9]*: .*SC2086" "$work/found" \
+        || fail "the finding is not named by its file and line: $(cat "$work/found")"
     ! scripts/check-shell.sh >"$work/out" 2>"$work/found" || fail "without files, a finding passed"
-    [ "$(grep -c "^In .* line" "$work/found")" = 1 ] \
+    [ "$(grep -c "" "$work/found")" = 1 ] \
         || fail "without files, not the script alone was checked: $(cat "$work/found")"
-    grep -qF "sub dir/my script.sh" "$work/found" \
-        || fail "without files, the path is not named whole: $(cat "$work/found")"
+    grep -q "^sub dir/my script.sh:2:[0-9]*: .*SC2086" "$work/found" \
+        || fail "without files, the finding is not named by its path whole: $(cat "$work/found")"
 }
 
 the_layout_of_shell_scripts_is_that_of_shell_md() {
@@ -800,6 +801,9 @@ fi
 SH
     scripts/check-shell.sh right.sh 2>"$work/found" \
         || fail "a script laid out as shell.md says was refused: $(cat "$work/found")"
+    printf '[*]\nindent_style = tab\n' >.editorconfig
+    scripts/check-shell.sh right.sh 2>"$work/found" \
+        || fail "the .editorconfig of the project changed the layout: $(cat "$work/found")"
     printf '#!/bin/sh\nif true; then\n  :\nfi\n' >indented.sh
     cat >case.sh <<'SH'
 #!/bin/sh
@@ -808,6 +812,11 @@ a) : ;;
 esac
 SH
     printf '#!/bin/sh\ntrue &&\n    true\n' >broken.sh
+    # A shell script by its first line, which shfmt would take for Bash by its name.
+    printf '#!/bin/sh\na=(1 2)\n' >array.bash
+    ! scripts/check-shell.sh array.bash 2>"$work/found" || fail "an array in sh passed"
+    grep -q "arrays are a bash" "$work/found" \
+        || fail "shfmt did not take the script for POSIX sh: $(cat "$work/found")"
     for path in indented.sh case.sh broken.sh; do
         ! scripts/check-shell.sh "$path" 2>"$work/found" || fail "$path, laid out otherwise, passed"
         grep -q "^--- $path" "$work/found" || fail "the layout is not shown: $(cat "$work/found")"
@@ -910,7 +919,7 @@ run an_install_with_go_brings_it
 run the_settings_of_go_hold_in_a_project
 run the_hook_part_of_go_runs_the_linter_when_code_is_committed
 run an_install_with_shell_brings_it
-run the_linter_of_shell_checks_the_shell_scripts_alone
+run the_check_of_shell_takes_the_shell_scripts_alone
 run the_layout_of_shell_scripts_is_that_of_shell_md
 run the_hook_part_of_shell_refuses_a_script_with_a_finding
 exit "$failed"

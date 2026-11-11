@@ -47,7 +47,7 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | Check | Command | In the pre-commit hook |
 |---|---|---|
 | The tests | `tests/agent-workflows.sh` | no - they are run before every report |
-| The linter and the layout of the code | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
+| The layout of the code and the linter | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
 | The plugin | `claude plugin validate .` | no - it needs Claude Code |
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |

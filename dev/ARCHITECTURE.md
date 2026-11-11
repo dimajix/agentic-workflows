@@ -52,7 +52,9 @@ from one source, and checked by the project's own pre-commit hook.
 *   **A configuration is managed only where the project's own can extend it.** `ruff.toml` is
     managed, since `pyproject.toml` extends it; the settings of mypy, the lints of `Cargo.toml`,
     `clippy.toml`, `rustfmt.toml` and `.golangci.yml` are the project's, and the document of the
-    module names what they hold at least, since their tools read no other file.
+    module names what they hold at least, since their tools read no other file. A setting no
+    project is to change is no configuration at all: the options of shfmt are given by
+    `scripts/check-shell.sh`, so that the layout of shell scripts is the same in every project.
 *   **The mechanics are a program, not a skill.** Installing, updating and checking is done by
     shell scripts that run without Claude Code; the skill holds only what needs the maintainer.
 *   **Every commit is a version.** The plugin names no version, so that a project is brought the

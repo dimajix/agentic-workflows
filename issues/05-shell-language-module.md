@@ -104,3 +104,12 @@ line -; `-ln posix` was left out, since shfmt takes `#!/bin/sh` for POSIX by its
 changed: shfmt puts each command of a `case` pattern on a line of its own in `wrapping.sh`, and the
 two lines where it would have joined `then` or `do` to a long condition, past 100 characters, are
 broken by `\` instead, which shfmt keeps. Tried with shfmt 3.7.
+
+**2026-11-11.** After the review of step 2, as the maintainer decided. The entry above counts three
+places; four changed, since shfmt joined the `do` of a second loop of the tests to its last line,
+which fit. `-ln posix` is given to shfmt again: shfmt takes the language from a name such as
+`x.bash` before the first line, while `scripts/check-shell.sh` chooses the scripts by the first
+line alone. ShellCheck reports with `-f gcc`, `file:line:column: level: what`, as `shell.md` asks
+of a check; shfmt's diff is named there as the one exception, since its only other form, `-l`,
+names no line. The options of shfmt are named once in `shell.md`, and `dev/ARCHITECTURE.md` names
+them as a setting no project changes, rather than a configuration.

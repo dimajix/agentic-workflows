@@ -14,7 +14,7 @@ is not one; its rules are the project's, named in its `AGENTS.md`.
 
 | Check | Command | In the pre-commit hook |
 |---|---|---|
-| The linter and the layout of the code | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
+| The layout of the code and the linter | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
 
 The project names it in the table of checks of its `AGENTS.md`, beside the tests of its scripts, if
 it has any. The part of the hook `.githooks/pre-commit.d/40-shell` runs it. The script runs
@@ -28,9 +28,10 @@ ShellCheck runs with its defaults. A project may turn on optional checks of its 
 `.shellcheckrc` at its top, which ShellCheck finds from the directory of a script upwards; it never
 disables one there.
 
-shfmt runs with the options `-i 4 -ci -bn`, which `scripts/check-shell.sh` gives it, so that an
-`.editorconfig` of the project, which shfmt reads only without them, does not change them; it takes
-a script for POSIX `sh` by its first line. `shfmt -i 4 -ci -bn -w <file>` lays a script out.
+shfmt runs with the options `-ln posix -i 4 -ci -bn`, which `scripts/check-shell.sh` gives it, so
+that an `.editorconfig` of the project, which shfmt reads only without them, does not change them:
+the layout is the same in every project, and a project does not set it. shfmt with these options
+and `-w` lays a script out.
 
 ### What the checks hold
 
@@ -40,8 +41,9 @@ a script for POSIX `sh` by its first line. `shfmt -i 4 -ci -bn -w <file>` lays a
     the project names it with its reason.
 *   **Code is laid out by shfmt:** indented by four spaces, the patterns of a `case` one level
     in, and a line broken before `&&`, `||` or `|`, which begins the next line. shfmt keeps no
-    width of lines, but keeps a line broken by `\` as it is written: where a command does not fit,
-    the author breaks it so.
+    width of lines: where a command does not fit, the author breaks it by `\`. shfmt keeps the
+    break, indents the line that goes on by one level, and puts the `then` or `do` of a condition
+    so broken at the end of its last line.
 *   **What ShellCheck does not see.** The program of `awk` inside a script is a string to it, and
     the options of the tools a script calls are words: whether a script is portable is the
     reviewer's to judge.
@@ -86,7 +88,9 @@ taken as a pattern of file names.
     end it. A function whose failures are to end it is called as a command of its own, or in a
     subshell that sets `-e` again.
 *   **A check names its findings.** A script that checks names every finding with its file -
-    `file:line: what` where it has a line - on standard error, and fails if there is one.
+    `file:line: what` where it has a line - on standard error, and fails if there is one. The one
+    exception is the layout: shfmt shows a script laid out otherwise as a diff, which names its
+    file and its lines in its own form.
 
 ## Logging
 
