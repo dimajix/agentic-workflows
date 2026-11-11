@@ -25,4 +25,4 @@ issues are kept is described in [README.md](README.md); those open or in progres
 |---|---|---|
 | [01](01-initial-project-setup.md) | rejected | The repository is still the generic project template: its documents, checks and issue areas say nothing yet about this project, its language or its tools. |
 | [02](02-agent-workflows-plugin.md) | done | The rules of how we work together exist only as a template that is copied once into a new project, so they cannot be kept in step across projects, and the file-based issues come with every project whether it wants them or not. |
-| [06](06-wrapping-of-shell-scripts-by-path.md) | open | scripts/wrapping.sh passes over the comments of a shell script without an extension outside bin/ and .githooks/, and of one named such as `x.bash`, which scripts/check-shell.sh checks as shell scripts by their first line. |
+| [06](06-wrapping-of-shell-scripts-by-path.md) | done | scripts/wrapping.sh passes over the comments of a shell script without an extension outside bin/ and .githooks/, and of one named such as `x.bash`, which scripts/check-shell.sh checks as shell scripts by their first line. |

@@ -54,9 +54,7 @@ and `-w` lays a script out.
     names its responsibility, followed by how it is called and what it does in detail.
 *   **Functions.** Every function, of the shell or of a program of `awk`, has a comment that says
     what it does, but a test, whose name says what it shows.
-*   **Comments** are `#`, and wrapped as CODING.md says. `scripts/wrapping.sh` checks those of the
-    scripts it knows by their paths: a name that ends in `.sh`, a hook in `.githooks/`, a program
-    without an extension in `bin/`.
+*   **Comments** are `#`, and wrapped as CODING.md says, which `scripts/wrapping.sh` checks.
 
 ## Code structure
 

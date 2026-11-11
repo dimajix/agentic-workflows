@@ -106,8 +106,8 @@ runs it.
     title in bold (`**…**`); a further item stands where the item before has its marker, not where
     its prose begins.
 *   **Wrapping is checked by `scripts/wrapping.sh`**, in the files these rules cover: the Markdown
-    documents above, and the comments of the source files whose languages it knows, of the hooks in
-    `.githooks/`, of the programs without an extension in `bin/`, of `.gitattributes` and of
+    documents above, and the comments of the source files whose languages it knows, of every other
+    file whose first line begins with `#!`, by the marker `#`, of `.gitattributes` and of
     `.gitignore` - lines that begin with a comment marker, and the lines of a docstring in the form
     the language module of the project names; a comment after code is not checked. It counts lengths
     in characters, not bytes, by the exceptions above; a link counts as one word, not broken even in
