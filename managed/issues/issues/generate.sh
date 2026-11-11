@@ -55,6 +55,7 @@ BEGIN {
     max = -1
 }
 
+# Names `message` as a finding of the issue file `file`, and counts it.
 function fail(message) {
     print "issues/" file ": " message > "/dev/stderr"
     errors++
@@ -123,6 +124,8 @@ header && /^\*\*[A-Za-z]+:\*\* / {
     else field[key] = value
 }
 
+# Prints the row of issue `n` in `out`: its number, status and summary, and where `long` its
+# priority, type and epic too, as OPEN.md has them.
 function row(n, out, long,    line) {
     line = "| [" shown[n] "](" name[n] ") | " status[n] " | "
     if (long) {
@@ -134,6 +137,8 @@ function row(n, out, long,    line) {
     print line " |" > out
 }
 
+# Begins the section `heading` of `out` with the head of its table, with the columns `row` prints
+# for `long`.
 function table(heading, out, long) {
     print "" > out
     print "## " heading > out
@@ -154,6 +159,8 @@ function open_section(n) {
     return issue_area[n]
 }
 
+# Prints the section `heading` of OPEN.md: the issues open or in progress that belong to it, by
+# priority, or nothing if there is none.
 function open_table(heading,    p, n, any) {
     any = 0
     for (p = 1; p <= 3; p++) {
