@@ -68,7 +68,7 @@ lies in the code around it, which goes to the maintainer as a finding. Group wha
 - `file:line` - the rule (its section) - what is wrong - the fix.
 
 ## Design findings
-- `file:line` - the principle (WORKFLOW.md) - what is wrong - the refactoring you propose; in the
+- `file:line` - the principle (WORKFLOW.md) - what is wrong - the change you propose; in the
   change, or around it.
 
 ## Documents

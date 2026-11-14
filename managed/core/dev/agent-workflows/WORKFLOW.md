@@ -71,7 +71,7 @@ already rejected.
 *   **Concepts are named.** Every concept has one name: the name of its type or trait in the code,
     and the word for it in the documents. A concept that exists only as a convention or a sequence
     of calls gets a name of its own. When what a concept means changes, it is renamed everywhere,
-    in the same change.
+    in the same change - but not in the issues, which record the names as they were.
 *   **One owner per concern.** Every package, module and type can be described in one sentence -
     for a module, the first sentence of its module docs; if the description of a change needs an
     "and also", something is on the wrong object. Logic that belongs together by subject lives
@@ -83,7 +83,9 @@ already rejected.
     One that only bundles parameters, wraps a single call, or serves a single call site is a sign
     that the responsibility belongs to an existing type. Before adding a trait, check whether an
     existing one can be generalised to cover the case; before adding a family of near-identical
-    types, check whether one generic type would do.
+    types, check whether one generic type would do. Before adding a parameter or a field, check
+    whether an existing one is meant for it: one already passed where it is needed beats a more
+    capable new one that has to be passed there first.
 *   **A clear and consistent public API.** The same concept has the same name everywhere - the same
     suffix for what identifies a thing, the same verb for loading it. Similar things are
     constructed, configured and fail the same way. Make visible only what is used from outside -
@@ -108,7 +110,10 @@ already rejected.
     in `AGENTS.md`), and look for an issue covering it.
 2.  **Analyse.** Understand the requirement and where it belongs in the overall structure. Find
     the closest existing pattern. If the change only fits by bending the existing code, the
-    restructuring comes first, as a decision of its own.
+    restructuring comes first, as a decision of its own. If a narrow request shows that a general
+    capability is missing - an authentication setting that finds no handling of secrets at all -,
+    the plan proposes the general mechanism, built like the closest one the codebase has, instead
+    of a field for the one case.
 3.  **Plan.** Name the pattern you follow, write the interface of every new or changed public type,
     trait and method, and list the files and the tests. Where the work adds or changes a public
     interface or raises an architecture question, put the plan before the maintainer and wait for
@@ -174,17 +179,22 @@ rather than bending the solution around the rule.
 What you come across while working that is not clean - too complex, on the wrong object, repeated,
 misnamed, a pattern followed in one place and not in another - is reported: neither fixed on your
 own nor built around. It goes into a section *Findings* of your summary, each with its place
-(`file:line`), what is wrong, and the refactoring you propose. The maintainer decides whether it
+(`file:line`), what is wrong, and the change you propose. The maintainer decides whether it
 becomes a step before the work, an issue of its own, or nothing.
+
+A finding about a rare case says how it arises - which actions, in which order - and how likely it
+is. Documenting the behaviour and holding it by a test is an option beside restructuring; the
+finding proposes the one after which the code is simpler.
 
 ### Corrections become rules
 
 What the maintainer corrects in a review and no document states yet becomes a rule: propose its
 addition to the document on its subject, in the same work - to a managed document in
 agent-workflows where the rule holds for every project, to `AGENTS.md` or a document in `dev/` of
-the project where it holds for this one. A rule that has been missed twice is not
-written down more emphatically, but checked by a tool - a lint of the linter's configuration, a
-test, a check of the pre-commit hook -; propose the tool as a finding.
+the project where it holds for this one; not to an agent's own memory outside the repository,
+which no other agent reads. A rule that has been missed twice is not written down more
+emphatically, but checked by a tool - a lint of the linter's configuration, a test, a check of the
+pre-commit hook -; propose the tool as a finding.
 
 ### Branches and commits
 
