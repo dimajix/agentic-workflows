@@ -42,9 +42,11 @@ from one source, and checked by the project's own pre-commit hook.
     files of `core` and the modules chosen, records them in the manifest and enables the hooks, and
     the skill writes the files the project owns from its templates and the answers.
 *   **Updating.** `bin/agent-workflows update` writes the managed files of the modules recorded
-    anew, deletes those no module brings any more, and records them again - after
-    `scripts/managed-files.sh` has found none of them edited, so that no change made in the project
-    is overwritten.
+    anew, deletes those no module brings any more, and records them again - after the
+    `scripts/managed-files.sh` of agent-workflows has found none of them edited, so that no change
+    made in the project
+    is overwritten, and none missing that a module still brings; one no module brings any more may
+    be missing, since the update deletes it anyway.
 *   **Checking.** On every commit the hook runs its parts: `10-managed-files` refuses a commit while
     a managed file differs from its hash in the manifest, the others check the rules a tool can
     check.

@@ -85,3 +85,12 @@ A project that recorded such files keeps them in its `.agent-workflows` until an
 that installed them, where they lie: the update deletes them and their lines, as files no module
 brings any more. In another clone of the project, where they are missing, the update refuses, as
 `scripts/managed-files.sh` does.
+
+**2026-11-23.** Step 2, as the maintainer decided: an update lets a recorded file be missing that
+no module brings any more, since it deletes it anyway, so that a project that recorded such files
+is freed in every clone, not only in the one that installed them. `scripts/managed-files.sh` takes
+the paths it checks, every managed file where it is given none; the update gives it every recorded
+path but those missing that no module brings, and runs the script of agent-workflows, which it
+brings, not the copy in the project, which may be one from before. An edited file is still
+refused, one deleted anyway too, and so is a missing file a module still brings. A file missing
+already is not named as deleted.

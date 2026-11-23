@@ -233,6 +233,51 @@ an_update_from_a_clone_deletes_the_files_git_ignores() {
     ! grep -q " cache/" .agent-workflows || fail "the cache is still recorded"
 }
 
+an_update_lets_a_file_be_missing_that_it_deletes_anyway() {
+    copy leaving
+    leave_a_cache leaving
+    # The project gets a check that refuses whatever it is given, as an old one does; the update
+    # runs that of agent-workflows.
+    script=managed/core/scripts/managed-files.sh
+    printf '#!/bin/sh\necho "refused by the old check" >&2\nexit 1\n' >"$work/leaving/$script"
+    project elsewhere
+    "$work/leaving/bin/agent-workflows" install issues >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    cp "$repo/$script" "$work/leaving/$script"
+    git init -q "$work/leaving"
+    # In another clone of the project the cache, which ignores itself, is missing.
+    rm -r cache
+    output=$("$work/leaving/bin/agent-workflows" update 2>&1) \
+        || fail "the update refused a file it deletes anyway: $output"
+    ! grep -q " cache/" .agent-workflows || fail "the cache is still recorded"
+    ! echo "$output" | grep -q "deleted cache/" || fail "a missing file is named deleted: $output"
+    # A file still brought must not be missing, nor one deleted anyway be edited.
+    git checkout -q .agent-workflows scripts/managed-files.sh
+    rm issues/README.md
+    ! "$work/leaving/bin/agent-workflows" update 2>"$work/refusal" \
+        || fail "the update went on without a file still brought"
+    grep -q "^issues/README.md: missing$" "$work/refusal" || fail "$(cat "$work/refusal")"
+    git checkout -q issues/README.md
+    mkdir cache
+    echo "Edited here." >cache/state
+    ! "$work/leaving/bin/agent-workflows" update 2>"$work/refusal" \
+        || fail "the update went on with a file edited here"
+    grep -q "^cache/state: edited here$" "$work/refusal" || fail "$(cat "$work/refusal")"
+    [ "$(cat cache/state)" = "Edited here." ] || fail "the edited file was overwritten or deleted"
+}
+
+the_check_of_managed_files_takes_the_paths_given() {
+    project given
+    "$repo/bin/agent-workflows" install >/dev/null
+    echo "Edited here." >>dev/agent-workflows/CODING.md
+    scripts/managed-files.sh dev/agent-workflows/WORKFLOW.md not/managed.md \
+        || fail "a path not given is checked"
+    ! scripts/managed-files.sh dev/agent-workflows/CODING.md 2>/dev/null \
+        || fail "a path given is not checked"
+    ! scripts/managed-files.sh 2>/dev/null || fail "without paths, not every file is checked"
+}
+
 two_modules_may_not_bring_the_same_file() {
     copy clashing
     mkdir -p "$work/clashing/managed/clash/issues"
@@ -1977,6 +2022,8 @@ run a_module_must_be_named_as_one
 run two_modules_may_not_bring_the_same_file
 run a_clone_brings_no_file_git_ignores_and_a_copy_without_git_every_file
 run an_update_from_a_clone_deletes_the_files_git_ignores
+run an_update_lets_a_file_be_missing_that_it_deletes_anyway
+run the_check_of_managed_files_takes_the_paths_given
 run an_install_refuses_to_run_in_agent_workflows_itself
 run an_install_from_a_subdirectory_writes_at_the_top
 run an_install_replaces_a_committed_file_and_names_it

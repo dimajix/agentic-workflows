@@ -15,13 +15,15 @@
 #
 # `install` writes the files of `core` and of the modules given, records them and enables the hooks
 # of the project; it refuses if the project has `.agent-workflows` already. `update` refuses if
-# `scripts/managed-files.sh` finds a managed file edited or deleted in the project; otherwise it
-# writes the files of the modules recorded anew, deletes the files it recorded that no module brings
-# any more, and records them again. The files are first written whole into a temporary directory,
-# so that nothing in the project changes if one of them cannot be, and then each takes the place of
-# the file of its path, with the mode of its source. A file of the project that is not managed yet
-# is replaced only if it has no change that is not committed, so that what it held stays in git;
-# every file written that differs from the one before, and every file deleted, is named.
+# `scripts/managed-files.sh` of agent-workflows, which the update brings, finds a managed file
+# edited in the project, or missing where a module still brings it; a file no module brings any more
+# may be missing, since the update deletes it anyway. Otherwise it writes the files of the modules
+# recorded anew, deletes the files it recorded that no module brings any more, and records them
+# again. The files are first written whole into a temporary directory, so that nothing in the
+# project changes if one of them cannot be, and then each takes the place of the file of its path,
+# with the mode of its source. A file of the project that is not managed yet is replaced only if it
+# has no change that is not committed, so that what it held stays in git; every file written that
+# differs from the one before, and every file deleted, is named.
 set -euf
 
 # The directory of agent-workflows: the one above this program's, through the links that lead to it.
@@ -92,14 +94,20 @@ check_modules() {
     done
     twice=$(printf '%s\n' "$@" | sort | uniq -d)
     [ -z "$twice" ] || fail "the module $(echo "$twice" | head -n 1) is given twice"
-    all=
+    all=$(brought "$@")
+    taken=$(printf '%s\n' "$all" | sort | uniq -d)
+    [ -z "$taken" ] || fail "more than one module brings $(echo "$taken" | head -n 1)"
+}
+
+# The files core and the modules `$@` bring, one path a line, once for each module that brings it.
+# Called as a command of its own, as files_of.
+brought() {
     for module in core "$@"; do
         files=$(files_of "$module")
-        all="$all$files
-"
+        if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+        fi
     done
-    taken=$(printf '%s' "$all" | sort | uniq -d)
-    [ -z "$taken" ] || fail "more than one module brings $(echo "$taken" | head -n 1)"
 }
 
 # Writes the files of core and the modules `$@` into the project, and records them.
@@ -162,19 +170,34 @@ case "${1:-}" in
     update)
         [ "$#" = 1 ] || fail "update takes no arguments"
         [ -f .agent-workflows ] || fail "this project has no managed files; install them first"
-        scripts/managed-files.sh \
-            || fail "a managed file was edited or deleted here; nothing was updated"
         modules=$(sed -n 's/^module //p' .agent-workflows)
-        before=$(recorded)
         # The names are split at white space, which no name of a module holds; `-f` keeps a pattern
         # among them from being expanded.
         # shellcheck disable=SC2086 # split on purpose, as above
         check_modules $modules
+        before=$(recorded)
+        # shellcheck disable=SC2086 # split on purpose, as above
+        coming=$(brought $modules)
+        # The files recorded are checked by the script of agent-workflows, which the update brings,
+        # but those missing that no module brings any more: the update deletes them anyway. Missing
+        # is no file, as the script counts it.
+        set --
+        while IFS= read -r path; do
+            if [ -f "$path" ] || printf '%s\n' "$coming" | grep -qxF -e "$path"; then
+                set -- "$@" "$path"
+            fi
+        done <<EOF
+$before
+EOF
+        if [ "$#" -gt 0 ]; then
+            "$managed/core/scripts/managed-files.sh" "$@" \
+                || fail "a managed file was edited or deleted here; nothing was updated"
+        fi
         # shellcheck disable=SC2086 # split on purpose, as above
         write $modules
         after=$(recorded)
         echo "$before" | while IFS= read -r path; do
-            if ! echo "$after" | grep -qxF "$path"; then
+            if ! echo "$after" | grep -qxF -e "$path" && [ -f "$path" ]; then
                 rm -f "$path"
                 echo "agent-workflows: deleted $path"
             fi
