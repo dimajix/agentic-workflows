@@ -50,7 +50,8 @@ project() {
     git commit -q --no-verify -m start
 }
 
-# A copy of agent-workflows at `$work/$1`, its links resolved, whose sources a test may change.
+# A copy of agent-workflows at `$work/$1`, its links resolved, whose sources a test may change. It
+# has no .git, as the plugin's copy, but holds what this clone holds, the files git ignores too.
 copy() {
     mkdir "$work/$1"
     cp -RL "$repo/bin" "$repo/managed" "$work/$1/"
@@ -186,6 +187,50 @@ a_module_must_be_named_as_one() {
     ! "$repo/bin/agent-workflows" install issues issues 2>"$work/refusal" || fail "issues twice"
     grep -q "the module issues is given twice" "$work/refusal" || fail "$(cat "$work/refusal")"
     [ -z "$(git status --porcelain)" ] || fail "something was written: $(git status --porcelain)"
+}
+
+# Leaves in the copy of agent-workflows at `$work/$1` a cache in the module issues, which ignores
+# itself as the cache of ruff does, and a file of the module not yet committed.
+leave_a_cache() {
+    mkdir "$work/$1/managed/issues/cache"
+    printf '*\n' >"$work/$1/managed/issues/cache/.gitignore"
+    echo "Left by a tool." >"$work/$1/managed/issues/cache/state"
+    echo "A rule not yet committed." >"$work/$1/managed/issues/issues/NEW.md"
+}
+
+a_clone_brings_no_file_git_ignores_and_a_copy_without_git_every_file() {
+    copy cloned
+    leave_a_cache cloned
+    git init -q "$work/cloned"
+    project ignoring
+    "$work/cloned/bin/agent-workflows" install issues >/dev/null
+    [ -f issues/NEW.md ] || fail "a file not yet committed is not brought"
+    [ ! -e cache ] || fail "a file git ignores is brought"
+    ! grep -q " cache/" .agent-workflows || fail "a file git ignores is recorded"
+    # A copy without .git, as the plugin's is, holds only what git held, and brings it all - also
+    # where it lies in another repository, whose rules are not its own.
+    rm -rf "$work/cloned/.git"
+    git init -q "$work/outer"
+    mv "$work/cloned" "$work/outer/"
+    project copied
+    "$work/outer/cloned/bin/agent-workflows" install issues >/dev/null
+    [ -f cache/state ] || fail "a copy without .git does not bring every file"
+}
+
+an_update_from_a_clone_deletes_the_files_git_ignores() {
+    copy updating
+    leave_a_cache updating
+    project stale
+    "$work/updating/bin/agent-workflows" install issues >/dev/null
+    grep -q " cache/state$" .agent-workflows || fail "the copy without .git did not bring the cache"
+    git init -q "$work/updating"
+    output=$("$work/updating/bin/agent-workflows" update)
+    for path in cache/.gitignore cache/state; do
+        echo "$output" | grep -qxF "agent-workflows: deleted $path" \
+            || fail "$path is not named as deleted: $output"
+        [ ! -e "$path" ] || fail "$path was not deleted"
+    done
+    ! grep -q " cache/" .agent-workflows || fail "the cache is still recorded"
 }
 
 two_modules_may_not_bring_the_same_file() {
@@ -1930,6 +1975,8 @@ run an_update_refuses_while_a_managed_file_is_edited
 run the_hook_refuses_a_commit_while_a_managed_file_is_edited
 run a_module_must_be_named_as_one
 run two_modules_may_not_bring_the_same_file
+run a_clone_brings_no_file_git_ignores_and_a_copy_without_git_every_file
+run an_update_from_a_clone_deletes_the_files_git_ignores
 run an_install_refuses_to_run_in_agent_workflows_itself
 run an_install_from_a_subdirectory_writes_at_the_top
 run an_install_replaces_a_committed_file_and_names_it

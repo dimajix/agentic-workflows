@@ -4,13 +4,14 @@
 #   agent-workflows install [module...]
 #   agent-workflows update
 #
-# Run in the repository of a project, never in agent-workflows itself, which links its managed
-# files instead. A module is a directory of managed/ in agent-workflows, its name of lower-case
-# letters, digits and dashes, its files laid out as they lie in the project; `core` is the module
-# every project has, the others are chosen, such as `issues`. What a project has is recorded in
-# `.agent-workflows` at its top: a line `module <name>` for each module chosen, and a line
-# `file <hash> <path>` for each managed file, its hash as `git hash-object` gives it, which
-# `scripts/managed-files.sh` and the pre-commit hook compare with the file.
+# Run in the repository of a project, never in agent-workflows itself, which links its managed files
+# instead. A module is a directory of managed/ in agent-workflows, its name of lower-case letters,
+# digits and dashes, its files laid out as they lie in the project - in a clone of agent-workflows,
+# without the files git ignores there; `core` is the module every project has, the others are
+# chosen, such as `issues`. What a project has is recorded in `.agent-workflows` at its top: a line
+# `module <name>` for each module chosen, and a line `file <hash> <path>` for each managed file, its
+# hash as `git hash-object` gives it, which `scripts/managed-files.sh` and the pre-commit hook
+# compare with the file.
 #
 # `install` writes the files of `core` and of the modules given, records them and enables the hooks
 # of the project; it refuses if the project has `.agent-workflows` already. `update` refuses if
@@ -48,9 +49,29 @@ fail() {
 [ "$top" != "$source" ] || fail "agent-workflows links its own managed files; run this in a project"
 
 # The files of the module `$1`, one path a line, relative to the module; a link among them stands
-# for the file it points to.
+# for the file it points to. In a clone of agent-workflows - with a .git of its own, a directory or
+# the file of a worktree -, a file git ignores in managed/, such as a cache a tool left, is none of
+# them; the copy the plugin is installed from has no .git, and holds only the files git held. A
+# path git quotes - holding a double quote, a backslash or a control character - is not told
+# ignored, and none of the managed files has one. Called as a command of its own, so that a
+# failure ends the program rather than leaving a module without files.
 files_of() {
-    (cd "$managed/$1" && find . \( -type f -o -type l \) | sed 's|^\./||' | sort)
+    found=$(cd "$managed/$1" && find . \( -type f -o -type l \) | sed 's|^\./||' | sort)
+    if [ -z "$found" ]; then
+        return
+    fi
+    ignored=
+    if [ -e "$source/.git" ]; then
+        # check-ignore names the paths git ignores, and fails with 1 where it names none.
+        ignored=$(cd "$managed/$1" && printf '%s\n' "$found" \
+            | git -c core.quotePath=false check-ignore --stdin) || [ $? -eq 1 ] \
+            || fail "git cannot tell the files it ignores in managed/$1"
+    fi
+    if [ -z "$ignored" ]; then
+        printf '%s\n' "$found"
+    else
+        printf '%s\n' "$found" | grep -vxF -e "$ignored" || [ $? -eq 1 ]
+    fi
 }
 
 # The paths of the managed files `.agent-workflows` records, one a line; none before an install.
@@ -71,7 +92,13 @@ check_modules() {
     done
     twice=$(printf '%s\n' "$@" | sort | uniq -d)
     [ -z "$twice" ] || fail "the module $(echo "$twice" | head -n 1) is given twice"
-    taken=$(for module in core "$@"; do files_of "$module"; done | sort | uniq -d)
+    all=
+    for module in core "$@"; do
+        files=$(files_of "$module")
+        all="$all$files
+"
+    done
+    taken=$(printf '%s' "$all" | sort | uniq -d)
     [ -z "$taken" ] || fail "more than one module brings $(echo "$taken" | head -n 1)"
 }
 
@@ -85,7 +112,9 @@ write() {
         done
     } >"$stage/record"
     for module in core "$@"; do
-        files_of "$module" | while IFS= read -r path; do
+        files=$(files_of "$module")
+        [ -n "$files" ] || continue
+        printf '%s\n' "$files" | while IFS= read -r path; do
             mkdir -p "$stage/files/$(dirname "$path")"
             cp "$managed/$module/$path" "$stage/files/$path"
             if [ -x "$managed/$module/$path" ]; then

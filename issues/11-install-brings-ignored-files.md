@@ -1,6 +1,6 @@
 # 11 — An install from a clone brings the files git ignores in managed/
 
-**Status:** open
+**Status:** done
 **Type:** bug
 **Priority:** high
 **Area:** Tooling and process
@@ -67,3 +67,21 @@ every file from a copy without `.git`, as the plugin's is; a test makes an ignor
 **2026-11-23.** Opened at the maintainer's request, found while building the module of TypeScript
 (issue 08). Tried: an install of `python` from this clone writes and records the two files of
 `.ruff_cache/`, and a clone of the project made after it refuses every commit.
+
+**2026-11-23.** Done, as recommended, on the branch `issue-11-install-brings-ignored-files`.
+`bin/agent-workflows` tells a clone by a `.git` of its own - a directory, or the file of a
+worktree -, and leaves out of the files of a module what `git check-ignore` names there; from a
+copy without `.git`, it takes every file, as before, also where the copy lies in another repository,
+whose rules are not its own. A file of a module not yet committed is brought, so that the tests of a
+change to a module run before it is committed. Where git cannot tell the files it ignores, the
+program ends with an error and writes nothing: its callers take the files of a module as a command
+of their own, where before a failure on the left of a pipeline would have left a module without
+files, and an update would have deleted them in the project. The tests show that a clone brings
+neither the cache nor its record but the new file, that a copy without `.git` inside another
+repository brings the cache, and that an update from a clone deletes a cache an earlier install
+recorded.
+
+A project that recorded such files keeps them in its `.agent-workflows` until an update of the clone
+that installed them, where they lie: the update deletes them and their lines, as files no module
+brings any more. In another clone of the project, where they are missing, the update refuses, as
+`scripts/managed-files.sh` does.
