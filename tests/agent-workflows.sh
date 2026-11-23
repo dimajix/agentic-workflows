@@ -13,9 +13,19 @@ set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 # The ruff the settings of the module python are tried with, run by uv, which the tests expect, as
 # they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, Go 1.21
-# or later with golangci-lint 2.11 or later for those of the module go, and ShellCheck 0.11 or later
-# with shfmt 3.7 or later for the module shell.
+# or later with golangci-lint 2.11 or later for those of the module go, ShellCheck 0.11 or later
+# with shfmt 3.7 or later for the module shell, and Node 22 from 22.22.2, 24 from 24.15, or 26 and
+# later, with npm for the module typescript, whose tools npm installs in the versions below.
 ruff=ruff@0.14.3
+eslint=10.15.0
+eslint_comments=4.8.1
+eslint_js=10.0.1
+eslint_jsdoc=65.5.3
+prettier=3.10.1
+types_node=24.10.1
+typescript=6.0.3
+typescript_eslint=8.73.0
+vitest=5.1.1
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
@@ -60,6 +70,14 @@ run() {
 fail() {
     echo "$1"
     exit 1
+}
+
+# The block of code number `$3` in the language `$2` of the document of the language module `$1`:
+# what the document asks of a file of the project.
+block_of() {
+    awk -v language="$2" -v wanted="$3" '
+        $0 == "```" language { n++; inside = n == wanted; next } /^```$/ { inside = 0 }
+        inside' "$repo/managed/$1/dev/agent-workflows/$1.md"
 }
 
 an_install_writes_core_and_records_it() {
@@ -337,23 +355,17 @@ an_install_with_rust_brings_it() {
     grep -qx "module rust" .agent-workflows || fail "the module is not recorded"
 }
 
-# The block of TOML number `$1` of `rust.md`: 1 is what it asks of the `Cargo.toml` of a workspace,
-# 2 what it asks of `clippy.toml`, 3 what it asks of `rustfmt.toml`.
-toml_of_rust() {
-    awk -v wanted="$1" '/^```toml$/ { n++; inside = n == wanted; next } /^```$/ { inside = 0 }
-        inside' "$repo/managed/rust/dev/agent-workflows/rust.md"
-}
-
 the_settings_of_rust_hold_in_a_project() {
     project settings
     "$repo/bin/agent-workflows" install rust >/dev/null
     mkdir -p shop/src shop/tests shop/examples
+    # rust.md asks of the Cargo.toml of a workspace, of clippy.toml and of rustfmt.toml, in order.
     {
         printf '[workspace]\nmembers = ["shop"]\nresolver = "3"\n\n'
-        toml_of_rust 1
+        block_of rust toml 1
     } >Cargo.toml
-    toml_of_rust 2 >clippy.toml
-    toml_of_rust 3 >rustfmt.toml
+    block_of rust toml 2 >clippy.toml
+    block_of rust toml 3 >rustfmt.toml
     printf '[package]\nname = "shop"\nedition = "2024"\n\n[lints]\nworkspace = true\n' \
         >shop/Cargo.toml
     cat >shop/src/lib.rs <<'RUST'
@@ -486,17 +498,11 @@ an_install_with_go_brings_it() {
     grep -qx "module go" .agent-workflows || fail "the module is not recorded"
 }
 
-# The configuration of golangci-lint that `go.md` asks of a project, for the module
-# `example.com/shop`.
-yaml_of_go() {
-    awk '/^```yaml$/ { inside = 1; next } /^```$/ { inside = 0 } inside' \
-        "$repo/managed/go/dev/agent-workflows/go.md" | sed 's|<module>|example.com/shop|'
-}
-
 the_settings_of_go_hold_in_a_project() {
     project golangci
     "$repo/bin/agent-workflows" install go >/dev/null
-    yaml_of_go >.golangci.yml
+    # The configuration of golangci-lint that go.md asks of a project, for its module.
+    block_of go yaml 1 | sed 's|<module>|example.com/shop|' >.golangci.yml
     mkdir -p store cmd/shop
     printf 'module example.com/shop\n\ngo 1.21\n' >go.mod
     # Line 16 is of 100 characters, its two tabs counted as one each, which golines keeps; by its
@@ -847,6 +853,439 @@ the_hook_part_of_shell_refuses_a_script_with_a_finding() {
     git commit -q -m fixed 2>"$work/refusal" || fail "$(cat "$work/refusal")"
 }
 
+an_install_with_typescript_brings_it() {
+    project typescript
+    "$repo/bin/agent-workflows" install typescript >/dev/null
+    for path in dev/agent-workflows/typescript.md dev/agent-workflows/tsconfig.json \
+        dev/agent-workflows/eslint.js prettier.config.js; do
+        [ -f "$path" ] || fail "$path is missing"
+    done
+    [ -x .githooks/pre-commit.d/40-typescript ] || fail "the hook part of typescript is missing"
+    grep -qx "module typescript" .agent-workflows || fail "the module is not recorded"
+}
+
+# A function `$1` of `$2` lines in all, its doc comment not counted, which holds one statement.
+function_of_lines() {
+    printf '/**\n * Is long.\n *\n * @returns the values\n */\n'
+    printf 'export function %s(): Record<string, number> {\n  return {\n' "$1"
+    awk -v n="$(($2 - 4))" 'BEGIN { for (i = 1; i <= n; i++) printf "    value%d: %d,\n", i, i }'
+    printf '  };\n}\n'
+}
+
+# The sources of a project in TypeScript that keep the rules of typescript.md: a store, its shared
+# fixtures, its test, and the entry point.
+sources_of_typescript() {
+    cat >src/store.ts <<'TS'
+/**
+ * Keeps the documents of the shop.
+ *
+ * @module
+ */
+
+/** A document of the shop. */
+export interface Document {
+  /** The id of the document. */
+  readonly id: string;
+}
+
+/** The states of a document. */
+export type State = "draft" | "published";
+
+/** Fails to load a document. */
+export class StoreError extends Error {}
+
+/** Keeps documents. */
+export class Store {
+  readonly #documents = new Map<string, Document>();
+
+  /**
+   * Loads the document of `id`.
+   *
+   * @param id - the id of the document
+   * @returns the document
+   * @throws StoreError if there is none
+   */
+  load(id: string): Document {
+    const document = this.#documents.get(id);
+    if (document === undefined) {
+      throw new StoreError(`no document ${id}`);
+    }
+    return document;
+  }
+
+  /**
+   * Saves `document`.
+   *
+   * @param document - the document to save
+   */
+  save(document: Document): void {
+    if (this.#count() >= 1000) {
+      throw new StoreError("the store is full");
+    }
+    this.#documents.set(document.id, document);
+  }
+
+  #count(): number {
+    return this.#documents.size;
+  }
+}
+TS
+    cat >src/store.testing.ts <<'TS'
+/**
+ * The shared fixtures of the tests of the store.
+ *
+ * @module
+ */
+import type { Document } from "./store.ts";
+
+/**
+ * A document of `id`.
+ *
+ * @param id - its id
+ * @returns the document
+ */
+export function makeDocument(id: string): Document {
+  return { id };
+}
+TS
+    cat >src/store.test.ts <<'TS'
+/**
+ * Tests the store.
+ *
+ * @module
+ */
+import { expect, test } from "vitest";
+
+import { Store } from "./store.ts";
+import { makeDocument } from "./store.testing.ts";
+
+test("a document saved is loaded again", () => {
+  const store = new Store();
+  store.save(makeDocument("a"));
+  expect(store.load("a").id, "the document saved").toBe("a");
+});
+TS
+    cat >src/main.ts <<'TS'
+/**
+ * Runs the shop.
+ *
+ * @module
+ */
+import { Store } from "./store.ts";
+
+const store = new Store();
+console.info("started");
+process.stdout.write(`${store.load("a").id}\n`);
+process.exit(0);
+TS
+}
+
+# The sources of a project in TypeScript that break the rules of typescript.md, each where the
+# settings test expects a finding, and its pages laid out otherwise.
+breaches_of_typescript() {
+    cat >src/rules.ts <<'TS'
+/**
+ * Breaks the rules.
+ *
+ * @module
+ */
+import { describe } from "vitest";
+
+import { Store } from "./store.ts";
+import type { State } from "./store.ts";
+import { makeDocument } from "./store.testing.ts";
+
+let counter = 0;
+
+export function undocumented(): number {
+  return counter++;
+}
+
+class Holder {
+  private readonly store = new Store();
+
+  /** Uses it. */
+  use(): void {
+    this.store.save(makeDocument("x"));
+  }
+}
+
+/**
+ * Names the state.
+ *
+ * @param state - the state
+ * @returns its name
+ */
+export function name(state: State): string {
+  switch (state) {
+    case "draft":
+      return "draft";
+    default:
+      return "other";
+  }
+}
+
+/**
+ * Drops errors and prints.
+ *
+ * @param bad - not a parameter
+ */
+export function bad(): void {
+  try {
+    new Holder().use();
+  } catch {}
+  console.log("x");
+  process.exit(1);
+  Promise.resolve(1);
+  try {
+    new Holder().use();
+  } catch (error) {
+    throw new Error(`failed: ${String(error)}`);
+  }
+  describe("x", () => {});
+}
+
+// eslint-disable-next-line no-console
+console.log("silenced without a reason");
+
+/* eslint-disable no-console -- for the whole file */
+
+// eslint-disable-next-line no-console -- no longer needed
+export const quiet = 1;
+TS
+    cat >src/kinds.ts <<'TS'
+/**
+ * Breaks the rules of imports, documentation and output.
+ *
+ * @module
+ */
+import { Document } from "./store.ts";
+const before = 1;
+import { Store } from "./store.ts";
+
+/** A kind. */
+export interface Kind {
+  readonly name: string;
+  /**
+   * Names it.
+   *
+   * @param {string} prefix - what comes first
+   * @returns the name
+   */
+  named(prefix: string): string;
+}
+
+export type Kinds = readonly Kind[];
+
+/** Holds documents. */
+export class Shelf {
+  readonly #store = new Store();
+
+  put(document: Document): void {
+    this.#store.save(document);
+  }
+}
+
+function hidden(): number {
+  return before;
+}
+
+/** The total. */
+export const total = hidden();
+process.stdout.write("out");
+process.stderr.write("err");
+TS
+    cat >src/types.ts <<'TS'
+/**
+ * Breaks the rules of the types.
+ *
+ * @module
+ */
+
+/** The states. */
+export enum Old {
+  A,
+  B,
+}
+
+/** Holds a value. */
+export class Held {
+  /**
+   * Holds `value`.
+   *
+   * @param value - the value
+   */
+  constructor(readonly value: number) {}
+
+  /**
+   * Doubles it.
+   *
+   * @returns the value twice
+   */
+  doubled(): number {
+    // @ts-ignore a string is no number
+    const a: number = "x";
+    // @ts-expect-error no longer needed
+    const b: number = 1;
+    return this.value * 2 + a + b;
+  }
+}
+TS
+    printf '/** @module */\n\n/** One. */\nexport const one = 1;\n' >src/empty.ts
+    printf '/** One. */\nexport const one = 1;\n' >src/bare.ts
+    printf 'export const one = 1;\n' >src/plain.js
+    # Of 100 lines, which max-lines-per-function allows, and of 101, which it reports.
+    {
+        printf '/**\n * Is long.\n *\n * @module\n */\n\n'
+        function_of_lines fits 100
+        echo
+        function_of_lines long 101
+    } >src/long.ts
+    # Of 52 statements, and of 11 branches.
+    {
+        printf '/**\n * Does much.\n *\n * @module\n */\n\n'
+        printf '/**\n * Pushes.\n *\n * @returns the values\n */\n'
+        printf 'export function pushes(): number[] {\n  const values: number[] = [];\n'
+        awk 'BEGIN { for (i = 1; i <= 50; i++) printf "  values.push(%d);\n", i }'
+        printf '  return values;\n}\n\n'
+        printf '/**\n * Branches.\n *\n * @param n - a number\n * @returns another\n */\n'
+        printf 'export function branches(n: number): number {\n'
+        awk 'BEGIN { for (i = 1; i <= 10; i++) printf "  if (n === %d) return %d;\n", i, i + 1 }'
+        printf '  return 0;\n}\n'
+    } >src/much.ts
+    printf "/**\n * Is laid out otherwise.\n *\n * @module\n */\n\nexport const  x = 'x';\n" \
+        >src/layout.ts
+    mkdir web
+    printf '<!doctype html>\n<html><body><p>A page</p></body></html>\n' >web/index.html
+    printf 'p {\n  margin: 0;\n}\n' >web/shop.css
+}
+
+the_settings_of_typescript_hold_in_a_project() {
+    project eslint
+    "$repo/bin/agent-workflows" install typescript >/dev/null
+    # typescript.md asks of tsconfig.json, then of eslint.config.js.
+    block_of typescript json 1 >tsconfig.json
+    block_of typescript js 1 >eslint.config.js
+    cat >package.json <<JSON
+{
+  "name": "shop",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "$eslint_comments",
+    "@eslint/js": "$eslint_js",
+    "@types/node": "$types_node",
+    "eslint": "$eslint",
+    "eslint-plugin-jsdoc": "$eslint_jsdoc",
+    "prettier": "$prettier",
+    "typescript": "$typescript",
+    "typescript-eslint": "$typescript_eslint",
+    "vitest": "$vitest"
+  }
+}
+JSON
+    echo "node_modules/" >.gitignore
+    # Prettier takes what its configuration leaves open from an .editorconfig: these it may not.
+    printf 'root = true\n\n[*]\nindent_style = tab\nmax_line_length = 80\nquote_type = single\n' \
+        >.editorconfig
+    npm install --silent --no-audit --no-fund
+    mkdir src
+    sources_of_typescript
+    breaches_of_typescript
+
+    npx --no -- prettier --check '**/*.{ts,js,css,html}' >"$work/layout" 2>&1 || true
+    for expected in src/layout.ts web/index.html; do
+        grep -q "^\[warn\] $expected$" "$work/layout" \
+            || fail "$expected is not reported as laid out otherwise: $(cat "$work/layout")"
+    done
+    [ "$(grep -c '^\[warn\] [^ ]*$' "$work/layout")" = 2 ] \
+        || fail "the layout is not what typescript.md says: $(cat "$work/layout")"
+
+    # Each finding as `file:line: rule`, or `file:line: message` where it has no rule.
+    cat >"$work/formatter.js" <<'JS'
+import { relative } from "node:path";
+
+export default (results) =>
+  results
+    .flatMap((result) =>
+      result.messages.map(
+        (message) =>
+          `${relative(process.cwd(), result.filePath)}:${message.line}: ` +
+          (message.ruleId ?? message.message),
+      ),
+    )
+    .join("\n");
+JS
+    npx --no -- eslint --format "$work/formatter.js" >"$work/lints" 2>&1 || true
+    for expected in "src/rules.ts:6: no-restricted-imports" \
+        "src/rules.ts:10: no-restricted-imports" "src/rules.ts:12: no-restricted-syntax" \
+        "src/rules.ts:14: jsdoc/require-jsdoc" "src/rules.ts:19: no-restricted-syntax" \
+        "src/rules.ts:34: @typescript-eslint/switch-exhaustiveness-check" \
+        "src/rules.ts:45: jsdoc/check-param-names" "src/rules.ts:50: no-restricted-syntax" \
+        "src/rules.ts:51: no-console" "src/rules.ts:52: no-restricted-properties" \
+        "src/rules.ts:53: @typescript-eslint/no-floating-promises" \
+        "src/rules.ts:57: preserve-caught-error" \
+        "src/rules.ts:62: @eslint-community/eslint-comments/require-description" \
+        "src/rules.ts:65: @eslint-community/eslint-comments/no-use" \
+        "src/rules.ts:67: Unused eslint-disable directive" \
+        "src/kinds.ts:6: @typescript-eslint/consistent-type-imports" \
+        "src/kinds.ts:8: no-restricted-syntax" "src/kinds.ts:12: jsdoc/require-jsdoc" \
+        "src/kinds.ts:16: jsdoc/no-types" "src/kinds.ts:22: jsdoc/require-jsdoc" \
+        "src/kinds.ts:28: jsdoc/require-jsdoc" "src/kinds.ts:39: no-restricted-properties" \
+        "src/kinds.ts:40: no-restricted-properties" \
+        "src/types.ts:28: @typescript-eslint/ban-ts-comment" \
+        "src/empty.ts:1: jsdoc/require-description" "src/bare.ts:1: jsdoc/require-file-overview" \
+        "src/plain.js:[^ ]*: .* was not found by the project service" \
+        "src/long.ts:118: max-lines-per-function" "src/much.ts:12: max-statements" \
+        "src/much.ts:73: complexity"; do
+        grep -q "^$expected" "$work/lints" || fail "$expected goes unreported: $(cat "$work/lints")"
+    done
+    for unexpected in "src/long.ts:12:" "src/rules.ts:18: jsdoc" "src/kinds.ts:33: jsdoc"; do
+        ! grep -q "^$unexpected" "$work/lints" \
+            || fail "$unexpected is reported, within the rules: $(cat "$work/lints")"
+    done
+    ! grep -q "^src/\(store\|main\)" "$work/lints" \
+        || fail "the code within the rules is reported: $(cat "$work/lints")"
+    ! grep -q "^\(eslint\|prettier\).config.js" "$work/lints" \
+        || fail "the configuration is reported: $(cat "$work/lints")"
+
+    npx --no -- tsc --noEmit --pretty false >"$work/types" 2>&1 || true
+    for expected in "src/types.ts(8,13): error TS1294" "src/types.ts(20,15): error TS1294" \
+        "src/types.ts(30,5): error TS2578"; do
+        grep -qF "$expected" "$work/types" || fail "$expected goes unreported: $(cat "$work/types")"
+    done
+    ! grep -q "^src/\(store\|main\)" "$work/types" \
+        || fail "the types within the rules are reported: $(cat "$work/types")"
+    npx --no -- vitest run >"$work/tests" 2>&1 || fail "the test fails: $(cat "$work/tests")"
+}
+
+the_hook_part_of_typescript_runs_the_tools_when_code_is_committed() {
+    project tsc
+    "$repo/bin/agent-workflows" install typescript >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir "$work/npx-stub"
+    printf '#!/bin/sh\necho "$*" >>"%s/calls"\n' "$work" >"$work/npx-stub/npx"
+    chmod +x "$work/npx-stub/npx"
+    echo "More." >>README.md
+    git add README.md
+    PATH="$work/npx-stub:$PATH" git commit -q -m prose || fail "the commit was refused"
+    [ ! -e "$work/calls" ] || fail "the tools ran without code: $(cat "$work/calls")"
+    printf '%s\n' "--no -- prettier --check --log-level warn **/*.{ts,js,css,html}" \
+        "--no -- eslint" "--no -- tsc --noEmit" >"$work/expected"
+    for path in shop.ts eslint.config.js web/page.html web/shop.css package.json \
+        package-lock.json sub/tsconfig.json; do
+        mkdir -p "$(dirname "$path")"
+        echo "// $path" >"$path"
+        git add "$path"
+        PATH="$work/npx-stub:$PATH" git commit -q -m "$path" \
+            || fail "the commit of $path was refused"
+        cmp -s "$work/calls" "$work/expected" \
+            || fail "the tools ran for $path as: $(cat "$work/calls")"
+        rm "$work/calls"
+    done
+}
+
 a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     project paths
     "$repo/bin/agent-workflows" install >/dev/null
@@ -953,4 +1392,7 @@ run an_install_with_shell_brings_it
 run the_check_of_shell_takes_the_shell_scripts_alone
 run the_layout_of_shell_scripts_is_that_of_shell_md
 run the_hook_part_of_shell_refuses_a_script_with_a_finding
+run an_install_with_typescript_brings_it
+run the_settings_of_typescript_hold_in_a_project
+run the_hook_part_of_typescript_runs_the_tools_when_code_is_committed
 exit "$failed"

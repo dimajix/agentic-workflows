@@ -1,0 +1,14 @@
+#!/bin/sh
+# A part of the pre-commit hook: the TypeScript code, the HTML and the CSS are laid out by Prettier,
+# and the linter and the type checker stay silent, as dev/agent-workflows/typescript.md names them.
+# Each runs whenever code, a page, a style sheet, the packages or a configuration is part of a
+# commit, on the working tree, so that changes that are not staged count too; `npx --no` runs the
+# version the project installed, and fails rather than fetch one.
+set -eu
+
+if ! git diff --cached --quiet -- '*.ts' '*.js' '*.css' '*.html' package.json package-lock.json \
+    '*tsconfig.json'; then
+    npx --no -- prettier --check --log-level warn '**/*.{ts,js,css,html}'
+    npx --no -- eslint
+    npx --no -- tsc --noEmit
+fi

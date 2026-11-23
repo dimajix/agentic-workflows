@@ -1,0 +1,19 @@
+// The settings of the compiler every TypeScript project shares, which the tsconfig.json of the
+// project extends ("extends": "./dev/agent-workflows/tsconfig.json"), as typescript.md
+// describes: how strictly the types are checked, which syntax is allowed, and that a module is
+// imported by the name of its file. Where the code runs - its target, its modules, its libraries -
+// is the project's to set.
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true
+  }
+}
