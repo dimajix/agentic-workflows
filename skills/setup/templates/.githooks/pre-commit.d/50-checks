@@ -7,9 +7,8 @@ set -eu
 # TODO (setup): the formatter and the linter of a language without a module, and the checks of
 # the project alone, for example
 #
-#   if ! git diff --cached --quiet -- '*.ts' package.json; then
-#       npx prettier --check .
-#       npx eslint .
+#   if ! git diff --cached --quiet -- '*.java' '*.gradle.kts'; then
+#       ./gradlew --quiet spotlessCheck checkstyleMain
 #   fi
 #
 #   if ! git diff --cached --quiet -- '*.py' docs/; then

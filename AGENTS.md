@@ -21,7 +21,7 @@ change something, read the document on its subject:
 |---|---|
 | any code | [CODING.md](dev/agent-workflows/CODING.md), [shell.md](dev/agent-workflows/shell.md) and the [rules of this project](#rules-of-this-project) |
 | the parts of the project, which part owns what | [ARCHITECTURE.md](dev/ARCHITECTURE.md) |
-| a module of a language | its document, [managed/python/dev/agent-workflows/python.md](managed/python/dev/agent-workflows/python.md), [managed/rust/dev/agent-workflows/rust.md](managed/rust/dev/agent-workflows/rust.md), [managed/go/dev/agent-workflows/go.md](managed/go/dev/agent-workflows/go.md) or [managed/shell/dev/agent-workflows/shell.md](managed/shell/dev/agent-workflows/shell.md) |
+| a module of a language | its document, [managed/python/dev/agent-workflows/python.md](managed/python/dev/agent-workflows/python.md), [managed/rust/dev/agent-workflows/rust.md](managed/rust/dev/agent-workflows/rust.md), [managed/go/dev/agent-workflows/go.md](managed/go/dev/agent-workflows/go.md), [managed/shell/dev/agent-workflows/shell.md](managed/shell/dev/agent-workflows/shell.md) or [managed/typescript/dev/agent-workflows/typescript.md](managed/typescript/dev/agent-workflows/typescript.md) |
 | the skill that sets a project up | [skills/setup/SKILL.md](skills/setup/SKILL.md) and its templates |
 | issues: their fields, keeping them, opening one | [issues/README.md](issues/README.md) |
 
@@ -55,8 +55,9 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 
 *   **The tests** need uv, which runs ruff for the module `python`, cargo with clippy, of Rust
     1.85 or later, for the module `rust`, Go 1.21 or later with golangci-lint 2.11 or later for
-    the module `go`, and ShellCheck 0.11 or later with shfmt 3.7 or later for the module `shell`;
-    a test fails, not skips, without them.
+    the module `go`, ShellCheck 0.11 or later with shfmt 3.7 or later for the module `shell`, and
+    Node 22 from 22.22.2, 24 from 24.15, or 26 and later, with npm, which installs the tools of the
+    module `typescript`; a test fails, not skips, without them.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
     that `CLAUDE.md` at its top is not loaded, which is this repository's own; that it has no
     icon; and that its `repository` is no `https://` address, since it is the address of git the

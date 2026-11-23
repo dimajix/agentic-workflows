@@ -20,6 +20,8 @@ project has, a project chooses modules:
 *   **`go`** - the rules of Go, and the part of the hook that runs golangci-lint.
 *   **`shell`** - the rules of POSIX shell scripts, and the script and the part of the hook that
     run ShellCheck and shfmt on them.
+*   **`typescript`** - the rules of TypeScript and of the HTML and CSS beside it, the settings of
+    the compiler, of ESLint and of Prettier, and the part of the hook that runs them.
 
 ## Documentation
 
@@ -82,8 +84,10 @@ of the project's own configuration, such as the lines of `pyproject.toml`. Later
 *   [ShellCheck](https://www.shellcheck.net/) 0.11 or later, the linter of the shell scripts, and
     [shfmt](https://github.com/mvdan/sh) 3.7 or later, which lays them out.
 *   For the tests: [uv](https://docs.astral.sh/uv/), which runs ruff for the module `python`,
-    cargo with clippy, of Rust 1.85 or later, for the module `rust`, and Go 1.21 or later with
-    [golangci-lint](https://golangci-lint.run/) 2.11 or later for the module `go`.
+    cargo with clippy, of Rust 1.85 or later, for the module `rust`, Go 1.21 or later with
+    [golangci-lint](https://golangci-lint.run/) 2.11 or later for the module `go`, and
+    [Node](https://nodejs.org/) 22 from 22.22.2, 24 from 24.15, or 26 and later, with npm, which
+    installs the tools of the module `typescript`.
 *   For validating the plugin: Claude Code.
 
 ### Running the checks

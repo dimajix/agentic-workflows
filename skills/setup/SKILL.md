@@ -33,7 +33,10 @@ committed unless the maintainer agrees.
     that runs golangci-lint, as its `dev/agent-workflows/go.md` describes; `shell` the rules of
     POSIX shell scripts, and the script and the part of the hook that run ShellCheck and shfmt on
     them, as its `dev/agent-workflows/shell.md` describes - beside another language module too,
-    for the scripts of a project in another language.
+    for the scripts of a project in another language; `typescript` the rules of TypeScript and of
+    the HTML and CSS beside it, the settings of the compiler, of ESLint and of Prettier, and the
+    part of the hook that runs them with the type checker, as its
+    `dev/agent-workflows/typescript.md` describes.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
@@ -85,7 +88,9 @@ repository without a commit, it is the first commit on `main`.
         project: with `python`, the lines of `pyproject.toml`; with `rust`, the lints of the
         `Cargo.toml` of the workspace, `[lints] workspace = true` in that of every crate,
         `clippy.toml` and `rustfmt.toml`; with `go`, `.golangci.yml`, with the path of the module
-        in it.
+        in it; with `typescript`, `package.json` with its development dependencies, then installed
+        by `npm install`, and `tsconfig.json` and `eslint.config.js`, with the entry points of the
+        project in the exception of `eslint.config.js`.
     *   `.githooks/pre-commit.d/50-checks`, if the project has checks of its own for the hook -
         those of a language without a module, or of the project alone -, executable, since the hook
         refuses a part that is not; and the configuration of the formatter and the linter, if no

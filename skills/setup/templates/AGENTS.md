@@ -50,8 +50,8 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 > **TODO (setup):** With language modules, the rows of the tables of checks in their documents, in
 > place of those of the tests, the layout and the linter, each named by its language where two
 > would have the same name; their parts of the hook run those they say. For a language without a
-> module, its commands, for example `npm test`, `npx prettier --check .` and `npx eslint .` for
-> TypeScript, and the formatter and the linter as a part of the hook,
+> module, its commands, for example `./gradlew test`, `./gradlew spotlessCheck` and
+> `./gradlew checkstyleMain` for Java, and the formatter and the linter as a part of the hook,
 > `.githooks/pre-commit.d/50-checks`. A row that nothing fills is left out.
 
 ## Rules of this project
