@@ -15,7 +15,8 @@ from one source, and checked by the project's own pre-commit hook.
     of a project is the project's own. Ownership is by whole files, never by sections of one, so
     that an update is a copy and a check is a comparison.
 *   **A module** is a set of managed files a project has or not, laid out in `managed/<module>/` as
-    they lie in the project. `core` is the module every project has: the documents of
+    they lie in the project - in a clone of agent-workflows, without the files git ignores there,
+    such as a cache a tool left. `core` is the module every project has: the documents of
     `dev/agent-workflows/`, `CLAUDE.md`, the reviewer, the hook and its parts that check the
     managed files and the wrapping. A project chooses the others.
 *   **A language module** - `python`, `rust`, `go`, `shell`, `typescript`, `php` - is a module
@@ -41,9 +42,11 @@ from one source, and checked by the project's own pre-commit hook.
     files of `core` and the modules chosen, records them in the manifest and enables the hooks, and
     the skill writes the files the project owns from its templates and the answers.
 *   **Updating.** `bin/agent-workflows update` writes the managed files of the modules recorded
-    anew, deletes those no module brings any more, and records them again - after
-    `scripts/managed-files.sh` has found none of them edited, so that no change made in the project
-    is overwritten.
+    anew, deletes those no module brings any more, and records them again - after the
+    `scripts/managed-files.sh` of agent-workflows has found none of them edited, so that no change
+    made in the project
+    is overwritten, and none missing that a module still brings; one no module brings any more may
+    be missing, since the update deletes it anyway.
 *   **Checking.** On every commit the hook runs its parts: `10-managed-files` refuses a commit while
     a managed file differs from its hash in the manifest, the others check the rules a tool can
     check.

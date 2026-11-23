@@ -8,7 +8,6 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
-| [11](11-install-brings-ignored-files.md) | open | high | bug | bin/agent-workflows takes every file of a module's directory as a managed file, also those git ignores, so an install from a clone with a cache in managed/ writes it into the project and records it, and every other clone of the project then refuses every commit. |
 | [10](10-tests-grep-alternation.md) | open | medium | bug | tests/agent-workflows.sh writes alternatives in a basic regular expression of grep with a bar after a backslash, which POSIX leaves undefined, so on a grep that does not take it for an alternative the checks that clean code stays clean pass whatever is found. |
 
 ## Low priority
