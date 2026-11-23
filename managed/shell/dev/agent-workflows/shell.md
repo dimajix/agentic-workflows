@@ -45,8 +45,8 @@ and `-w` lays a script out.
     break, indents the line that goes on by one level, and puts the `then` or `do` of a condition
     so broken at the end of its last line.
 *   **What ShellCheck does not see.** The program of `awk` inside a script is a string to it, and
-    the options of the tools a script calls are words: whether a script is portable is the
-    reviewer's to judge.
+    the options and the patterns of the tools a script calls are words: whether a script is
+    portable is the reviewer's to judge.
 
 ## Comments and documentation
 
@@ -67,7 +67,11 @@ status, which its comment describes.
 
 Scripts run with any POSIX `sh` and `awk` - dash, bash, busybox, the BSDs and macOS: no bashisms,
 no options of GNU tools alone. ShellCheck reports the bashisms of the shell itself. `sed -i` is not
-used; a file is rewritten through a temporary one.
+used; a file is rewritten through a temporary one. Alternatives, and repetitions by `+` and `?`, in
+a pattern of grep are written in an extended regular expression, `grep -E 'store|main'`: POSIX
+does not define `\|`, `\+` and `\?` in a basic one, and where a grep does not know them, the
+pattern finds nothing it is meant to - and a check of `! grep -q`, that something is not reported,
+passes whatever is found.
 
 ## Paths
 

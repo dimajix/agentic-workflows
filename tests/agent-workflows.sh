@@ -517,13 +517,13 @@ RUST
         || fail "rustfmt lays out otherwise: $(cat "$work/layout")"
     CARGO_TARGET_DIR="$work/target" cargo clippy --offline --workspace --all-targets --quiet \
         --message-format short >"$work/lints" 2>&1 || true
-    grep -q "shop/src/lib.rs:5:.*absolute_paths\|shop/src/lib.rs:5:.*bringing this path" \
+    grep -Eq "shop/src/lib.rs:5:.*(absolute_paths|bringing this path)" \
         "$work/lints" || fail "a path of three segments goes unreported: $(cat "$work/lints")"
     grep -q "shop/src/lib.rs:8:.*missing documentation" "$work/lints" \
         || fail "a public function without a doc comment goes unreported: $(cat "$work/lints")"
     grep -q "shop/tests/it.rs:1:.*missing documentation for the crate" "$work/lints" \
         || fail "an integration test without //! goes unreported: $(cat "$work/lints")"
-    ! grep -q "shop/src/lib.rs:\(1[2-9]\|2[0-9]\):" "$work/lints" \
+    ! grep -Eq "shop/src/lib.rs:(1[2-9]|2[0-9]):" "$work/lints" \
         || fail "the test may not unwrap, print or call by its module: $(cat "$work/lints")"
 }
 
@@ -823,7 +823,7 @@ GO
         || fail "logging with the context is reported: $(cat "$work/lints")"
     ! grep -q "^store/limits.go:4:" "$work/lints" \
         || fail "a function within the limits of funlen is reported: $(cat "$work/lints")"
-    ! grep -v "^store/layout.go:" "$work/lints" | grep -q "(golines)\|(gci)\|(gofmt)" \
+    ! grep -v "^store/layout.go:" "$work/lints" | grep -Eq "\((golines|gci|gofmt)\)" \
         || fail "the layout is not what go.md says: $(cat "$work/lints")"
     ! grep -v "^store/rules.go:" "$work/lints" | grep -q "(wrapcheck)" \
         || fail "an error of the project's own packages must be wrapped: $(cat "$work/lints")"
@@ -1342,9 +1342,9 @@ JS
         ! grep -q "^$unexpected" "$work/lints" \
             || fail "$unexpected is reported, within the rules: $(cat "$work/lints")"
     done
-    ! grep -q "^src/\(store\|main\)" "$work/lints" \
+    ! grep -Eq "^src/(store|main)" "$work/lints" \
         || fail "the code within the rules is reported: $(cat "$work/lints")"
-    ! grep -q "^\(eslint\|prettier\).config.js" "$work/lints" \
+    ! grep -Eq "^(eslint|prettier).config.js" "$work/lints" \
         || fail "the configuration is reported: $(cat "$work/lints")"
 
     npx --no -- tsc --noEmit --pretty false >"$work/types" 2>&1 || true
@@ -1352,7 +1352,7 @@ JS
         "src/types.ts(30,5): error TS2578"; do
         grep -qF "$expected" "$work/types" || fail "$expected goes unreported: $(cat "$work/types")"
     done
-    ! grep -q "^src/\(store\|main\)" "$work/types" \
+    ! grep -Eq "^src/(store|main)" "$work/types" \
         || fail "the types within the rules are reported: $(cat "$work/types")"
     npx --no -- vitest run >"$work/tests" 2>&1 || fail "the test fails: $(cat "$work/tests")"
 }
@@ -1875,7 +1875,7 @@ JSON
         ! grep -q "^$unexpected" "$work/sniffs" \
             || fail "$unexpected is reported, within the rules: $(cat "$work/sniffs")"
     done
-    ! grep -q "^\(src/\(Store\|Document\)\|bin/\|tests/\)" "$work/sniffs" \
+    ! grep -Eq "^(src/(Store|Document)|bin/|tests/)" "$work/sniffs" \
         || fail "the code within the rules is reported: $(cat "$work/sniffs")"
 
     vendor/bin/phpstan analyse --no-progress --error-format=raw >"$work/analysis" 2>&1 || true
@@ -1890,7 +1890,7 @@ JSON
         grep -q "/$expected" "$work/analysis" \
             || fail "$expected goes unreported: $(cat "$work/analysis")"
     done
-    ! grep -q "/\(src/\(Store\|Document\)\|bin/\|tests/\)" "$work/analysis" \
+    ! grep -Eq "/(src/(Store|Document)|bin/|tests/)" "$work/analysis" \
         || fail "the code within the rules is reported: $(cat "$work/analysis")"
     ! grep -q "/src/Throws.php:4[0-9]:" "$work/analysis" \
         || fail "a broken invariant must be named: $(cat "$work/analysis")"
