@@ -1,6 +1,6 @@
 # 10 — The tests tell alternatives apart by `\|`, which POSIX does not define
 
-**Status:** open
+**Status:** done
 **Type:** bug
 **Priority:** medium
 **Area:** Testing
@@ -47,3 +47,12 @@ and the tests pass.
 
 **2026-11-23.** Opened at the maintainer's request, from the review of the module of PHP (issue 09),
 which found the pattern in the tests of the modules of Rust, Go, TypeScript and PHP.
+
+**2026-11-23.** Done, as recommended, on the branch `issue-10-tests-grep-alternation`. The eight
+patterns, at other lines by now, are written with `grep -E`, their groups without backslashes and
+the parentheses of the findings of golangci-lint escaped; each new pattern was tried on lines it is
+to match and lines it is not. `shell.md` says under "Portability" that alternatives, and
+repetitions by `+` and `?`, are written in an extended regular expression, and why, and names the
+patterns of the tools a script calls among what ShellCheck does not see. No other script of
+agent-workflows gives grep or sed `\|`, `\+` or `\?`; those in the programs of awk escape a
+character of an extended expression already.
