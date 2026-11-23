@@ -1,0 +1,57 @@
+# The settings of PHPStan every PHP project shares, which the phpstan.neon of the project includes,
+# as php.md describes: the highest level with the strict rules, every silencing with its reason and
+# reported once no longer needed, every exception a method throws named under @throws but those of
+# broken invariants, the globals banned, and what only an entry point does - printing, ending the
+# program, writing its output - banned, under the one identifier its exception names.
+includes:
+    - ../../vendor/phpstan/phpstan-strict-rules/rules.neon
+    - ../../vendor/spaze/phpstan-disallowed-calls/extension.neon
+
+parameters:
+    level: max
+    reportIgnoresWithoutComments: true
+    reportUnmatchedIgnoredErrors: true
+    disallowedFunctionCalls:
+        -
+            function:
+                - 'echo()'
+                - 'print()'
+                - 'printf()'
+                - 'vprintf()'
+                - 'print_r()'
+                - 'var_dump()'
+                - 'var_export()'
+                - 'error_log()'
+            message: 'nothing is printed to log: log through the logger the class holds'
+            errorIdentifier: disallowed.entryPoint
+        -
+            function:
+                - 'exit()'
+                - 'die()'
+            message: 'only an entry point ends the program'
+            errorIdentifier: disallowed.entryPoint
+    disallowedSuperglobals:
+        -
+            superglobal: '$GLOBALS'
+            message: 'services are held by the classes that use them, not fetched from a global'
+    disallowedConstants:
+        -
+            constant:
+                - 'STDOUT'
+                - 'STDERR'
+            message: 'only an entry point writes the output of the program'
+            errorIdentifier: disallowed.entryPoint
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+            tooWideThrowType: true
+        uncheckedExceptionClasses:
+            - LogicException
+            - Error
+    ignoreErrors:
+        # Testing: an assertion of PHPUnit throws, and a test names nothing under @throws; a project
+        # without tests yet does not need the exception.
+        -
+            identifier: missingType.checkedException
+            path: ../../tests/*
+            reportUnmatched: false

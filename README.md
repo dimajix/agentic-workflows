@@ -22,6 +22,8 @@ project has, a project chooses modules:
     run ShellCheck and shfmt on them.
 *   **`typescript`** - the rules of TypeScript and of the HTML and CSS beside it, the settings of
     the compiler, of ESLint and of Prettier, and the part of the hook that runs them.
+*   **`php`** - the rules of PHP, the settings of PHP_CodeSniffer and of PHPStan, and the part of
+    the hook that runs them.
 
 ## Documentation
 
@@ -87,7 +89,8 @@ of the project's own configuration, such as the lines of `pyproject.toml`. Later
     cargo with clippy, of Rust 1.85 or later, for the module `rust`, Go 1.21 or later with
     [golangci-lint](https://golangci-lint.run/) 2.11 or later for the module `go`, and
     [Node](https://nodejs.org/) 22 from 22.22.2, 24 from 24.15, or 26 and later, with npm, which
-    installs the tools of the module `typescript`.
+    installs the tools of the module `typescript`, and [PHP](https://www.php.net/) 8.4 or later
+    with [Composer](https://getcomposer.org/), which installs those of the module `php`.
 *   For validating the plugin: Claude Code.
 
 ### Running the checks

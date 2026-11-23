@@ -1,6 +1,6 @@
 # 09 — A language module for PHP
 
-**Status:** open
+**Status:** done
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -61,3 +61,56 @@ tests try its hook and its settings with the tools in a project of their own.
 maintainer decided: there is no project in PHP to start from, and none of a framework; PHP 8.2 or
 later, Composer, PHP_CodeSniffer with the Slevomat Coding Standard, PHPStan at its highest level
 with its strict rules and a list of banned calls, PHPUnit and PSR-3, as recommended.
+
+**2026-11-23.** The maintainer decided PHP 8.4 or later, the version of the server the code is
+developed for, where 8.2 was decided before. Built on the branch `issue-09-php-language-module`,
+tried with PHP 8.5.13 for a platform of 8.4.1, Composer 2.11, PHP_CodeSniffer 4.0.4, the Slevomat
+Coding Standard 8.31.3, PHPStan 2.3.7, `phpstan-strict-rules` 2.1.2, `phpstan-disallowed-calls`
+4.15.1 and PHPUnit 13.4.8. Trying the tools decided what the considerations left open, and added
+to them:
+
+*   **The version of PHP is the platform of `composer.json`**, `config.platform.php`: Composer
+    chooses the packages for it whatever version runs locally - PHPUnit 13 needs 8.4.1 -, and
+    PHPStan checks the code against it, reporting `array_first` of PHP 8.5 as not found.
+*   **Both configurations are managed** and extended by the project's: `phpcs.xml` by a
+    `<rule ref>`, `phpstan.neon` by `includes`, whose paths into `vendor/` are relative to the
+    managed file. `phpunit.xml` is the project's, which `php.md` names.
+*   **What only an entry point does** - printing, ending the program, writing to `STDOUT` and
+    `STDERR` - is banned by `phpstan-disallowed-calls` under one identifier,
+    `disallowed.entryPoint`, so that one entry of `ignoreErrors` excepts an entry point.
+*   **The doc comments** are required by `PEAR.Commenting.ClassComment.Missing`, since the sniff of
+    Squiz knows classes alone, not interfaces, traits and enums, and by
+    `Squiz.Commenting.FunctionComment.Missing`, whose property `minimumVisibility` takes effect only
+    set on the sniff; its other messages, which ask for a tag of every parameter, are not taken.
+    The methods of tests need none.
+*   **`FunctionLength` counts the lines between the braces** of a function, and a long function is
+    silenced at the end of the line that declares it: a `phpcs:ignore` on a line of its own between
+    the doc comment and the function parts them, and the doc comment counts as missing.
+*   **PHP_CodeSniffer reports no silencing without its reason, nor one no longer needed**; PHPStan
+    reports both (`reportIgnoresWithoutComments`, `reportUnmatchedIgnoredErrors`). `php.md` leaves
+    the former to the reviewer.
+*   **`scripts/wrapping.sh` knows the comments of `.php`**, of the style `block` - `#` is banned by
+    `PEAR.Commenting.InlineComment` -, and those of `.neon`, of the style `hash`.
+*   **The methods of tests are told apart by the file**, `*Test.php`: a sniff matches its
+    exclusions against the whole path, and one of `*/tests/*` dropped the sniff for every file of a
+    project cloned below a directory of that name.
+*   **A class written by an imported namespace** passes `ReferenceUsedNamesOnly` by its default,
+    and is reported with `allowPartialUses` off; **`$GLOBALS`**, which `Squiz.PHP.GlobalKeyword`
+    even recommends, is banned by `phpstan-disallowed-calls`.
+*   **The silencing of a long function makes its line longer than 100 characters**: neither a
+    `phpcs:ignore` on a line of its own nor `@phpcsSuppress` in the doc comment keeps the doc
+    comment and silences the sniff, and neither tool counts a comment after code.
+
+**2026-11-23.** After the review, as the maintainer decided: PHPStan checks that every method
+names under `@throws` what it throws and does not catch, and nothing it does not throw
+(`missingCheckedExceptionInThrows`, `tooWideThrowType`). A caller so either translates an
+exception or names it in turn, up to the entry point. `LogicException` and `Error` are unchecked,
+since they mark broken invariants, and the tests are excepted, since every assertion of PHPUnit
+throws; the exception, whose path is relative to the managed file, is not reported unmatched in a
+project without tests.
+
+**2026-11-23.** Done. The module `php` is in `managed/php/` with its document, the configurations
+of PHP_CodeSniffer and of PHPStan and its part of the hook. The tests try, with the tools in a
+project of their own, every sniff `phpcs.xml` names and the layout of PSR-12 by one finding, the
+bans of `phpstan.neon` by one of each kind and their exception for an entry point, its silencings
+and its platform, and that the code within the rules passes all of them.
