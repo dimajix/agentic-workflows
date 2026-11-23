@@ -40,8 +40,8 @@ max=100
 # language it knows the markers of, more than any one project has; a language a project needs is
 # added here, for all of them.
 slash='rs go'
-block='c h cc cpp hpp cs java kt scala swift js jsx mjs ts tsx css'
-hash='py sh rb toml yml yaml properties'
+block='c h cc cpp hpp cs java kt scala swift js jsx mjs ts tsx css php'
+hash='py sh rb toml yml yaml properties neon'
 quotes='py'
 
 top=$(cd "$(git rev-parse --show-toplevel)" && pwd -P)

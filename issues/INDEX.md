@@ -13,7 +13,7 @@ issues are kept is described in [README.md](README.md); those open or in progres
 | [04](04-go-language-module.md) | done | A project in Go has no language module: the rules of CODING.md have no form in Go, and no part of the hook runs its formatter and linter. |
 | [05](05-shell-language-module.md) | done | The rules of shell scripts are kept as rules of this project alone in its AGENTS.md, with ShellCheck run by its own 50-checks, so no other project's scripts get them, and this repository does not use a module of its own for its own code. |
 | [08](08-typescript-language-module.md) | done | A project in TypeScript has no language module: the rules of CODING.md have no form in TypeScript, and no part of the hook lays out its code, its HTML and its CSS or runs its linter and type checker. |
-| [09](09-php-language-module.md) | open | A project in PHP has no language module: the rules of CODING.md have no form in PHP, and no part of the hook runs its code style checker and its static analysis. |
+| [09](09-php-language-module.md) | done | A project in PHP has no language module: the rules of CODING.md have no form in PHP, and no part of the hook runs its code style checker and its static analysis. |
 
 ## Code structure
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+# A part of the pre-commit hook: the PHP code is laid out and checked by PHP_CodeSniffer, and
+# PHPStan stays silent, as dev/agent-workflows/php.md names them. Both run whenever code, the
+# packages or a configuration is part of a commit, on the working tree, so that changes that are not
+# staged count too, by the versions Composer installed in vendor/.
+set -eu
+
+if ! git diff --cached --quiet -- '*.php' composer.json composer.lock '*phpcs.xml' \
+    '*phpstan.neon'; then
+    vendor/bin/phpcs -q
+    vendor/bin/phpstan analyse --no-progress
+fi

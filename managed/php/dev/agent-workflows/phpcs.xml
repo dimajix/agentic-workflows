@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!--
+  The rules of PHP_CodeSniffer every PHP project shares, which the phpcs.xml of the project extends
+  (<rule ref="dev/agent-workflows/phpcs.xml"/>), as php.md describes.
+-->
+<ruleset name="agent-workflows">
+    <description>The rules of php.md that PHP_CodeSniffer checks.</description>
+
+    <!-- Checks: code is laid out by PSR-12, within 100 characters, every file with strict types;
+         comments are checked by scripts/wrapping.sh. -->
+    <rule ref="PSR12"/>
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="absoluteLineLimit" value="100"/>
+            <property name="ignoreComments" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes">
+        <properties>
+            <property name="spacesCountAroundEqualsSign" value="0"/>
+        </properties>
+    </rule>
+
+    <!-- Checks: functions that do more than one thing are split, by their length and branches. -->
+    <rule ref="SlevomatCodingStandard.Functions.FunctionLength">
+        <properties>
+            <property name="maxLinesLength" value="100"/>
+            <property name="includeComments" value="true"/>
+            <property name="includeWhitespace" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.Metrics.CyclomaticComplexity">
+        <properties>
+            <property name="absoluteComplexity" value="10"/>
+        </properties>
+    </rule>
+
+    <!-- Comments and documentation: a doc comment on every class, interface, trait and enum, and
+         on every public method but those of a test class; no comment of #. Of the sniff of
+         function comments only the message Missing is taken; its property is set on the sniff. -->
+    <rule ref="PEAR.Commenting.ClassComment.Missing"/>
+    <rule ref="Squiz.Commenting.FunctionComment.Missing">
+        <exclude-pattern>*Test\.php$</exclude-pattern>
+    </rule>
+    <rule ref="Squiz.Commenting.FunctionComment">
+        <properties>
+            <property name="minimumVisibility" value="public"/>
+        </properties>
+    </rule>
+    <rule ref="PEAR.Commenting.InlineComment"/>
+
+    <!-- Imports: a class is imported and written by its name, not by a namespace imported; a
+         function of PHP by its own name. -->
+    <rule ref="SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly">
+        <properties>
+            <property name="searchAnnotations" value="true"/>
+            <property name="allowPartialUses" value="false"/>
+        </properties>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Namespaces.UnusedUses">
+        <properties>
+            <property name="searchAnnotations" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Namespaces.UseFromSameNamespace"/>
+    <rule ref="SlevomatCodingStandard.Namespaces.DisallowGroupUse"/>
+    <rule ref="SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses"/>
+
+    <!-- Error handling: no error is dropped, not even by a catch that holds only a comment. -->
+    <rule ref="Generic.CodeAnalysis.EmptyStatement"/>
+    <rule ref="SlevomatCodingStandard.Exceptions.DeadCatch"/>
+
+    <!-- Services are held, not fetched: none from a global, nor from $GLOBALS, which
+         phpstan.neon bans. -->
+    <rule ref="Squiz.PHP.GlobalKeyword"/>
+</ruleset>

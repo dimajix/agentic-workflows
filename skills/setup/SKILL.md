@@ -36,7 +36,9 @@ committed unless the maintainer agrees.
     for the scripts of a project in another language; `typescript` the rules of TypeScript and of
     the HTML and CSS beside it, the settings of the compiler, of ESLint and of Prettier, and the
     part of the hook that runs them with the type checker, as its
-    `dev/agent-workflows/typescript.md` describes.
+    `dev/agent-workflows/typescript.md` describes; `php` the rules of PHP, the settings of
+    PHP_CodeSniffer and of PHPStan, and the part of the hook that runs them, as its
+    `dev/agent-workflows/php.md` describes.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
@@ -90,7 +92,10 @@ repository without a commit, it is the first commit on `main`.
         `clippy.toml` and `rustfmt.toml`; with `go`, `.golangci.yml`, with the path of the module
         in it; with `typescript`, `package.json` with its development dependencies, then installed
         by `npm install`, and `tsconfig.json` and `eslint.config.js`, with the entry points of the
-        project in the exception of `eslint.config.js`.
+        project in the exception of `eslint.config.js`; with `php`, `composer.json` with its
+        development dependencies, the platform of its server and the plugin it allows, then
+        installed by `composer install`, and `phpcs.xml`, `phpstan.neon` and `phpunit.xml`, with
+        the entry points of the project in the exception of `phpstan.neon`.
     *   `.githooks/pre-commit.d/50-checks`, if the project has checks of its own for the hook -
         those of a language without a module, or of the project alone -, executable, since the hook
         refuses a part that is not; and the configuration of the formatter and the linter, if no

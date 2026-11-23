@@ -14,8 +14,9 @@ repo=$(cd "$(dirname "$0")/.." && pwd -P)
 # The ruff the settings of the module python are tried with, run by uv, which the tests expect, as
 # they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, Go 1.21
 # or later with golangci-lint 2.11 or later for those of the module go, ShellCheck 0.11 or later
-# with shfmt 3.7 or later for the module shell, and Node 22 from 22.22.2, 24 from 24.15, or 26 and
-# later, with npm for the module typescript, whose tools npm installs in the versions below.
+# with shfmt 3.7 or later for the module shell, Node 22 from 22.22.2, 24 from 24.15, or 26 and
+# later, with npm for the module typescript, whose tools npm installs in the versions below, and
+# PHP 8.4 or later with Composer for the module php, whose tools Composer installs in theirs.
 ruff=ruff@0.14.3
 eslint=10.15.0
 eslint_comments=4.8.1
@@ -26,6 +27,13 @@ types_node=24.10.1
 typescript=6.0.3
 typescript_eslint=8.73.0
 vitest=5.1.1
+php_codesniffer=4.0.4
+phpstan=2.3.7
+phpstan_disallowed_calls=4.15.1
+phpstan_strict_rules=2.1.2
+phpunit=13.4.8
+psr_log=3.0.2
+slevomat=8.31.3
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
@@ -1286,6 +1294,546 @@ the_hook_part_of_typescript_runs_the_tools_when_code_is_committed() {
     done
 }
 
+an_install_with_php_brings_it() {
+    project php
+    "$repo/bin/agent-workflows" install php >/dev/null
+    for path in php.md phpcs.xml phpstan.neon; do
+        [ -f "dev/agent-workflows/$path" ] || fail "$path is missing"
+    done
+    [ -x .githooks/pre-commit.d/40-php ] || fail "the hook part of php is missing"
+    grep -qx "module php" .agent-workflows || fail "the module is not recorded"
+}
+
+# A method `$1` of `$2` lines between its braces, ending its line of declaration in `$3`, which
+# holds one statement.
+method_of_lines() {
+    printf '    /**\n     * Is long.\n     *\n     * @return list<int>\n     */\n'
+    printf '    public function %s(): array%s\n    {\n        return [\n' "$1" "$3"
+    awk -v n="$(($2 - 2))" 'BEGIN { for (i = 1; i <= n; i++) printf "            %d,\n", i }'
+    printf '        ];\n    }\n'
+}
+
+# The sources of a project in PHP that keep the rules of php.md: a store with its document and its
+# exception, the entry point, and a test with its shared fixtures.
+sources_of_php() {
+    cat >src/Store.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+/**
+ * Keeps the documents of the shop.
+ */
+final class Store
+{
+    /** @var array<string, Document> */
+    private array $documents = [];
+
+    /**
+     * Loads the document of `$id`.
+     *
+     * @throws StoreException if there is none
+     */
+    public function load(string $id): Document
+    {
+        return $this->documents[$id] ?? throw new StoreException("no document {$id}");
+    }
+
+    /**
+     * Saves `$document`.
+     */
+    public function save(Document $document): void
+    {
+        $this->documents[$document->id] = $document;
+    }
+
+    private function count(): int
+    {
+        return count($this->documents);
+    }
+
+    /**
+     * Whether the store holds nothing.
+     */
+    public function isEmpty(): bool
+    {
+        return $this->count() === 0;
+    }
+}
+PHP
+    cat >src/Document.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+/**
+ * A document of the shop.
+ */
+final readonly class Document
+{
+    /**
+     * Makes the document of `$id`.
+     */
+    public function __construct(public string $id)
+    {
+    }
+}
+PHP
+    cat >src/StoreException.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+use RuntimeException;
+
+/**
+ * Fails to load or save a document.
+ */
+final class StoreException extends RuntimeException
+{
+}
+PHP
+    cat >bin/shop.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+// Runs the shop.
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Shop\Store;
+
+$store = new Store();
+echo $store->isEmpty() ? 'empty' : 'full';
+fwrite(STDERR, 'started');
+exit(0);
+PHP
+    cat >tests/StoreFixtures.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop\Tests;
+
+use Shop\Document;
+
+/**
+ * The shared fixtures of the tests of the store.
+ */
+final class StoreFixtures
+{
+    /**
+     * A document of `$id`.
+     */
+    public static function document(string $id): Document
+    {
+        return new Document($id);
+    }
+}
+PHP
+    cat >tests/StoreTest.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop\Tests;
+
+use PHPUnit\Framework\TestCase;
+use Shop\Store;
+
+/**
+ * Tests the store.
+ */
+final class StoreTest extends TestCase
+{
+    public function testADocumentSavedIsLoadedAgain(): void
+    {
+        $store = new Store();
+        $store->save(StoreFixtures::document('a'));
+        self::assertSame('a', $store->load('a')->id, 'the document saved');
+    }
+}
+PHP
+}
+
+# The sources of a project in PHP that break the rules of php.md, each where the settings test
+# expects a finding.
+breaches_of_php() {
+    cat >src/Rules.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+use Psr\Log\LoggerInterface;
+use Exception;
+
+class Rules
+{
+    public function undocumented(): int
+    {
+        return 1;
+    }
+
+    /**
+     * Breaks rules.
+     */
+    public function bad(\DateTimeImmutable $when): string
+    {
+        global $config;
+        # a comment of hash
+        try {
+            $this->undocumented();
+        } catch (Exception $error) {
+        }
+        try {
+            $this->undocumented();
+        } catch (Exception) {
+            // dropped on purpose
+        }
+        echo 'x';
+        print_r([]);
+        var_dump(1);
+        fwrite(STDOUT, 'y');
+        exit(1);
+        return $when->format('Y');
+    }
+
+    private function hidden(): void
+    {
+    }
+}
+PHP
+    cat >src/Catches.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+use Exception;
+use Throwable;
+
+/**
+ * Catches what it cannot.
+ */
+final class Catches
+{
+    /**
+     * Runs.
+     */
+    public function run(): void
+    {
+        try {
+            $this->run();
+        } catch (Throwable $error) {
+            throw new StoreException('failed', previous: $error);
+        } catch (Exception $error) {
+            throw new StoreException('failed', previous: $error);
+        }
+    }
+}
+PHP
+    cat >src/Uses.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+use Psr\Log\{LoggerInterface, LogLevel};
+use Shop\Store;
+
+/**
+ * Imports otherwise, and is laid out otherwise.
+ */
+final class Uses
+{
+    /**
+     * Makes a store.
+     */
+    public function make(LoggerInterface $logger): Store {
+        $logger->log(LogLevel::INFO, 'made');
+        return new Store();
+    }
+}
+PHP
+    cat >src/Throws.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+use LogicException;
+
+/**
+ * Throws what it does not name, and names what it does not throw.
+ */
+final class Throws
+{
+    /**
+     * Makes the object of `$store`.
+     */
+    public function __construct(private readonly Store $store)
+    {
+    }
+
+    /**
+     * The id of the document of `$id`.
+     */
+    public function idOf(string $id): string
+    {
+        return $this->store->load($id)->id;
+    }
+
+    /**
+     * Names what it does not throw.
+     *
+     * @throws StoreException never
+     */
+    public function quiet(): int
+    {
+        return 1;
+    }
+
+    /**
+     * Breaks an invariant, which needs no name.
+     */
+    public function broken(): never
+    {
+        throw new LogicException('broken');
+    }
+}
+PHP
+    cat >src/Partial.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+use Psr\Log;
+
+/**
+ * Imports a namespace, and fetches from a global.
+ */
+final class Partial
+{
+    /**
+     * Logs.
+     */
+    public function log(Log\LoggerInterface $logger): void
+    {
+        $logger->info('logged');
+        $GLOBALS['logged'] = true;
+    }
+}
+PHP
+    printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace Shop;\n\ninterface Kinds\n{\n' \
+        >src/Kinds.php
+    printf '    public function name(): string;\n}\n' >>src/Kinds.php
+    printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace Shop;\n\nenum State: string\n{\n' \
+        >src/State.php
+    printf "    case Draft = 'draft';\n    case Published = 'published';\n}\n" >>src/State.php
+    printf '<?php\n\nnamespace Shop;\n\n/**\n * Is loose.\n */\nfinal class Loose\n{\n}\n' \
+        >src/Loose.php
+    # A line of 101 characters.
+    {
+        printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace Shop;\n\n/**\n * Is wide.\n */\n'
+        printf 'final class Wide\n{\n    /**\n     * A text.\n     */\n'
+        printf "    public const TEXT = '%s%s';\n}\n" \
+            'a text that goes on and on, beyond the width of one hundred characters' ', on'
+    } >src/Wide.php
+    length=SlevomatCodingStandard.Functions.FunctionLength
+    {
+        printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace Shop;\n\n/**\n * Is long.\n */\n'
+        printf 'final class Long\n{\n'
+        # Of 100 lines, which FunctionLength allows, of 101, which it reports, and of 101 again,
+        # silenced at the end of its declaration.
+        method_of_lines fits 100 ''
+        echo
+        method_of_lines long 101 ''
+        echo
+        method_of_lines older 101 \
+            " // phpcs:ignore $length.FunctionLength -- older"
+        # shellcheck disable=SC2016 # the code is written, not run, here
+        printf '\n    /**\n     * Branches.\n     */\n    public function branches(int $n): int\n'
+        printf '    {\n'
+        awk 'BEGIN {
+            for (i = 1; i <= 10; i++)
+                printf "        if ($n === %d) {\n            return %d;\n        }\n", i, i + 1
+        }'
+        printf '        return 0;\n    }\n\n'
+        cat <<'PHP'
+    /**
+     * Names the state.
+     */
+    public function name(State $state): string
+    {
+        return match ($state) {
+            State::Draft => 'draft',
+        };
+    }
+
+    /**
+     * Silences without a reason.
+     */
+    public function silenced(): int
+    {
+        // @phpstan-ignore return.type
+        return 'x';
+    }
+
+    /**
+     * Silences what is not there.
+     */
+    public function needless(): int
+    {
+        return 1; // @phpstan-ignore return.type (no longer needed)
+    }
+
+    /**
+     * Uses what PHP 8.5 brought, beyond the platform.
+     *
+     * @param list<int> $values
+     */
+    public function first(array $values): ?int
+    {
+        return array_first($values);
+    }
+}
+PHP
+    } >src/Long.php
+}
+
+the_settings_of_php_hold_in_a_project() {
+    project phpstan
+    "$repo/bin/agent-workflows" install php >/dev/null
+    # php.md asks of phpcs.xml, of phpstan.neon, then of phpunit.xml.
+    block_of php xml 1 >phpcs.xml
+    block_of php neon 1 >phpstan.neon
+    block_of php xml 2 >phpunit.xml
+    cat >composer.json <<JSON
+{
+    "name": "example/shop",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "psr/log": "$psr_log"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "$phpstan",
+        "phpstan/phpstan-strict-rules": "$phpstan_strict_rules",
+        "phpunit/phpunit": "$phpunit",
+        "slevomat/coding-standard": "$slevomat",
+        "spaze/phpstan-disallowed-calls": "$phpstan_disallowed_calls",
+        "squizlabs/php_codesniffer": "$php_codesniffer"
+    },
+    "autoload": {
+        "psr-4": { "Shop\\\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Shop\\\\Tests\\\\": "tests/" }
+    },
+    "config": {
+        "platform": { "php": "8.4.1" },
+        "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true }
+    }
+}
+JSON
+    echo "vendor/" >.gitignore
+    composer install --quiet --no-interaction --no-progress
+    mkdir bin src tests
+    sources_of_php
+    breaches_of_php
+
+    vendor/bin/phpcs -q -s --report=emacs --basepath=. >"$work/sniffs" 2>&1 || true
+    for expected in "src/Rules.php:7:.*(SlevomatCodingStandard.Namespaces.UnusedUses" \
+        "src/Rules.php:8:.*(SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses" \
+        "src/Rules.php:10:.*(PEAR.Commenting.ClassComment.Missing)" \
+        "src/Rules.php:12:.*(Squiz.Commenting.FunctionComment.Missing)" \
+        "src/Rules.php:20:.*(SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly" \
+        "src/Rules.php:22:.*(Squiz.PHP.GlobalKeyword" \
+        "src/Rules.php:23:.*(PEAR.Commenting.InlineComment" \
+        "src/Rules.php:26:.*(Generic.CodeAnalysis.EmptyStatement" \
+        "src/Rules.php:30:.*(Generic.CodeAnalysis.EmptyStatement" \
+        "src/Wide.php:15:.*contains 101 characters (Generic.Files.LineLength" \
+        "src/Catches.php:24:.*(SlevomatCodingStandard.Exceptions.DeadCatch" \
+        "src/Uses.php:7:.*(SlevomatCodingStandard.Namespaces.DisallowGroupUse" \
+        "src/Partial.php:17:.*(SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly" \
+        "src/Uses.php:8:.*(SlevomatCodingStandard.Namespaces.UseFromSameNamespace" \
+        "src/Uses.php:18:.*(Squiz.Functions.MultiLineFunctionDeclaration.BraceOnSameLine" \
+        "src/Kinds.php:7:.*(PEAR.Commenting.ClassComment.Missing)" \
+        "src/Kinds.php:9:.*(Squiz.Commenting.FunctionComment.Missing)" \
+        "src/State.php:7:.*(PEAR.Commenting.ClassComment.Missing)" \
+        "src/Loose.php:1:.*(SlevomatCodingStandard.TypeHints.DeclareStrictTypes" \
+        "src/Long.php:126:.*(SlevomatCodingStandard.Functions.FunctionLength" \
+        "src/Long.php:344:.*(Generic.Metrics.CyclomaticComplexity"; do
+        grep -q "^$expected" "$work/sniffs" \
+            || fail "$expected goes unreported: $(cat "$work/sniffs")"
+    done
+    for unexpected in "src/Rules.php:41:" "src/Long.php:17:" "src/Long.php:236:"; do
+        ! grep -q "^$unexpected" "$work/sniffs" \
+            || fail "$unexpected is reported, within the rules: $(cat "$work/sniffs")"
+    done
+    ! grep -q "^\(src/\(Store\|Document\)\|bin/\|tests/\)" "$work/sniffs" \
+        || fail "the code within the rules is reported: $(cat "$work/sniffs")"
+
+    vendor/bin/phpstan analyse --no-progress --error-format=raw >"$work/analysis" 2>&1 || true
+    for expected in "src/Rules.php:33:.*disallowed.entryPoint" \
+        "src/Rules.php:34:.*disallowed.entryPoint" "src/Rules.php:35:.*disallowed.entryPoint" \
+        "src/Rules.php:36:.*disallowed.entryPoint" "src/Rules.php:37:.*disallowed.entryPoint" \
+        "src/Rules.php:41:.*method.unused" "src/Partial.php:20:.*disallowed.variable" \
+        "src/Throws.php:26:.*missingType.checkedException" "src/Throws.php:34:.*throws.unusedType" \
+        "src/Long.php:.*match.unhandled" \
+        "src/Long.php:.*ignore.noComment" "src/Long.php:.*ignore.unmatchedIdentifier" \
+        "src/Long.php:.*array_first not found"; do
+        grep -q "/$expected" "$work/analysis" \
+            || fail "$expected goes unreported: $(cat "$work/analysis")"
+    done
+    ! grep -q "/\(src/\(Store\|Document\)\|bin/\|tests/\)" "$work/analysis" \
+        || fail "the code within the rules is reported: $(cat "$work/analysis")"
+    ! grep -q "/src/Throws.php:4[0-9]:" "$work/analysis" \
+        || fail "a broken invariant must be named: $(cat "$work/analysis")"
+    vendor/bin/phpunit >"$work/tests" 2>&1 || fail "the test fails: $(cat "$work/tests")"
+}
+
+the_hook_part_of_php_runs_the_tools_when_code_is_committed() {
+    project phpcs
+    "$repo/bin/agent-workflows" install php >/dev/null
+    echo "vendor/" >.gitignore
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir -p vendor/bin
+    for tool in phpcs phpstan; do
+        printf '#!/bin/sh\necho "%s $*" >>"%s/calls"\n' "$tool" "$work" >"vendor/bin/$tool"
+        chmod +x "vendor/bin/$tool"
+    done
+    echo "More." >>README.md
+    git add README.md
+    git commit -q -m prose || fail "the commit was refused"
+    [ ! -e "$work/calls" ] || fail "the tools ran without code: $(cat "$work/calls")"
+    printf '%s\n' "phpcs -q" "phpstan analyse --no-progress" >"$work/expected"
+    for path in src/Shop.php composer.json composer.lock phpcs.xml phpstan.neon sub/phpstan.neon; do
+        mkdir -p "$(dirname "$path")"
+        echo "// $path" >"$path"
+        git add "$path"
+        git commit -q -m "$path" || fail "the commit of $path was refused"
+        cmp -s "$work/calls" "$work/expected" \
+            || fail "the tools ran for $path as: $(cat "$work/calls")"
+        rm "$work/calls"
+    done
+}
+
 a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     project paths
     "$repo/bin/agent-workflows" install >/dev/null
@@ -1338,6 +1886,20 @@ the_wrapping_check_takes_a_script_by_its_first_line() {
     scripts/wrapping.sh data/notes || fail "data/notes, given, is checked"
 }
 
+the_wrapping_check_knows_the_comments_of_php_and_neon() {
+    project comments
+    "$repo/bin/agent-workflows" install >/dev/null
+    long=$(awk 'BEGIN { for (i = 1; i <= 25; i++) printf " word"; print "" }')
+    # shellcheck disable=SC2016 # the code is written, not run, here
+    printf '<?php\n\n/**\n *%s\n */\n//%s\n$code = 1;\n' "$long" "$long" >shop.php
+    printf '#%s\nparameters:\n' "$long" >phpstan.neon
+    scripts/wrapping.sh shop.php phpstan.neon 2>"$work/found" || true
+    for expected in "shop.php:4: 127 characters" "shop.php:6: 127 characters" \
+        "phpstan.neon:1: 126 characters"; do
+        grep -qxF "$expected" "$work/found" || fail "$expected is not found: $(cat "$work/found")"
+    done
+}
+
 a_commit_that_only_deletes_calls_no_check_without_paths() {
     project deletion
     "$repo/bin/agent-workflows" install rust shell >/dev/null
@@ -1378,6 +1940,7 @@ run the_hook_refuses_a_part_that_is_not_executable
 run the_areas_of_issues_are_the_projects
 run a_path_with_a_space_or_an_umlaut_is_checked_whole
 run the_wrapping_check_takes_a_script_by_its_first_line
+run the_wrapping_check_knows_the_comments_of_php_and_neon
 run a_commit_that_only_deletes_calls_no_check_without_paths
 run an_install_with_python_brings_it
 run the_ruff_settings_of_python_hold_in_a_project
@@ -1395,4 +1958,7 @@ run the_hook_part_of_shell_refuses_a_script_with_a_finding
 run an_install_with_typescript_brings_it
 run the_settings_of_typescript_hold_in_a_project
 run the_hook_part_of_typescript_runs_the_tools_when_code_is_committed
+run an_install_with_php_brings_it
+run the_settings_of_php_hold_in_a_project
+run the_hook_part_of_php_runs_the_tools_when_code_is_committed
 exit "$failed"
