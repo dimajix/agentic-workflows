@@ -10,6 +10,12 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 |---|---|---|---|---|
 | [13](13-record-kept-in-step-with-gaps.md) | open | low | bug | bin/agent-workflows keeps the record of a project's managed files in step with the files with three gaps, each in a rare case: a write that fails part way leaves new files beside the old record, the record is read by two parsers that differ, and a recorded path is given to grep where a leading dash would make it an option. |
 
+## Features
+
+| No. | Status | Priority | Type | Issue |
+|---|---|---|---|---|
+| [14](14-twig-module.md) | open | medium | feature | The templates of Twig in a PHP project have no rules and no check: neither their layout nor their length of line is checked, the module `php` names no template, and a line of 130 characters passes every part of the hook. |
+
 ## Low priority
 
 | No. | Status | Priority | Type | Issue |
