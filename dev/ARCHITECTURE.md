@@ -19,21 +19,23 @@ from one source, and checked by the project's own pre-commit hook.
     such as a cache a tool left. `core` is the module every project has: the documents of
     `dev/agent-workflows/`, `CLAUDE.md`, the reviewer, the hook and its parts that check the
     managed files and the wrapping. A project chooses the others.
-*   **A language module** - `python`, `rust`, `go`, `shell`, `typescript`, `php` - is a module
-    that gives the rules of `CODING.md` their form in one language: its document
+*   **A language module** - `python`, `rust`, `go`, `shell`, `typescript`, `php`, `twig` - is a
+    module that gives the rules of `CODING.md` their form in one language: its document
     `dev/agent-workflows/<language>.md`, the scripts that run its tools or check what they do not,
-    the configuration of its tools where the project's own can extend it, and the part of the hook
-    that runs them. What the project has to keep in a file of its own, its document names. A
-    project chooses one for each of its languages, such as `shell` for the scripts beside `rust`
-    for the code; the languages a module's files are written in beside its own - the HTML and CSS
-    of `typescript` - its document names.
+    a rule of its tool where the tool takes rules of its own, such as the length of a line of
+    `twig`, the configuration of its tools where the project's own can extend it, and the part of
+    the hook that runs them. What the project has to keep in a file of its own, its document
+    names. A project chooses one for each of its languages, such as `shell` for the scripts beside
+    `rust` for the code, or `twig` for the templates beside `php`; the languages a module's files
+    are written in beside its own - the HTML and CSS of `typescript`, the PHP of the rule of
+    `twig` - its document names.
 *   **The manifest** `.agent-workflows` at the top of a project records its modules and, for every
     managed file, its path and its hash as `git hash-object` gives it.
 *   **A part of the hook** is an executable file in `.githooks/pre-commit.d/`, run by the
     pre-commit hook in the order of their names; each is owned by one module or by the project -
     `10-managed-files` and `80-wrapping` by `core`, `20-issues` by `issues`, `40-python`,
-    `40-rust`, `40-go`, `40-shell`, `40-typescript` and `40-php` by their modules, `50-checks` by
-    the project.
+    `40-rust`, `40-go`, `40-shell`, `40-typescript`, `40-php` and `40-twig` by their modules,
+    `50-checks` by the project.
 
 ## How it works
 
@@ -57,8 +59,9 @@ from one source, and checked by the project's own pre-commit hook.
     rules in its own files - `AGENTS.md`, its documents, `50-checks` -, never in a managed one.
 *   **A configuration is managed only where the project's own can extend it.** `ruff.toml` is
     managed, since `pyproject.toml` extends it, as are the settings of the compiler and of ESLint
-    of `typescript`, which the project's `tsconfig.json` and `eslint.config.js` extend, and those
-    of PHP_CodeSniffer and of PHPStan of `php`, which its `phpcs.xml` and `phpstan.neon` extend; the
+    of `typescript`, which the project's `tsconfig.json` and `eslint.config.js` extend, those of
+    PHP_CodeSniffer and of PHPStan of `php`, which its `phpcs.xml` and `phpstan.neon` extend, and
+    that of Twig-CS-Fixer of `twig`, which its `.twig-cs-fixer.php` extends; the
     settings of mypy, the lints of `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.golangci.yml`
     and `phpunit.xml` are the project's, and the document of the module names what they hold at
     least, since their tools read no other file. A setting no project is to change is no
@@ -80,7 +83,7 @@ from one source, and checked by the project's own pre-commit hook.
 *   **`managed/`** - the sources of the managed files, one directory per module, laid out as the
     files lie in a project: `core`, which every project has, and the modules a project chooses -
     `issues`, and a *language module* for each language, `python`, `rust`, `go`, `shell`,
-    `typescript` and `php`.
+    `typescript`, `php` and `twig`.
 *   **`bin/agent-workflows`** - the program that installs the managed files of `core` and the
     modules chosen into a project, records them in its `.agent-workflows`, and updates them.
 *   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
@@ -126,7 +129,8 @@ a linked `CLAUDE.md` from where the link points, so the file lies at the top and
 *   [python.md](../managed/python/dev/agent-workflows/python.md),
     [rust.md](../managed/rust/dev/agent-workflows/rust.md),
     [go.md](../managed/go/dev/agent-workflows/go.md),
-    [typescript.md](../managed/typescript/dev/agent-workflows/typescript.md) and
-    [php.md](../managed/php/dev/agent-workflows/php.md) - the rules of the other language modules,
-    which this repository does not use itself.
+    [typescript.md](../managed/typescript/dev/agent-workflows/typescript.md),
+    [php.md](../managed/php/dev/agent-workflows/php.md) and
+    [twig.md](../managed/twig/dev/agent-workflows/twig.md) - the rules of the other language
+    modules, which this repository does not use itself.
 *   [skills/setup/SKILL.md](../skills/setup/SKILL.md) - how a project is set up, new or existing.
