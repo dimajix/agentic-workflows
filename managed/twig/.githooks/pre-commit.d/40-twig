@@ -1,0 +1,11 @@
+#!/bin/sh
+# A part of the pre-commit hook: the Twig templates are laid out and checked by Twig-CS-Fixer, as
+# dev/agent-workflows/twig.md names it. It runs whenever a template, the packages or a configuration
+# is part of a commit, on the working tree, so that changes that are not staged count too, by the
+# version Composer installed in vendor/.
+set -eu
+
+if ! git diff --cached --quiet -- '*.twig' composer.json composer.lock '*twig-cs-fixer.php' \
+    dev/agent-workflows/LineLengthRule.php; then
+    vendor/bin/twig-cs-fixer lint
+fi

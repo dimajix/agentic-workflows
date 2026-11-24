@@ -1,6 +1,6 @@
 # 14 — A module for the Twig templates of a PHP project
 
-**Status:** open
+**Status:** done
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -73,3 +73,39 @@ length of a line checked by a rule of Twig-CS-Fixer of its own; `dump()` banned,
 its reason, and no logic in a template, as recommended. Tried with Twig-CS-Fixer 4.1.2 and Twig
 3.31.1, for a platform of PHP 8.4.1: a managed configuration that the project's requires, the rule
 counting characters, not bytes, and its silencing by its name.
+
+**2026-11-24.** Built on the branch `issue-14-twig-module`, tried with Twig-CS-Fixer 4.1.2, Twig
+3.31.1 and `symfony/twig-bridge` 8.1.10, for a platform of PHP 8.4.1. Trying the tool decided what
+the considerations left open, and added to them:
+
+*   **The project's `.twig-cs-fixer.php` returns the managed configuration**, `return require …`,
+    and adds to it; Twig-CS-Fixer finds the templates itself, so the project names no paths.
+*   **`LineLength` counts the characters of a line from the tokens of Twig-CS-Fixer**, whose
+    positions count bytes. A string of several lines is one token: a line that ends inside it is
+    reported where the string begins, and the line it ends on counts from its last line break.
+*   **The silencing takes its reason after `--`**: Twig-CS-Fixer takes every word before it for
+    the name of a rule.
+*   **`dump` is banned as a function and as the tag of Symfony** (`ForbiddenBlockRule`), which
+    Twig-CS-Fixer knows only where `symfony/twig-bridge` is installed; a tag it does not know fails
+    the check, a function or a filter passes.
+*   **The cache of Twig-CS-Fixer is turned off**: its signature knows a rule by its class and its
+    configuration alone, so a template that passed would stay passing after an update changed
+    `LineLengthRule`.
+*   **The rule is loaded by the managed configuration**, not by PSR-4, since a managed file cannot
+    add to the `autoload` of the project; the tests hold it and the configurations to php.md.
+*   **`{% autoescape false %}` is left to the reviewer**: `ForbiddenBlockRule` would report every
+    `{% autoescape %}`, the one that chooses another strategy too.
+
+Still open, for the maintainer: `twig` is the first module that needs another, `php`, whose
+document it links; `bin/agent-workflows install twig` alone succeeds and leaves that link broken.
+
+**2026-11-24.** After the review, as the maintainer decided: `{% autoescape %}` is reported by
+`ForbiddenBlockRule`, as `|raw` is, and silenced with its reason where a part of a template needs
+another strategy; that a module needs another becomes an issue of its own,
+[15](15-modules-that-need-another.md).
+
+**2026-11-24.** Done. The module `twig` is in `managed/twig/` with its document, the configuration
+of Twig-CS-Fixer with the rule on the length of a line, and its part of the hook. The tests try,
+with the tools in a project of their own, every rule the configuration adds and the layout of the
+standard by one finding, the silencing, a tag no package brings, the rule and the configurations
+against php.md, and that the templates within the rules pass.

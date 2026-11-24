@@ -38,7 +38,9 @@ committed unless the maintainer agrees.
     part of the hook that runs them with the type checker, as its
     `dev/agent-workflows/typescript.md` describes; `php` the rules of PHP, the settings of
     PHP_CodeSniffer and of PHPStan, and the part of the hook that runs them, as its
-    `dev/agent-workflows/php.md` describes.
+    `dev/agent-workflows/php.md` describes; `twig`, beside `php`, the rules of the templates of
+    Twig, the settings of Twig-CS-Fixer with a rule on the length of a line, and the part of the
+    hook that runs it, as its `dev/agent-workflows/twig.md` describes.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
@@ -71,7 +73,8 @@ repository without a commit, it is the first commit on `main`.
         of the repository - packages, modules, crates - with what each owns. Where the domain is
         known already, its concepts under their names.
     *   **The modules**: whether it keeps its issues as files (`issues`), and the module of each
-        of its languages, if there is one - `shell` for its shell scripts, too.
+        of its languages, if there is one - `shell` for its shell scripts, and `twig` for its
+        templates of Twig, too.
     *   **The checks**, as far as the modules of its languages do not bring them: the commands that
         build the project, run the tests, the formatter and the linter, and the configuration of
         the formatter and the linter - which lints are turned on to check rules of `CODING.md`.
@@ -95,7 +98,8 @@ repository without a commit, it is the first commit on `main`.
         project in the exception of `eslint.config.js`; with `php`, `composer.json` with its
         development dependencies, the platform of its server and the plugin it allows, then
         installed by `composer install`, and `phpcs.xml`, `phpstan.neon` and `phpunit.xml`, with
-        the entry points of the project in the exception of `phpstan.neon`.
+        the entry points of the project in the exception of `phpstan.neon`; with `twig`, Twig and
+        Twig-CS-Fixer in that `composer.json`, and `.twig-cs-fixer.php`.
     *   `.githooks/pre-commit.d/50-checks`, if the project has checks of its own for the hook -
         those of a language without a module, or of the project alone -, executable, since the hook
         refuses a part that is not; and the configuration of the formatter and the linter, if no

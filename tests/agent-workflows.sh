@@ -16,7 +16,8 @@ repo=$(cd "$(dirname "$0")/.." && pwd -P)
 # or later with golangci-lint 2.11 or later for those of the module go, ShellCheck 0.11 or later
 # with shfmt 3.7 or later for the module shell, Node 22 from 22.22.2, 24 from 24.15, or 26 and
 # later, with npm for the module typescript, whose tools npm installs in the versions below, and
-# PHP 8.4 or later with Composer for the module php, whose tools Composer installs in theirs.
+# PHP 8.4 or later with Composer for the modules php and twig, whose tools Composer installs in
+# theirs.
 ruff=ruff@0.14.3
 eslint=10.15.0
 eslint_comments=4.8.1
@@ -34,6 +35,9 @@ phpstan_strict_rules=2.1.2
 phpunit=13.4.8
 psr_log=3.0.2
 slevomat=8.31.3
+twig=3.31.1
+twig_bridge=8.1.10
+twig_cs_fixer=4.1.2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
@@ -1924,6 +1928,157 @@ the_hook_part_of_php_runs_the_tools_when_code_is_committed() {
     done
 }
 
+an_install_with_twig_brings_it() {
+    project twig
+    "$repo/bin/agent-workflows" install php twig >/dev/null
+    for path in twig.md twig-cs-fixer.php LineLengthRule.php; do
+        [ -f "dev/agent-workflows/$path" ] || fail "$path is missing"
+    done
+    [ -x .githooks/pre-commit.d/40-twig ] || fail "the hook part of twig is missing"
+    grep -qx "module twig" .agent-workflows || fail "the module is not recorded"
+}
+
+# A line of `$1` characters, the letter `$2` repeated inside a paragraph.
+line_of() {
+    awk -v n="$(($1 - 7))" -v letter="$2" \
+        'BEGIN { printf "<p>"; for (i = 1; i <= n; i++) printf "%s", letter; print "</p>" }'
+}
+
+# The templates of a project that keep the rules of twig.md, and one that breaks them, each rule on
+# a line of its own, where the settings test expects it.
+templates_of_twig() {
+    mkdir -p templates/shop
+    {
+        cat <<'TWIG'
+{# The page of a document: its title, its lines and a link back to the list. #}
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>{{ document.title|upper }}</h1>
+    {% for line in document.lines %}
+        <p>{{ line }}</p>
+    {% endfor %}
+    <a href="{{ path('documents', {page: 1}) }}">{% trans %}back{% endtrans %}</a>
+    {# twig-cs-fixer-disable-next-line ForbiddenFilter -- escaped by Shop\Page #}
+    {{ document.body|raw }}
+    {# twig-cs-fixer-disable-next-line ForbiddenBlock -- the title goes into a script #}
+    <script>{% autoescape 'js' %}const title = '{{ document.title }}';{% endautoescape %}</script>
+TWIG
+        line_of 100 ä
+        echo "{% endblock %}"
+    } >templates/shop/page.html.twig
+    {
+        echo "{# Breaks the rules. #}"
+        echo "<p>{{title}}</p>"
+        line_of 101 ä
+        echo "{{ dump(title) }}"
+        echo "{% dump title %}"
+        echo "{{ title|raw }}{% autoescape false %}{{ title }}{% endautoescape %}"
+        echo "$(line_of 101 a) {# twig-cs-fixer-disable-line LineLength -- an address #}"
+        awk 'BEGIN { printf "{#"; for (i = 1; i <= 25; i++) printf " word"; print " #}" }'
+        # A string of several lines: its first line too long, then two that together would be.
+        awk -v quote="'" 'BEGIN { printf "{%% set intro = %s", quote
+            for (i = 1; i <= 85; i++) printf "b"; print ""; print "end" quote " %}"
+            printf "{%% set outro = %s", quote; for (i = 1; i <= 60; i++) printf "c"; print ""
+            for (i = 1; i <= 60; i++) printf "c"; print quote " %}" }'
+    } >templates/rules.html.twig
+    printf '{# Uses a tag no package brings. #}\n{%% shop %%}\n' >templates/unknown.html.twig
+}
+
+the_settings_of_twig_hold_in_a_project() {
+    project twigcs
+    "$repo/bin/agent-workflows" install php twig >/dev/null
+    # twig.md asks of .twig-cs-fixer.php; PHPStan is given the paths of twig alone.
+    block_of twig php 1 >.twig-cs-fixer.php
+    printf 'includes:\n    - dev/agent-workflows/phpstan.neon\n' >phpstan.neon
+    cat >composer.json <<JSON
+{
+    "name": "example/shop",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "twig/twig": "$twig"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "$phpstan",
+        "phpstan/phpstan-strict-rules": "$phpstan_strict_rules",
+        "slevomat/coding-standard": "$slevomat",
+        "spaze/phpstan-disallowed-calls": "$phpstan_disallowed_calls",
+        "squizlabs/php_codesniffer": "$php_codesniffer",
+        "symfony/twig-bridge": "$twig_bridge",
+        "vincentlanglet/twig-cs-fixer": "$twig_cs_fixer"
+    },
+    "config": {
+        "platform": { "php": "8.4.1" },
+        "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true }
+    }
+}
+JSON
+    echo "vendor/" >.gitignore
+    composer install --quiet --no-interaction --no-progress
+    templates_of_twig
+
+    # The rule and the configurations are PHP code, kept to the rules of php.md.
+    set -- dev/agent-workflows/LineLengthRule.php dev/agent-workflows/twig-cs-fixer.php \
+        .twig-cs-fixer.php
+    vendor/bin/phpcs -q -s --standard=dev/agent-workflows/phpcs.xml "$@" >"$work/sniffs" 2>&1 \
+        || fail "the PHP of twig breaks php.md: $(cat "$work/sniffs")"
+    vendor/bin/phpstan analyse --no-progress "$@" >"$work/analysis" 2>&1 \
+        || fail "the PHP of twig breaks php.md: $(cat "$work/analysis")"
+
+    vendor/bin/twig-cs-fixer lint --report github >"$work/findings" 2>&1 || true
+    rules=./templates/rules.html.twig
+    for expected in "$rules,line=2,col=4::Expecting 1 whitespace after \"{{\"" \
+        "$rules,line=3,.*::The line holds 101 characters, more than 100." \
+        "$rules,line=4::Function \"dump\" is not allowed." \
+        "$rules,line=5::Block \"dump\" is not allowed." \
+        "$rules,line=6::Filter \"raw\" is not allowed." \
+        "$rules,line=6::Block \"autoescape\" is not allowed." \
+        "$rules,line=8,.*::The line holds 130 characters, more than 100." \
+        "$rules,line=9,.*::The line holds 101 characters, more than 100." \
+        "./templates/unknown.html.twig,line=2::File is invalid: Unknown \"shop\" tag."; do
+        grep -q "^::error file=$expected" "$work/findings" \
+            || fail "$expected goes unreported: $(cat "$work/findings")"
+    done
+    ! grep -q "^::error file=$rules,line=7," "$work/findings" \
+        || fail "a silenced line is reported: $(cat "$work/findings")"
+    ! grep -Eq "^::error file=$rules,line=1[0-2]," "$work/findings" \
+        || fail "a line within 100 characters is reported: $(cat "$work/findings")"
+    ! grep -q "page.html.twig" "$work/findings" \
+        || fail "the template within the rules is reported: $(cat "$work/findings")"
+    [ ! -e .twig-cs-fixer.cache ] || fail "Twig-CS-Fixer keeps a cache"
+
+    vendor/bin/twig-cs-fixer fix "$rules" >/dev/null 2>&1 || true
+    grep -qxF "<p>{{ title }}</p>" "$rules" || fail "fix does not lay out: $(sed -n 2p "$rules")"
+}
+
+the_hook_part_of_twig_runs_the_tool_when_a_template_is_committed() {
+    project twighook
+    "$repo/bin/agent-workflows" install php twig >/dev/null
+    echo "vendor/" >.gitignore
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir -p vendor/bin
+    for tool in phpcs phpstan twig-cs-fixer; do
+        printf '#!/bin/sh\necho "%s $*" >>"%s/calls"\n' "$tool" "$work" >"vendor/bin/$tool"
+        chmod +x "vendor/bin/$tool"
+    done
+    echo "More." >>README.md
+    git add README.md
+    git commit -q -m prose || fail "the commit was refused"
+    [ ! -e "$work/calls" ] || fail "the tool ran without a template: $(cat "$work/calls")"
+    for path in templates/page.html.twig .twig-cs-fixer.php sub/.twig-cs-fixer.php composer.json \
+        composer.lock; do
+        mkdir -p "$(dirname "$path")"
+        echo "{# $path #}" >"$path"
+        git add "$path"
+        git commit -q -m "$path" || fail "the commit of $path was refused"
+        grep -qx "twig-cs-fixer lint" "$work/calls" \
+            || fail "the tool did not run for $path: $(cat "$work/calls")"
+        rm "$work/calls"
+    done
+}
+
 a_path_with_a_space_or_an_umlaut_is_checked_whole() {
     project paths
     "$repo/bin/agent-workflows" install >/dev/null
@@ -2055,4 +2210,7 @@ run the_hook_part_of_typescript_runs_the_tools_when_code_is_committed
 run an_install_with_php_brings_it
 run the_settings_of_php_hold_in_a_project
 run the_hook_part_of_php_runs_the_tools_when_code_is_committed
+run an_install_with_twig_brings_it
+run the_settings_of_twig_hold_in_a_project
+run the_hook_part_of_twig_runs_the_tool_when_a_template_is_committed
 exit "$failed"

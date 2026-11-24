@@ -24,6 +24,8 @@ project has, a project chooses modules:
     the compiler, of ESLint and of Prettier, and the part of the hook that runs them.
 *   **`php`** - the rules of PHP, the settings of PHP_CodeSniffer and of PHPStan, and the part of
     the hook that runs them.
+*   **`twig`** - beside `php`, the rules of the templates of Twig, the settings of Twig-CS-Fixer
+    with a rule on the length of a line, and the part of the hook that runs it.
 
 ## Documentation
 
@@ -90,7 +92,8 @@ of the project's own configuration, such as the lines of `pyproject.toml`. Later
     [golangci-lint](https://golangci-lint.run/) 2.11 or later for the module `go`, and
     [Node](https://nodejs.org/) 22 from 22.22.2, 24 from 24.15, or 26 and later, with npm, which
     installs the tools of the module `typescript`, and [PHP](https://www.php.net/) 8.4 or later
-    with [Composer](https://getcomposer.org/), which installs those of the module `php`.
+    with [Composer](https://getcomposer.org/), which installs those of the modules `php` and
+    `twig`.
 *   For validating the plugin: Claude Code.
 
 ### Running the checks
