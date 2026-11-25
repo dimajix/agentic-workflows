@@ -340,6 +340,156 @@ an_update_takes_no_arguments_and_needs_an_install() {
     grep -q "update takes no arguments" "$work/refusal" || fail "$(cat "$work/refusal")"
 }
 
+an_add_brings_a_module_to_a_project_set_up() {
+    project adding
+    "$repo/bin/agent-workflows" install php >/dev/null
+    output=$("$repo/bin/agent-workflows" add twig)
+    echo "$output" | grep -qx "agent-workflows: wrote dev/agent-workflows/twig.md" \
+        || fail "twig.md is not named: $output"
+    [ -x .githooks/pre-commit.d/40-twig ] || fail "the hook part of twig is missing"
+    [ "$(sed -n 's/^module //p' .agent-workflows | tr '\n' ' ')" = "php twig " ] \
+        || fail "the modules recorded are: $(grep '^module' .agent-workflows)"
+    grep -q "^file [0-9a-f]* dev/agent-workflows/twig.md$" .agent-workflows \
+        || fail "twig.md is not recorded"
+    scripts/managed-files.sh || fail "the files just added count as edited"
+}
+
+an_add_leaves_the_hooks_as_the_project_has_them() {
+    project hooks-kept
+    "$repo/bin/agent-workflows" install >/dev/null
+    git config --unset core.hooksPath
+    "$repo/bin/agent-workflows" add issues >/dev/null
+    [ -z "$(git config core.hooksPath)" ] || fail "the hooks were enabled again"
+}
+
+an_add_refuses_a_module_that_brings_a_file_of_one_recorded() {
+    copy clashing-later
+    mkdir -p "$work/clashing-later/managed/clash/issues"
+    echo "Another README." >"$work/clashing-later/managed/clash/issues/README.md"
+    project clash-later
+    "$work/clashing-later/bin/agent-workflows" install issues >/dev/null
+    ! "$work/clashing-later/bin/agent-workflows" add clash 2>"$work/refusal" \
+        || fail "clash was added"
+    grep -q "more than one module brings issues/README.md" "$work/refusal" \
+        || fail "$(cat "$work/refusal")"
+}
+
+an_add_brings_the_other_modules_up_to_date_too() {
+    copy current
+    project behind
+    "$work/current/bin/agent-workflows" install >/dev/null
+    echo "A rule added." >>"$work/current/managed/core/dev/agent-workflows/CODING.md"
+    "$work/current/bin/agent-workflows" add issues >/dev/null
+    tail -n 1 dev/agent-workflows/CODING.md | grep -qx "A rule added." || fail "CODING.md is old"
+}
+
+an_add_refuses_a_module_unknown_or_chosen_already() {
+    project chosen
+    "$repo/bin/agent-workflows" install issues >/dev/null
+    cp .agent-workflows "$work/recorded"
+    ! "$repo/bin/agent-workflows" add issues 2>"$work/refusal" || fail "issues was added twice"
+    grep -q "the module issues is chosen here already" "$work/refusal" \
+        || fail "$(cat "$work/refusal")"
+    ! "$repo/bin/agent-workflows" add nonsense 2>"$work/refusal" || fail "nonsense was added"
+    grep -q "there is no module nonsense to choose" "$work/refusal" \
+        || fail "$(cat "$work/refusal")"
+    cmp -s .agent-workflows "$work/recorded" || fail "the record changed"
+}
+
+an_add_refuses_while_a_managed_file_is_edited() {
+    project edited-before-adding
+    "$repo/bin/agent-workflows" install >/dev/null
+    echo "A rule of my own." >>dev/agent-workflows/WORKFLOW.md
+    ! "$repo/bin/agent-workflows" add issues 2>"$work/refusal" || fail "issues was added"
+    grep -q "dev/agent-workflows/WORKFLOW.md: edited here" "$work/refusal" \
+        || fail "the file is not named"
+    [ ! -e issues/README.md ] || fail "the files of issues were written"
+    ! grep -q "^module issues$" .agent-workflows || fail "issues was recorded"
+}
+
+an_add_refuses_to_replace_what_is_not_committed() {
+    project uncommitted-before-adding
+    "$repo/bin/agent-workflows" install >/dev/null
+    mkdir issues
+    echo "issues of its own" >issues/README.md
+    ! "$repo/bin/agent-workflows" add issues 2>"$work/refusal" || fail "it was replaced"
+    grep -qx "issues/README.md" "$work/refusal" \
+        || fail "the file is not named: $(cat "$work/refusal")"
+    grep -qx "issues of its own" issues/README.md || fail "the file changed"
+    ! grep -q "^module issues$" .agent-workflows || fail "issues was recorded"
+}
+
+a_remove_deletes_the_files_of_the_module() {
+    project removing
+    "$repo/bin/agent-workflows" install issues shell >/dev/null
+    output=$("$repo/bin/agent-workflows" remove issues)
+    for path in issues/README.md issues/generate.sh .githooks/pre-commit.d/20-issues; do
+        [ ! -e "$path" ] || fail "$path is still there"
+        echo "$output" | grep -qx "agent-workflows: deleted $path" \
+            || fail "$path is not named: $output"
+        ! grep -q " $path$" .agent-workflows || fail "$path is still recorded"
+    done
+    [ "$(sed -n 's/^module //p' .agent-workflows)" = shell ] \
+        || fail "the modules recorded are: $(grep '^module' .agent-workflows)"
+    [ -x scripts/check-shell.sh ] || fail "the files of shell went too"
+    scripts/managed-files.sh || fail "the files left count as edited"
+}
+
+a_remove_takes_several_modules_and_keeps_the_others() {
+    project removing-several
+    "$repo/bin/agent-workflows" install issues shell python >/dev/null
+    "$repo/bin/agent-workflows" remove issues python >/dev/null
+    [ "$(sed -n 's/^module //p' .agent-workflows)" = shell ] \
+        || fail "the modules recorded are: $(grep '^module' .agent-workflows)"
+    [ ! -e issues/README.md ] && [ ! -e dev/agent-workflows/python.md ] \
+        || fail "a file of a module removed is left"
+    [ -x scripts/check-shell.sh ] || fail "the files of shell went too"
+}
+
+an_empty_name_is_no_module_to_add_or_remove() {
+    project empty-name
+    "$repo/bin/agent-workflows" install >/dev/null
+    for command in add remove; do
+        ! "$repo/bin/agent-workflows" "$command" "" 2>"$work/refusal" \
+            || fail "$command took an empty name"
+        grep -q "there is no module  to choose" "$work/refusal" || fail "$(cat "$work/refusal")"
+    done
+}
+
+a_remove_may_take_every_module() {
+    project removing-all
+    "$repo/bin/agent-workflows" install issues >/dev/null
+    "$repo/bin/agent-workflows" remove issues >/dev/null
+    ! grep -q "^module" .agent-workflows || fail "a module is still recorded"
+    [ -f dev/agent-workflows/WORKFLOW.md ] || fail "the files of core went too"
+}
+
+a_remove_refuses_a_module_not_chosen() {
+    project not-chosen
+    "$repo/bin/agent-workflows" install issues >/dev/null
+    cp .agent-workflows "$work/recorded"
+    ! "$repo/bin/agent-workflows" remove shell 2>"$work/refusal" || fail "shell was removed"
+    grep -q "the module shell is not chosen here" "$work/refusal" \
+        || fail "$(cat "$work/refusal")"
+    cmp -s .agent-workflows "$work/recorded" || fail "the record changed"
+}
+
+an_add_and_a_remove_take_modules_and_need_an_install() {
+    project premature-choice
+    for command in add remove; do
+        ! "$repo/bin/agent-workflows" "$command" issues 2>"$work/refusal" \
+            || fail "$command ran without an install"
+        grep -q "install them first" "$work/refusal" || fail "$(cat "$work/refusal")"
+    done
+    "$repo/bin/agent-workflows" install >/dev/null
+    for command in add remove; do
+        ! "$repo/bin/agent-workflows" "$command" 2>"$work/refusal" \
+            || fail "$command ran without a module"
+        grep -q "$command takes the modules to $command" "$work/refusal" \
+            || fail "$(cat "$work/refusal")"
+    done
+}
+
 the_hook_runs_the_parts_of_the_project_in_order_and_stops_at_a_failure() {
     project parts
     "$repo/bin/agent-workflows" install >/dev/null
@@ -2184,6 +2334,19 @@ run an_install_from_a_subdirectory_writes_at_the_top
 run an_install_replaces_a_committed_file_and_names_it
 run an_install_refuses_to_replace_what_is_not_committed
 run an_update_takes_no_arguments_and_needs_an_install
+run an_add_brings_a_module_to_a_project_set_up
+run an_add_leaves_the_hooks_as_the_project_has_them
+run an_add_refuses_a_module_that_brings_a_file_of_one_recorded
+run an_add_brings_the_other_modules_up_to_date_too
+run an_add_refuses_a_module_unknown_or_chosen_already
+run an_add_refuses_while_a_managed_file_is_edited
+run an_add_refuses_to_replace_what_is_not_committed
+run a_remove_deletes_the_files_of_the_module
+run a_remove_takes_several_modules_and_keeps_the_others
+run an_empty_name_is_no_module_to_add_or_remove
+run a_remove_may_take_every_module
+run a_remove_refuses_a_module_not_chosen
+run an_add_and_a_remove_take_modules_and_need_an_install
 run the_hook_runs_the_parts_of_the_project_in_order_and_stops_at_a_failure
 run the_hook_refuses_a_part_that_is_not_executable
 run the_areas_of_issues_are_the_projects

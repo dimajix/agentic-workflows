@@ -2,6 +2,8 @@
 # Brings the managed files of agent-workflows into a project, and keeps them in step with it.
 #
 #   agent-workflows install [module...]
+#   agent-workflows add <module>...
+#   agent-workflows remove <module>...
 #   agent-workflows update
 #
 # Run in the repository of a project, never in agent-workflows itself, which links its managed files
@@ -19,11 +21,16 @@
 # edited in the project, or missing where a module still brings it; a file no module brings any more
 # may be missing, since the update deletes it anyway. Otherwise it writes the files of the modules
 # recorded anew, deletes the files it recorded that no module brings any more, and records them
-# again. The files are first written whole into a temporary directory, so that nothing in the
-# project changes if one of them cannot be, and then each takes the place of the file of its path,
-# with the mode of its source. A file of the project that is not managed yet is replaced only if it
-# has no change that is not committed, so that what it held stays in git; every file written that
-# differs from the one before, and every file deleted, is named.
+# again. `add` and `remove` do what `update` does, with the modules given added to those recorded,
+# or taken from them, so that the files no module left brings are deleted: they bring the files of
+# the other modules up to date too, since a module that comes may need the current `core`. `add`
+# refuses a module recorded already, `remove` one not recorded.
+#
+# The files are first written whole into a temporary directory, so that nothing in the project
+# changes if one of them cannot be, and then each takes the place of the file of its path, with the
+# mode of its source. A file of the project that is not managed yet is replaced only if it has no
+# change that is not committed, so that what it held stays in git; every file written that differs
+# from the one before, and every file deleted, is named.
 set -euf
 
 # The directory of agent-workflows: the one above this program's, through the links that lead to it.
@@ -74,6 +81,18 @@ files_of() {
     else
         printf '%s\n' "$found" | grep -vxF -e "$ignored" || [ $? -eq 1 ]
     fi
+}
+
+# The modules `.agent-workflows` records, one a line; ends the program, called as a command of its
+# own, if there is no `.agent-workflows`, since its managed files are not installed yet.
+chosen() {
+    [ -f .agent-workflows ] || fail "this project has no managed files; install them first"
+    sed -n 's/^module //p' .agent-workflows
+}
+
+# Whether the line `$1` is among the lines `$2`.
+listed() {
+    printf '%s\n' "$2" | grep -qxF -e "$1"
 }
 
 # The paths of the managed files `.agent-workflows` records, one a line; none before an install.
@@ -139,7 +158,7 @@ write() {
     blocked=$(echo "$written" | while IFS= read -r path; do
         if [ -d "$path" ]; then
             echo "$path"
-        elif [ -e "$path" ] && ! echo "$managed_before" | grep -qxF "$path" \
+        elif [ -e "$path" ] && ! listed "$path" "$managed_before" \
             && [ -n "$(git status --porcelain -- "$path")" ]; then
             echo "$path"
         fi
@@ -159,51 +178,88 @@ $blocked"
     mv "$stage/record" .agent-workflows
 }
 
+# Checks that none of the managed files recorded, the paths `$1` lists, one a line, is edited, nor
+# missing where it is among the paths `$2` lists: the files still brought. The script of
+# agent-workflows checks them - the one brought, not the copy of the project -, but those missing
+# that `$2` does not list: they are deleted anyway. Missing is no file, as the script counts it. A
+# function of its own, since it gathers the paths in its own arguments.
+check_recorded() {
+    paths=$1
+    bringing=$2
+    set --
+    while IFS= read -r path; do
+        if [ -f "$path" ] || listed "$path" "$bringing"; then
+            set -- "$@" "$path"
+        fi
+    done <<EOF
+$paths
+EOF
+    if [ "$#" -gt 0 ]; then
+        "$managed/core/scripts/managed-files.sh" "$@" \
+            || fail "a managed file was edited or deleted here; nothing was written"
+    fi
+}
+
+# Brings the project the managed files of core and the modules `$@`: checks the modules and the
+# managed files recorded, writes and records the files, and deletes those recorded that none of the
+# modules brings any more.
+bring() {
+    check_modules "$@"
+    before=$(recorded)
+    coming=$(brought "$@")
+    check_recorded "$before" "$coming"
+    write "$@"
+    after=$(recorded)
+    echo "$before" | while IFS= read -r path; do
+        if ! listed "$path" "$after" && [ -f "$path" ]; then
+            rm -f "$path"
+            echo "agent-workflows: deleted $path"
+        fi
+    done
+}
+
 case "${1:-}" in
     install)
         shift
-        [ ! -e .agent-workflows ] || fail "this project has its managed files; update them instead"
-        check_modules "$@"
-        write "$@"
+        [ ! -e .agent-workflows ] \
+            || fail "this project has its managed files; update them, or add or remove a module"
+        bring "$@"
         git config core.hooksPath .githooks
         ;;
-    update)
-        [ "$#" = 1 ] || fail "update takes no arguments"
-        [ -f .agent-workflows ] || fail "this project has no managed files; install them first"
-        modules=$(sed -n 's/^module //p' .agent-workflows)
+    add)
+        shift
+        [ "$#" -gt 0 ] || fail "add takes the modules to add"
+        check_modules "$@"
+        modules=$(chosen)
+        for module in "$@"; do
+            ! listed "$module" "$modules" || fail "the module $module is chosen here already"
+        done
         # The names are split at white space, which no name of a module holds; `-f` keeps a pattern
         # among them from being expanded.
         # shellcheck disable=SC2086 # split on purpose, as above
-        check_modules $modules
-        before=$(recorded)
-        # shellcheck disable=SC2086 # split on purpose, as above
-        coming=$(brought $modules)
-        # The files recorded are checked by the script of agent-workflows, which the update brings,
-        # but those missing that no module brings any more: the update deletes them anyway. Missing
-        # is no file, as the script counts it.
-        set --
-        while IFS= read -r path; do
-            if [ -f "$path" ] || printf '%s\n' "$coming" | grep -qxF -e "$path"; then
-                set -- "$@" "$path"
-            fi
-        done <<EOF
-$before
-EOF
-        if [ "$#" -gt 0 ]; then
-            "$managed/core/scripts/managed-files.sh" "$@" \
-                || fail "a managed file was edited or deleted here; nothing was updated"
-        fi
-        # shellcheck disable=SC2086 # split on purpose, as above
-        write $modules
-        after=$(recorded)
-        echo "$before" | while IFS= read -r path; do
-            if ! echo "$after" | grep -qxF -e "$path" && [ -f "$path" ]; then
-                rm -f "$path"
-                echo "agent-workflows: deleted $path"
-            fi
+        bring $modules "$@"
+        ;;
+    remove)
+        shift
+        [ "$#" -gt 0 ] || fail "remove takes the modules to remove"
+        check_modules "$@"
+        modules=$(chosen)
+        for module in "$@"; do
+            listed "$module" "$modules" || fail "the module $module is not chosen here"
         done
+        # grep fails with 1 where it keeps no line: every module is removed.
+        kept=$(printf '%s\n' "$modules" | grep -vxF -e "$(printf '%s\n' "$@")") || [ $? -eq 1 ]
+        # shellcheck disable=SC2086 # split on purpose, as for add
+        bring $kept
+        ;;
+    update)
+        [ "$#" = 1 ] || fail "update takes no arguments"
+        modules=$(chosen)
+        # shellcheck disable=SC2086 # split on purpose, as for add
+        bring $modules
         ;;
     *)
-        fail "usage: agent-workflows install [module...] | agent-workflows update"
+        fail "usage: agent-workflows install [module...] | agent-workflows add <module>... |
+    agent-workflows remove <module>... | agent-workflows update"
         ;;
 esac

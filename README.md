@@ -51,8 +51,10 @@ claude plugin install agent-workflows@dimajix
 
 Then, in the repository of a project, new or existing, run the skill `/agent-workflows:setup`. For a
 new project it asks about the project and writes its files from the answers; for an existing one it
-first puts a plan before you of what becomes of its rules, documents and checks. While the plugin is
-enabled, the program `agent-workflows` is on the path of Claude Code's Bash tool.
+first puts a plan before you of what becomes of its rules, documents and checks. In a project set
+up already, the skill adds or removes a module, after a plan of what the module brings to the
+project's own files. While the plugin is enabled, the program `agent-workflows` is on the path of
+Claude Code's Bash tool.
 
 To bring a project the current rules, update the plugin:
 
@@ -79,6 +81,11 @@ written by hand: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md` and
 [skills/setup/templates/](skills/setup/templates/), and what the document of a language module asks
 of the project's own configuration, such as the lines of `pyproject.toml`. Later,
 `bin/agent-workflows update` of a current clone brings the project the current managed files.
+
+A module is added to a project that is set up by `bin/agent-workflows add <module>...`, and removed
+by `bin/agent-workflows remove <module>...`; both bring the other managed files up to date as well.
+What the document of the module asks of the project's own files is then written by hand, and
+removed by hand when the module is removed.
 
 ## Working on the repository
 

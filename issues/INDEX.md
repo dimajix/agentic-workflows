@@ -16,7 +16,7 @@ issues are kept is described in [README.md](README.md); those open or in progres
 | [09](09-php-language-module.md) | done | A project in PHP has no language module: the rules of CODING.md have no form in PHP, and no part of the hook runs its code style checker and its static analysis. |
 | [14](14-twig-module.md) | done | The templates of Twig in a PHP project have no rules and no check: neither their layout nor their length of line is checked, the module `php` names no template, and a line of 130 characters passes every part of the hook. |
 | [15](15-modules-that-need-another.md) | open | bin/agent-workflows knows no module that needs another: the module `twig` of issue 14 needs `php`, whose document its own links and whose rules its rule keeps, yet `agent-workflows install twig` alone succeeds and leaves the link broken. |
-| [16](16-adding-a-module-to-a-project.md) | open | A project that has its managed files cannot choose another module: `agent-workflows install twig` refuses since `.agent-workflows` exists, `update` takes no modules, the skill `setup` sends a project that is set up to `update`, and no document says how a module is added. |
+| [16](16-adding-a-module-to-a-project.md) | done | A project that has its managed files cannot choose another module: `agent-workflows install twig` refuses since `.agent-workflows` exists, `update` takes no modules, the skill `setup` sends a project that is set up to `update`, and no document says how a module is added. |
 
 ## Code structure
 
