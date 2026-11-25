@@ -80,6 +80,11 @@ written by hand: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md` and
 of the project's own configuration, such as the lines of `pyproject.toml`. Later,
 `bin/agent-workflows update` of a current clone brings the project the current managed files.
 
+A module is added to a project that is set up by `bin/agent-workflows add <module>...`, and removed
+by `bin/agent-workflows remove <module>...`; both bring the other managed files up to date as well.
+What the document of the module asks of the project's own files is then written by hand, and
+removed by hand when the module is removed.
+
 ## Working on the repository
 
 ### Prerequisites

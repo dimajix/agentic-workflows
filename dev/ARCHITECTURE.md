@@ -46,9 +46,13 @@ from one source, and checked by the project's own pre-commit hook.
 *   **Updating.** `bin/agent-workflows update` writes the managed files of the modules recorded
     anew, deletes those no module brings any more, and records them again - after the
     `scripts/managed-files.sh` of agent-workflows has found none of them edited, so that no change
-    made in the project
-    is overwritten, and none missing that a module still brings; one no module brings any more may
-    be missing, since the update deletes it anyway.
+    made in the project is overwritten, and none missing that a module still brings; one no module
+    brings any more may be missing, since the update deletes it anyway.
+*   **Adding and removing a module.** `bin/agent-workflows add <module>...` and
+    `remove <module>...` update a project that is set up, with the modules given added to those
+    recorded or taken from them: the files of a module taken are deleted, and those of the others
+    are brought up to date as well, since a module that comes may need the current `core`. What the
+    project keeps of its own for the module, its document names.
 *   **Checking.** On every commit the hook runs its parts: `10-managed-files` refuses a commit while
     a managed file differs from its hash in the manifest, the others check the rules a tool can
     check.
@@ -85,7 +89,8 @@ from one source, and checked by the project's own pre-commit hook.
     `issues`, and a *language module* for each language, `python`, `rust`, `go`, `shell`,
     `typescript`, `php` and `twig`.
 *   **`bin/agent-workflows`** - the program that installs the managed files of `core` and the
-    modules chosen into a project, records them in its `.agent-workflows`, and updates them.
+    modules chosen into a project, records them in its `.agent-workflows`, and updates them, also
+    with a module added or removed.
 *   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
     project up: an interview for a new project, a plan for an existing one, and in `templates/` the
     files a project owns, each place left to the project marked `TODO (setup)`.
