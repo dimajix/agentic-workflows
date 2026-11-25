@@ -1,6 +1,6 @@
 # 16 — A project that is set up cannot add a module
 
-**Status:** in progress
+**Status:** done
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -84,3 +84,11 @@ module. Three steps, each reviewed and committed on its own:
     into one function, `bring`, which `install` and `update` both call.
 2.  The commands `add` and `remove`, with their tests, and `README.md` and `dev/ARCHITECTURE.md`.
 3.  The third case of the skill `setup`.
+
+**2026-11-25.** Done in the three steps of the plan. `bin/agent-workflows` has a function `bring`,
+which checks the modules and the managed files recorded, writes and records the files, and deletes
+those no module brings any more; `install`, `update`, and the new commands `add` and `remove` each
+refuse what is theirs to refuse and call it. `add` refuses a module recorded already, `remove` one
+not recorded, both a name that is no module. The skill `setup` has a third case, a project set up
+already that adds or removes a module, from a plan of what the module brings to the project's own
+files. `README.md` and `dev/ARCHITECTURE.md` describe both, and the tests try adding and removing.

@@ -51,8 +51,10 @@ claude plugin install agent-workflows@dimajix
 
 Then, in the repository of a project, new or existing, run the skill `/agent-workflows:setup`. For a
 new project it asks about the project and writes its files from the answers; for an existing one it
-first puts a plan before you of what becomes of its rules, documents and checks. While the plugin is
-enabled, the program `agent-workflows` is on the path of Claude Code's Bash tool.
+first puts a plan before you of what becomes of its rules, documents and checks. In a project set
+up already, the skill adds or removes a module, after a plan of what the module brings to the
+project's own files. While the plugin is enabled, the program `agent-workflows` is on the path of
+Claude Code's Bash tool.
 
 To bring a project the current rules, update the plugin:
 

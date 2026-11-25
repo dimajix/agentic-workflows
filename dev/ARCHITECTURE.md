@@ -52,7 +52,8 @@ from one source, and checked by the project's own pre-commit hook.
     `remove <module>...` update a project that is set up, with the modules given added to those
     recorded or taken from them: the files of a module taken are deleted, and those of the others
     are brought up to date as well, since a module that comes may need the current `core`. What the
-    project keeps of its own for the module, its document names.
+    project keeps of its own for the module, its document names, and the skill `setup` writes it,
+    or removes it, from a plan.
 *   **Checking.** On every commit the hook runs its parts: `10-managed-files` refuses a commit while
     a managed file differs from its hash in the manifest, the others check the rules a tool can
     check.
@@ -92,8 +93,9 @@ from one source, and checked by the project's own pre-commit hook.
     modules chosen into a project, records them in its `.agent-workflows`, and updates them, also
     with a module added or removed.
 *   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
-    project up: an interview for a new project, a plan for an existing one, and in `templates/` the
-    files a project owns, each place left to the project marked `TODO (setup)`.
+    project up: an interview for a new project, a plan for an existing one or for adding or
+    removing a module in one set up already, and in `templates/` the files a project owns, each
+    place left to the project marked `TODO (setup)`.
 *   **`.claude-plugin/`** - the manifests that make this repository the plugin `agent-workflows`
     and the marketplace `dimajix` that offers it; Claude Code puts `bin/` on the path of its Bash
     tool while the plugin is enabled.

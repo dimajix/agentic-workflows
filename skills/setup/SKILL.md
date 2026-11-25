@@ -3,7 +3,8 @@ name: setup
 description: >-
   Sets a project up with agent-workflows - the rules of how we work, the scripts and hook parts that
   check them, and the modules the project chooses: a new project from an interview with the
-  maintainer, an existing one from a plan of what becomes of its rules, documents and checks.
+  maintainer, an existing one from a plan of what becomes of its rules, documents and checks, and
+  one set up already that adds or removes a module from a plan of what the module brings.
 disable-model-invocation: true
 ---
 
@@ -58,9 +59,10 @@ committed unless the maintainer agrees.
 Look at the repository first. A repository without code, documents of its own or rules for agents
 is a **new project**; anything else - an `AGENTS.md`, a `CLAUDE.md`, coding guidelines, documents,
 scripts that check rules, a pre-commit hook, issues, or code alone - makes it an **existing
-project**, even a small one. If `.agent-workflows` exists, the project is set up already: say so,
-and point to `agent-workflows update` instead. If the directory is no git repository yet, it is a
-new project: ask the maintainer, and make one with `git init`.
+project**, even a small one. If `.agent-workflows` exists, it is a **project set up already**:
+to add or remove a module, follow its section below; to bring it the current managed files, point
+to `agent-workflows update` instead. If the directory is no git repository yet, it is a new
+project: ask the maintainer, and make one with `git init`.
 
 The setup is a piece of work like any other, on a branch of its own as `WORKFLOW.md` says - in a
 repository without a commit, it is the first commit on `main`.
@@ -149,3 +151,45 @@ the managed files. Nothing is installed or rewritten before the maintainer has a
     describes.
 5.  **Verify and report** as for a new project, naming every rule that went to agent-workflows as a
     finding, and every difference of a replaced script.
+
+## A project set up already
+
+A project set up already changes its modules: it adds one - for a language it takes up, or one
+that came after it was set up -, or removes one. Nothing is added or removed before the maintainer
+has agreed to a plan.
+
+1.  **The plan.** Read its `.agent-workflows`, `AGENTS.md`, `README.md` and `dev/ARCHITECTURE.md`,
+    and what it keeps of its own for the language of the module, and put before the maintainer
+    what the change brings:
+    *   **The managed files** of the module, which the program writes or deletes; it brings the
+        managed files of the other modules up to date as well.
+    *   **What the project kept in place of the module**, for a language module added to a
+        language the project has: its rules in "Rules of this project", its checks in
+        `.githooks/pre-commit.d/50-checks`, and the configuration of its formatter and linter - each
+        goes where the module covers it, or stays where it holds for this project alone, as step 2
+        of an existing project weighs a rule or a script. For a language module removed while its
+        language stays, the reverse: what of its rules and checks the project keeps of its own.
+    *   **The files the project owns**: what step 3 of a new project writes for the module - what
+        its section "The configuration" asks of them, such as the development dependencies, and
+        with `issues` its areas and overviews -, written for a module added, removed for one
+        removed, where nothing else of the project needs it. Dependencies added or removed are
+        taken into the lock file of the project, not only installed from it, since
+        `composer install` and `npm ci` install the lock as it is: by `composer require` and
+        `composer remove`, or `npm install` and `npm uninstall`, with `--dev` or `--save-dev` for
+        the development dependencies.
+    *   **The documents**: every place "What you have" lists for the module or its document, in
+        `AGENTS.md`, `README.md` and `dev/ARCHITECTURE.md`, and the rows of its checks in
+        `AGENTS.md`, named as the "TODO (setup)" in "Checks" of the template of `AGENTS.md` says -
+        each by its language where two would have the same name, which can rename rows there
+        already.
+    *   **With `issues` removed**, the issues themselves: ask the maintainer whether their files
+        stay as they are, without the overviews and the hook part that kept them, or move
+        elsewhere.
+    *   **A module chosen beside another**, such as `twig` beside `php`: it is added only with the
+        other or after it, and the other is removed only together with it. The program does not
+        check this yet (issue 15 of agent-workflows); the plan does.
+2.  **Commit what is open**, as for an existing project.
+3.  **Add or remove,** once the plan is agreed: run `agent-workflows add` or
+    `agent-workflows remove` with the modules, then write or remove the files the project owns by
+    the plan.
+4.  **Verify and report** as for a new project.
