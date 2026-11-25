@@ -1,6 +1,6 @@
 # 16 — A project that is set up cannot add a module
 
-**Status:** open
+**Status:** in progress
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -71,3 +71,16 @@ Whether removing a module is part of it is decided with the plan.
 set up before it existed. Tried in a project set up with `php`: `install twig` and `update twig`
 refuse; adding `module twig` to `.agent-workflows` by hand and running `update` writes the files of
 `twig` and records them.
+
+**2026-11-25.** The plan agreed with the maintainer: a command `add <module>...` of its own, which
+writes the managed files of the modules recorded and of those given, as `update` does, and records
+them all; `remove <module>...` beside it, which does the same without those given and so deletes
+their files; and a third case in the skill `setup`, a project set up already that adds or removes
+a module, which runs the program and writes or removes what the project keeps of its own for the
+module. Three steps, each reviewed and committed on its own:
+
+1.  A refactoring without a change of behaviour: what `update` did beside writing - checking the
+    modules and that no managed file is edited, and deleting what no module brings any more - goes
+    into one function, `bring`, which `install` and `update` both call.
+2.  The commands `add` and `remove`, with their tests, and `README.md` and `dev/ARCHITECTURE.md`.
+3.  The third case of the skill `setup`.

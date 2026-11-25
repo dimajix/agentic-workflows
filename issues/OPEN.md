@@ -15,7 +15,7 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
 | [15](15-modules-that-need-another.md) | open | medium | feature | bin/agent-workflows knows no module that needs another: the module `twig` of issue 14 needs `php`, whose document its own links and whose rules its rule keeps, yet `agent-workflows install twig` alone succeeds and leaves the link broken. |
-| [16](16-adding-a-module-to-a-project.md) | open | medium | feature | A project that has its managed files cannot choose another module: `agent-workflows install twig` refuses since `.agent-workflows` exists, `update` takes no modules, the skill `setup` sends a project that is set up to `update`, and no document says how a module is added. |
+| [16](16-adding-a-module-to-a-project.md) | in progress | medium | feature | A project that has its managed files cannot choose another module: `agent-workflows install twig` refuses since `.agent-workflows` exists, `update` takes no modules, the skill `setup` sends a project that is set up to `update`, and no document says how a module is added. |
 
 ## Low priority
 
