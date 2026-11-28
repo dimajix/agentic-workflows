@@ -31,6 +31,7 @@ issues are kept is described in [README.md](README.md); those open or in progres
 |---|---|---|
 | [07](07-tests-count-by-seq.md) | done | tests/agent-workflows.sh makes its repeated lines with `$(seq …)`, which is no POSIX tool, and splits its output into words without `set -f`, against the rules "Portability" and "Paths" of shell.md. |
 | [10](10-tests-grep-alternation.md) | done | tests/agent-workflows.sh writes alternatives in a basic regular expression of grep with a bar after a backslash, which POSIX leaves undefined, so on a grep that does not take it for an alternative the checks that clean code stays clean pass whatever is found. |
+| [18](18-npm-crashes-on-an-older-vitest.md) | open | npm before 11.6, which Node 22 brings, crashes without a lockfile on any Vitest that is not its newest release, so the test `the_settings_of_typescript_hold_in_a_project`, which installs Vitest 5.1.1 that way, fails since Vitest 5.1.2 was published, and fails with an empty message. |
 
 ## Tooling and process
 
