@@ -126,8 +126,11 @@ other:
     comment after code.
 *   **What the tools do not see.** No tool finds an exception thrown in a `catch` without the one
     it caught as its previous, a `catch` of `Throwable` below the top of a program, an exception
-    thrown by a library whose doc comments do not name it, a service held in a static property, nor
-    a public method that only its own class uses; PHPStan finds a private one no one uses.
+    thrown by a library whose doc comments do not name it, a service held in a static property, a
+    public method that only its own class uses, a pattern without `m` that can end before a line
+    break, by `$` without `D` or by `\Z`, nor a pattern of a whole value with `m`
+    ([Patterns of a whole value](#patterns-of-a-whole-value)); PHPStan finds a private method no
+    one uses.
 
 ## Comments and documentation
 
@@ -184,6 +187,19 @@ interface, and told apart by `instanceof`; PHPStan does not report a state misse
     from a static property or from a singleton.
 *   **The logger is a service.** A class that logs takes a `LoggerInterface` and keeps it, as any
     other service ([Logging](#logging)).
+
+### Patterns of a whole value
+
+A pattern that checks a whole value, as [CODING.md](CODING.md#patterns-of-a-whole-value) asks,
+ends in `$` with the modifier `D`, `'/^[a-z]+$/D'`, or in `\z`, and has no modifier `m`. Without
+`D`, `$` matches before a line break at the end of the subject as well, and so does `\Z`:
+`preg_match('/^[a-z]+$/', "abc\n")` is `1`. With `m`, `^` and `$` match at every line break, so
+that one line of the value passes for all of it, and `D` does nothing.
+
+Every other pattern without `m` that has a `$` takes `D` as well, `'/\.php$/D'`: it costs nothing,
+and `$` then means the end of the subject wherever it is read, whether the pattern checks a whole
+value or not. `\Z` is not used: a `$` meant to match before a line break at the end, which is
+what `\Z` does, is written `(?=\n?\z)`, which says so.
 
 ## Error handling
 

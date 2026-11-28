@@ -46,7 +46,8 @@ and `-w` lays a script out.
     so broken at the end of its last line.
 *   **What ShellCheck does not see.** The program of `awk` inside a script is a string to it, and
     the options and the patterns of the tools a script calls are words: whether a script is
-    portable is the reviewer's to judge.
+    portable, and whether it checks a value whole
+    ([Patterns of a whole value](#patterns-of-a-whole-value)), is the reviewer's to judge.
 
 ## Comments and documentation
 
@@ -62,6 +63,14 @@ and `-w` lays a script out.
 
 Visibility does not apply: a script has no interface beyond its arguments, its output and its exit
 status, which its comment describes.
+
+### Patterns of a whole value
+
+A value is checked whole, as [CODING.md](CODING.md#patterns-of-a-whole-value) asks, by `case`,
+whose pattern matches the whole word: `case $module in '' | *[!a-z0-9-]*) fail …;; esac`. Not by
+`grep`, nor by `awk` on its input, which check line by line: `printf '%s\n' "$value"` piped to
+`grep -qE '^[a-z]+$'` passes a value of the two lines `abc` and `../x`, whose first line matches,
+and so does `grep -x`.
 
 ## Portability
 
