@@ -22,8 +22,8 @@ project has, a project chooses modules:
     run ShellCheck and shfmt on them.
 *   **`typescript`** - the rules of TypeScript and of the HTML and CSS beside it, the settings of
     the compiler, of ESLint and of Prettier, and the part of the hook that runs them.
-*   **`php`** - the rules of PHP, the settings of PHP_CodeSniffer and of PHPStan, and the part of
-    the hook that runs them.
+*   **`php`** - the rules of PHP, the settings of PHP_CodeSniffer and of PHPStan with a rule on
+    the end of a pattern, and the part of the hook that runs them.
 *   **`twig`** - beside `php`, the rules of the templates of Twig, the settings of Twig-CS-Fixer
     with a rule on the length of a line, and the part of the hook that runs it.
 

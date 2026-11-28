@@ -23,12 +23,12 @@ from one source, and checked by the project's own pre-commit hook.
     module that gives the rules of `CODING.md` their form in one language: its document
     `dev/agent-workflows/<language>.md`, the scripts that run its tools or check what they do not,
     a rule of its tool where the tool takes rules of its own, such as the length of a line of
-    `twig`, the configuration of its tools where the project's own can extend it, and the part of
-    the hook that runs them. What the project has to keep in a file of its own, its document
-    names. A project chooses one for each of its languages, such as `shell` for the scripts beside
-    `rust` for the code, or `twig` for the templates beside `php`; the languages a module's files
-    are written in beside its own - the HTML and CSS of `typescript`, the PHP of the rule of
-    `twig` - its document names.
+    `twig` or the end of a pattern of `php`, the configuration of its tools where the project's
+    own can extend it, and the part of the hook that runs them. What the project has to keep in a
+    file of its own, its document names. A project chooses one for each of its languages, such as
+    `shell` for the scripts beside `rust` for the code, or `twig` for the templates beside `php`;
+    the languages a module's files are written in beside its own - the HTML and CSS of
+    `typescript`, the PHP of the rule of `twig` - its document names.
 *   **The manifest** `.agent-workflows` at the top of a project records its modules and, for every
     managed file, its path and its hash as `git hash-object` gives it.
 *   **A part of the hook** is an executable file in `.githooks/pre-commit.d/`, run by the

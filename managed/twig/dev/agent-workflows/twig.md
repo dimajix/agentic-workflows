@@ -76,8 +76,9 @@ return require __DIR__ . '/dev/agent-workflows/twig-cs-fixer.php';
     before it is taken for the name of a rule. Twig-CS-Fixer reports neither a silencing without
     its reason nor one no longer needed: the reviewer does.
 *   **What the tools do not see.** No tool finds logic in a template
-    ([What a template holds](#what-a-template-holds)), nor a template without the comment that
-    begins it.
+    ([What a template holds](#what-a-template-holds)), a template without the comment that begins
+    it, nor a pattern of `matches` that can end before a line break
+    ([Patterns of a whole value](#patterns-of-a-whole-value)).
 
 ## Comments and documentation
 
@@ -96,6 +97,13 @@ list it was given, chooses between parts by a value it was given, and formats a 
 What goes beyond that - a computation, a query, a rule of the domain, a value that two templates
 compute alike - belongs in the PHP code, where it is typed, checked by PHPStan and tested, and
 reaches the template as a value. No tool checks it; the reviewer does.
+
+### Patterns of a whole value
+
+A pattern of the operator `matches` checks a whole value, as
+[CODING.md](CODING.md#patterns-of-a-whole-value) asks, in the form of
+[php.md](php.md#patterns-of-a-whole-value): `matches` calls `preg_match`, so the pattern ends in
+`$` with the modifier `D`, `'/^[a-z]+$/D'`, or in `\z`, and has no modifier `m`.
 
 ### Output is escaped
 

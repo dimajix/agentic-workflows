@@ -182,6 +182,15 @@ made, and keeps them as fields:
 *   **No threading next to the owner.** A service is not passed into a function beside the object
     that already holds it; the function becomes a method of that object, or takes the object.
 
+### Patterns of a whole value
+
+A regular expression that checks a whole value - a slug, a name, a number written as text - is
+anchored at the beginning of the value and at its very end, never at a line break: not before one
+at its end, nor after or before one inside it. A value that passes the check with a line break
+carries it on, into a path, a header or a query. Where `$` of a language matches before a line
+break at the end as well, or a tool checks its input line by line, the document of the language
+module names the form the rule takes there.
+
 ## Error handling
 
 Errors carry what failed, and only what may be shown goes to users.

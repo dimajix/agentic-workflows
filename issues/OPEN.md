@@ -15,7 +15,6 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
 | [15](15-modules-that-need-another.md) | open | medium | feature | bin/agent-workflows knows no module that needs another: the module `twig` of issue 14 needs `php`, whose document its own links and whose rules its rule keeps, yet `agent-workflows install twig` alone succeeds and leaves the link broken. |
-| [17](17-pattern-of-a-whole-value.md) | open | medium | feature | A regular expression that is to check a whole value - a slug, a name, a number written as text - passes a value with a line break at its end where `$` also matches before it, as in PHP and Python, and no document names the rule and no tool checks it. |
 
 ## Low priority
 

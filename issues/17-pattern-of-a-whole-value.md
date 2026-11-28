@@ -1,6 +1,6 @@
 # 17 — A pattern that checks a whole value lets a line break at its end pass
 
-**Status:** open
+**Status:** done
 **Type:** feature
 **Priority:** medium
 **Area:** Features
@@ -88,3 +88,13 @@ break - not only those that begin with `^` -, loaded by a configuration in PHP t
 
 1.  The rule in CODING.md and in the documents of the modules.
 2.  The rule of PHPStan, its tests, and php.md naming its identifier.
+
+**2026-11-28.** Done in the two steps of the plan. CODING.md names the rule, and php.md, python.md,
+shell.md and twig.md give its form; in PHP every `$` without `m` takes `D`, and `\Z` is not used.
+`PatternEndRule.php` reads the patterns itself, since the classes with which PHPStan reads them are
+no part of its API: escapes, character classes, quoted parts `\Q…\E`, comments, and the options
+`(?m)` and `(?x)` - an option `(?m)` it takes for the whole pattern, though PCRE limits it to its
+group. `phpstan-rules.php` loads it, and the managed `phpstan.neon` includes that. The tests try
+what it reports and what not in a project, and keep the class and its configuration to php.md.
+Banning `matches` in templates, and a line of the rule among the "Rules for every change" of
+CODING.md, were raised and are left to the maintainer.

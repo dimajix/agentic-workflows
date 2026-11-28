@@ -124,6 +124,15 @@ each, joined in a union (`type Answer = Accepted | Refused`) and told apart by `
 
 `__init__` takes the services and keeps them as attributes; none sits in a variable of its module.
 
+### Patterns of a whole value
+
+A pattern that checks a whole value, as [CODING.md](CODING.md#patterns-of-a-whole-value) asks, is
+matched by `re.fullmatch`, `re.fullmatch(r"[a-z]+", value)`, or by the method `fullmatch` of a
+compiled pattern, which match the whole string whatever the pattern and its flags. `re.match` and
+`re.search` with `$` do not: `$` matches before a line break at the end of the string as well, and
+`re.match(r"^[a-z]+$", "abc\n")` matches. Where a pattern has to end on its own, its end is `\Z`,
+which in Python is the end of the string - unlike `\Z` of PHP.
+
 ## Error handling
 
 ### Types of errors
