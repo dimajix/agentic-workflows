@@ -1,11 +1,14 @@
 # The settings of PHPStan every PHP project shares, which the phpstan.neon of the project includes,
 # as php.md describes: the highest level with the strict rules, every silencing with its reason and
 # reported once no longer needed, every exception a method throws named under @throws but those of
-# broken invariants, the globals banned, and what only an entry point does - printing, ending the
-# program, writing its output - banned, under the one identifier its exception names.
+# broken invariants, the globals banned, what only an entry point does - printing, ending the
+# program, writing its output - banned, under the one identifier its exception names, and the rules
+# of agent-workflows, which phpstan-rules.php loads: a pattern whose end can match before a line
+# break.
 includes:
     - ../../vendor/phpstan/phpstan-strict-rules/rules.neon
     - ../../vendor/spaze/phpstan-disallowed-calls/extension.neon
+    - phpstan-rules.php
 
 parameters:
     level: max

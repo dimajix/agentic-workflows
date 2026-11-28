@@ -38,10 +38,10 @@ committed unless the maintainer agrees.
     the HTML and CSS beside it, the settings of the compiler, of ESLint and of Prettier, and the
     part of the hook that runs them with the type checker, as its
     `dev/agent-workflows/typescript.md` describes; `php` the rules of PHP, the settings of
-    PHP_CodeSniffer and of PHPStan, and the part of the hook that runs them, as its
-    `dev/agent-workflows/php.md` describes; `twig`, beside `php`, the rules of the templates of
-    Twig, the settings of Twig-CS-Fixer with a rule on the length of a line, and the part of the
-    hook that runs it, as its `dev/agent-workflows/twig.md` describes.
+    PHP_CodeSniffer and of PHPStan with a rule on the end of a pattern, and the part of the hook
+    that runs them, as its `dev/agent-workflows/php.md` describes; `twig`, beside `php`, the
+    rules of the templates of Twig, the settings of Twig-CS-Fixer with a rule on the length of a
+    line, and the part of the hook that runs it, as its `dev/agent-workflows/twig.md` describes.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker

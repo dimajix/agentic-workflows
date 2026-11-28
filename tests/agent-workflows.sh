@@ -1541,7 +1541,7 @@ the_hook_part_of_typescript_runs_the_tools_when_code_is_committed() {
 an_install_with_php_brings_it() {
     project php
     "$repo/bin/agent-workflows" install php >/dev/null
-    for path in php.md phpcs.xml phpstan.neon; do
+    for path in php.md phpcs.xml phpstan.neon phpstan-rules.php PatternEndRule.php; do
         [ -f "dev/agent-workflows/$path" ] || fail "$path is missing"
     done
     [ -x .githooks/pre-commit.d/40-php ] || fail "the hook part of php is missing"
@@ -1957,6 +1957,68 @@ PHP
 }
 PHP
     } >src/Long.php
+
+    # Patterns whose end can match before a line break, from line 24 to 38 - on line 30 only the
+    # second of the array -, then patterns within the rules, a silencing with its reason, and one
+    # no longer needed, on line 53.
+    cat >src/Patterns.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Shop;
+
+/**
+ * Checks values by patterns.
+ */
+final class Patterns
+{
+    private const string SLUG = '/^[a-z]+(?:-[a-z]+)*$/';
+
+    private const string DIGITS = '\d+';
+
+    /**
+     * Matches `$value` by each pattern.
+     *
+     * @return list<mixed>
+     */
+    public function all(string $value): array
+    {
+        return [
+            preg_match('/^[a-z]+$/', $value),
+            preg_match(self::SLUG, $value),
+            preg_match('#^' . self::DIGITS . '$#i', $value),
+            preg_match(sprintf('/^%s$/', self::DIGITS), $value),
+            preg_match('/^(a|b$)/', $value),
+            preg_match('/^[a-z]+\Z/D', $value),
+            preg_replace(['/a$/D', '/b$/'], '', $value),
+            preg_replace_callback_array(['/a$/' => static fn (): string => ''], $value),
+            preg_match(subject: $value, pattern: '{^x$}'),
+            preg_match('/^ \d+ $ # the end /x', $value),
+            preg_match('/^a#$/', $value),
+            preg_match('/^\(?min\)?$/', $value),
+            preg_match('/^[(?m)]+$/', $value),
+            preg_match('/^\Q(?m)\E$/', $value),
+            preg_match('/^[a[:b]$/', $value),
+            preg_match('/^[a-z]+$/D', $value),
+            preg_match('/^[a-z]+\z/', $value),
+            preg_match('/^\d+$/m', $value),
+            preg_match('/(?m)^\d+$/', $value),
+            preg_match('/^\d+\$/', $value),
+            preg_match('/^[$]+[^$][]$][[:alpha:]$][\Q]\E$]/', $value),
+            preg_match('/^\Q$\E+\z/', $value),
+            preg_match('/^\d+(?# ends in $ )\z/', $value),
+            preg_match("/^ \\d+ # costs \$5\n\\z/x", $value),
+            preg_match("/(?x)^ \\d+ # costs \$5\n\\z/", $value),
+            preg_quote('a$/'),
+            // @phpstan-ignore regexp.endOfValue (a line break at its end is allowed here)
+            preg_match('/^[a-z]+$/', $value),
+            // @phpstan-ignore regexp.endOfValue (no longer needed)
+            preg_match('/^[a-z]+$/D', $value),
+        ];
+    }
+}
+PHP
 }
 
 the_settings_of_php_hold_in_a_project() {
@@ -2048,7 +2110,26 @@ JSON
         || fail "the code within the rules is reported: $(cat "$work/analysis")"
     ! grep -q "/src/Throws.php:4[0-9]:" "$work/analysis" \
         || fail "a broken invariant must be named: $(cat "$work/analysis")"
+    for line in 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38; do
+        grep -q "/src/Patterns.php:$line:.*regexp.endOfValue" "$work/analysis" \
+            || fail "the pattern of line $line goes unreported: $(cat "$work/analysis")"
+    done
+    [ "$(grep -c "/src/Patterns.php:30:" "$work/analysis")" = 1 ] \
+        || fail "a pattern of the array within the rules is reported: $(cat "$work/analysis")"
+    grep -qF "/src/Patterns.php:30:The pattern /b\$/ " "$work/analysis" \
+        || fail "the pattern of the array is not the one reported: $(cat "$work/analysis")"
+    grep -q "/src/Patterns.php:53:.*ignore.unmatchedIdentifier" "$work/analysis" \
+        || fail "a silencing no longer needed goes unreported: $(cat "$work/analysis")"
+    ! grep -Eq "/src/Patterns.php:(39|4[0-9]|5[0-2]):" "$work/analysis" \
+        || fail "a pattern within the rules is reported: $(cat "$work/analysis")"
     vendor/bin/phpunit >"$work/tests" 2>&1 || fail "the test fails: $(cat "$work/tests")"
+
+    # The rule of PHPStan and its configuration are PHP code, kept to the rules of php.md.
+    set -- dev/agent-workflows/PatternEndRule.php dev/agent-workflows/phpstan-rules.php
+    vendor/bin/phpcs -q -s --standard=dev/agent-workflows/phpcs.xml "$@" >"$work/sniffs" 2>&1 \
+        || fail "the PHP of php breaks php.md: $(cat "$work/sniffs")"
+    vendor/bin/phpstan analyse --no-progress "$@" >"$work/analysis" 2>&1 \
+        || fail "the PHP of php breaks php.md: $(cat "$work/analysis")"
 }
 
 the_hook_part_of_php_runs_the_tools_when_code_is_committed() {

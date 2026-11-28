@@ -103,6 +103,12 @@ other:
     `autoload`, those of `tests/` by `autoload-dev`. PHP_CodeSniffer finds the Slevomat Coding
     Standard by the plugin `dealerdirect/phpcodesniffer-composer-installer`, which `composer.json`
     allows in `config.allow-plugins`.
+*   **The rule of PHPStan that agent-workflows brings** is a class of its own,
+    [PatternEndRule.php](PatternEndRule.php), which [phpstan-rules.php](phpstan-rules.php),
+    included by `phpstan.neon`, loads and names to PHPStan: not by PSR-4, since a managed file
+    cannot add to the `autoload` of the project's `composer.json`, nor by `bootstrapFiles`, which
+    PHPStan loads only after it has made its rules. It is kept to the rules of this document, and
+    lies outside the paths `phpcs.xml` and `phpstan.neon` of the project name.
 
 ### What the checks hold
 
@@ -127,8 +133,7 @@ other:
 *   **What the tools do not see.** No tool finds an exception thrown in a `catch` without the one
     it caught as its previous, a `catch` of `Throwable` below the top of a program, an exception
     thrown by a library whose doc comments do not name it, a service held in a static property, a
-    public method that only its own class uses, a pattern without `m` that can end before a line
-    break, by `$` without `D` or by `\Z`, nor a pattern of a whole value with `m`
+    public method that only its own class uses, nor a pattern of a whole value with `m`
     ([Patterns of a whole value](#patterns-of-a-whole-value)); PHPStan finds a private method no
     one uses.
 
@@ -200,6 +205,16 @@ Every other pattern without `m` that has a `$` takes `D` as well, `'/\.php$/D'`:
 and `$` then means the end of the subject wherever it is read, whether the pattern checks a whole
 value or not. `\Z` is not used: a `$` meant to match before a line break at the end, which is
 what `\Z` does, is written `(?=\n?\z)`, which says so.
+
+PHPStan reports a pattern whose end can match before a line break (`regexp.endOfValue`): one with
+a `$` that is an anchor - neither escaped nor in a character class - and neither `D` nor `m`, and
+one with a `\Z`. An option `(?m)` it takes for the whole pattern, though it holds in its group
+alone. It sees the patterns of the functions `preg_*` whose value it knows as a constant
+string - a literal, a constant, and what is joined of them by `.` or `sprintf` -, in an array of
+patterns too, and in the keys of `preg_replace_callback_array`. It does not see a pattern with a
+part that is no constant, one passed as a parameter, nor one handed to a library and never to a
+`preg_*` of the project, such as the pattern of a route; a constant it reports at each call that
+uses it.
 
 ## Error handling
 
