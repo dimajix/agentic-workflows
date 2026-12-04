@@ -33,9 +33,10 @@ lines, each on a line of its own:
   deliberately not done, with the reason attached — because that reason is otherwise worked out
   again from scratch six months later.
 - **Type:** `feature` · `bug` · `refactoring` · `epic` · `question`. A `bug` is behaviour that
-  is wrong, a `refactoring` changes structure without changing behaviour, an `epic` brackets other
-  issues and their order, a `question` is to be decided before anything is built. Required while
-  an issue is `open` or `in progress`.
+  is wrong, a `refactoring` changes structure without changing behaviour - unless it is a rebuild
+  ([WORKFLOW.md](../dev/agent-workflows/WORKFLOW.md#design-principles)), which names the behaviour
+  it changes -, an `epic` brackets other issues and their order, a `question` is to be decided
+  before anything is built. Required while an issue is `open` or `in progress`.
 - **Priority:** `high` · `medium` · `low`. Required while an issue is `open` or `in progress`.
 - **Area:** the subject the issue belongs to, one of the sections of INDEX.md. The areas are the
   project's: `issues/areas` lists them, one a line in the order of their sections, and a new area

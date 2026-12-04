@@ -62,12 +62,22 @@ already rejected.
     its reason.
 *   **Existing cuts are not fixed.** Which type owns what, which package or module holds what, what
     a concept is called - each may be questioned whenever a simpler design shows. If a change only
-    fits by bending the existing code, propose the restructuring that makes room for it, as an
+    fits by bending the existing code, propose the refactoring that makes room for it, as an
     architecture decision with what it costs, instead of building the change in somehow. Glue code
     that feels awkward - one object making another act on its behalf, a parameter that only works
     around missing ownership - is a sign that something sits on the wrong object. Simpler means
     fewer: fewer concepts a reader must know, fewer special cases (`if kind == …`), fewer
     parameters passed on only to be passed on, fewer ways of doing the same thing.
+*   **Rebuild what no longer carries.** Where a part of the code no longer carries what is asked of
+    it - every feature bends it, its rules cut across its structure, its faults follow from its
+    shape -, rebuilding it is encouraged over renovating it, if a clear improvement of the code or
+    of its behaviour is to be expected. Such a rebuild is a refactoring that may change behaviour:
+    it fixes the faults it finds rather than carrying them over. It is decided as an architecture
+    question and carried out in steps, each reviewed on its own, each naming the behaviour it
+    changes and holding it by its tests; no step rebuilds a fault for a later one to fix. A
+    prototype can validate its design before the decision: it is kept in the repository, apart from
+    the code base, built on the branch of the rebuild's issue and merged into `main` like any other
+    work.
 *   **Concepts are named.** Every concept has one name: the name of its type or trait in the code,
     and the word for it in the documents. A concept that exists only as a convention or a sequence
     of calls gets a name of its own. When what a concept means changes, it is renamed everywhere,
@@ -90,7 +100,7 @@ already rejected.
     suffix for what identifies a thing, the same verb for loading it. Similar things are
     constructed, configured and fail the same way. Make visible only what is used from outside -
     the narrowest visibility the language offers, by default -, and do not expose internals that
-    make callers rebuild logic the owner should provide.
+    make callers recompute logic the owner should provide.
 *   **No repeated logic.** When writing something that resembles existing code - a second `match`
     over the same kinds, a second copy of a check, a conversion done again - move it to one place
     (a method of the type it is about, a shared function, a generic) before adding the second use,
@@ -98,8 +108,9 @@ already rejected.
 *   **Nothing without a user.** No parameter, option, method or trait without a caller today: a
     generic mechanism is welcome, a setting nobody sets is not. Code that a change leaves unused is
     deleted by that change.
-*   **Restructure, then extend.** A refactoring that prepares a feature is a step of its own,
-    without behaviour changes, so that both can be reviewed separately.
+*   **Refactor, then extend.** A refactoring that prepares a feature is a step of its own,
+    without behaviour changes - unless it is a rebuild, which names the behaviour it changes -, so
+    that both can be reviewed separately.
 
 ## Workflow
 
@@ -110,7 +121,7 @@ already rejected.
     in `AGENTS.md`), and look for an issue covering it.
 2.  **Analyse.** Understand the requirement and where it belongs in the overall structure. Find
     the closest existing pattern. If the change only fits by bending the existing code, the
-    restructuring comes first, as a decision of its own. If a narrow request shows that a general
+    refactoring comes first, as a decision of its own. If a narrow request shows that a general
     capability is missing - an authentication setting that finds no handling of secrets at all -,
     the plan proposes the general mechanism, built like the closest one the codebase has, instead
     of a field for the one case.
@@ -183,7 +194,7 @@ own nor built around. It goes into a section *Findings* of your summary, each wi
 becomes a step before the work, an issue of its own, or nothing.
 
 A finding about a rare case says how it arises - which actions, in which order - and how likely it
-is. Documenting the behaviour and holding it by a test is an option beside restructuring; the
+is. Documenting the behaviour and holding it by a test is an option beside refactoring; the
 finding proposes the one after which the code is simpler.
 
 ### Corrections become rules
