@@ -60,9 +60,8 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
     module `typescript`, and PHP 8.4 or later with Composer, which installs those of the modules
     `php` and `twig`; a test fails, not skips, without them.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
-    that `CLAUDE.md` at its top is not loaded, which is this repository's own; that it has no
-    icon; and that its `repository` is no `https://` address, since it is the address of git the
-    plugin is installed from. Any other warning is looked at.
+    that `CLAUDE.md` at its top is not loaded, which is this repository's own; and that it has no
+    icon. Any other warning is looked at.
 *   **This repository has no `.agent-workflows`**, so `scripts/managed-files.sh` finds nothing to
     compare here; its managed files are links, which cannot fall behind.
 

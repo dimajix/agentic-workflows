@@ -45,7 +45,7 @@ project has, a project chooses modules:
 Add the marketplace `dimajix` and install the plugin from it, once per machine:
 
 ```bash
-claude plugin marketplace add git@gitlab.dimajix.net:dimajix/agent-workflows.git
+claude plugin marketplace add https://github.com/dimajix/agentic-workflows.git
 claude plugin install agent-workflows@dimajix
 ```
 
