@@ -61,18 +61,21 @@ costs the author more than one that is missing.
 
 Report only what a rule or a principle backs, and name which; no matters of taste, no praise, no
 summary of the change. Tell apart what lies in the change itself, which its author fixes, and what
-lies in the code around it, which goes to the maintainer as a finding. Group what you found:
+lies in the code around it, which its author fixes along the way or leaves to the maintainer, as
+"Findings" in `WORKFLOW.md` decides; for a finding around the change, say which of the two you
+think it is. Group what you found:
 
 ```markdown
 ## Rule violations
-- `file:line` - the rule (its section) - what is wrong - the fix.
+- `file:line` - the rule (its section) - what is wrong - the fix; in the change, or around it -
+  to fix along the way, or for the maintainer.
 
 ## Design findings
 - `file:line` - the principle (WORKFLOW.md) - what is wrong - the change you propose; in the
-  change, or around it.
+  change, or around it - to fix along the way, or for the maintainer.
 
 ## Documents
-- the document - what is missing or no longer true.
+- the document - what is missing or no longer true; in the change, or around it.
 
 ## Questions
 - what you could not judge without knowing the intent.
