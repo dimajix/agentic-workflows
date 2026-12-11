@@ -34,6 +34,8 @@ project has, a project chooses modules:
 - **[AGENTS.md](AGENTS.md)**: The entry point for coding agents; how we work together is in
   [dev/agent-workflows/WORKFLOW.md](dev/agent-workflows/WORKFLOW.md), for agents and contributors
   alike.
+- **[CHANGELOG.md](CHANGELOG.md)**: What changed in agent-workflows, by the day it reached `main`,
+  newest first.
 - **[issues/INDEX.md](issues/INDEX.md)**: Every issue, one line each, by area;
   [issues/OPEN.md](issues/OPEN.md) those still open. The reasoning is in
   `issues/<number>-<slug>.md`, how issues are kept in [issues/README.md](issues/README.md).

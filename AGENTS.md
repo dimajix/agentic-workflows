@@ -83,3 +83,7 @@ The rules that hold for this project alone:
 *   **The tests try what a project gets**, each in a project of its own: `bin/agent-workflows`, the
     hook and its parts, and the settings the documents of the modules name, with the tools they are
     written for.
+*   **A change to what a project gets has its line in [CHANGELOG.md](CHANGELOG.md)** - to the
+    rules, the managed files, `bin/agent-workflows` or the plugin: one line, with its issue where
+    it has one, written in the work and placed under the day it is merged into `main`, newest
+    first.
