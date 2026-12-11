@@ -1,0 +1,65 @@
+# Changelog
+
+What changed in agent-workflows, by the day it reached `main`, newest first. There are no versions:
+every commit on `main` is one. Changes to the tests alone and the opening of issues are not listed.
+
+## 2026-12-11
+
+*   WORKFLOW.md: larger work is considered for a fork of the agent's conversation, one step at a
+    time, to keep the agent's own context window small.
+
+## 2026-12-07
+
+*   WORKFLOW.md: what is found around a change is fixed in the work - small fixes in the change,
+    refactorings and faults in commits of their own -, not only reported.
+
+## 2026-12-04
+
+*   WORKFLOW.md: a new design principle, *Rebuild what no longer carries*.
+*   The plugin is installed from its public repository on GitHub.
+
+## 2026-11-28
+
+*   CODING.md and the modules: a pattern of a whole value is anchored at its very end; the module
+    `php` checks it with a rule of PHPStan ([issue 17](issues/17-pattern-of-a-whole-value.md)).
+
+## 2026-11-25
+
+*   `agent-workflows add` and `remove`, and the skill `setup`, add a module to a project set up or
+    remove one ([issue 16](issues/16-adding-a-module-to-a-project.md)).
+
+## 2026-11-24
+
+*   The module `twig`, beside `php` ([issue 14](issues/14-twig-module.md)).
+
+## 2026-11-23
+
+*   The module `typescript` ([issue 08](issues/08-typescript-language-module.md)).
+*   The module `php` ([issue 09](issues/09-php-language-module.md)).
+*   An install from a clone of agent-workflows no longer brings files git ignores
+    ([issue 11](issues/11-install-brings-ignored-files.md)).
+*   shell.md: alternatives in grep are written as extended expressions
+    ([issue 10](issues/10-tests-grep-alternation.md)).
+
+## 2026-11-19
+
+*   WORKFLOW.md: lessons from a project's AGENTS.md become rules for every project.
+
+## 2026-11-11
+
+*   The plugin agent-workflows: managed files, the program `agent-workflows`, the skill `setup`,
+    and the modules `python` and `rust` ([issue 02](issues/02-agent-workflows-plugin.md)).
+*   The module `go` ([issue 04](issues/04-go-language-module.md)).
+*   The module `shell` ([issue 05](issues/05-shell-language-module.md)).
+*   shell.md: every awk function has its comment
+    ([issue 03](issues/03-awk-functions-without-comments.md)).
+*   `scripts/wrapping.sh` takes a script by its first line
+    ([issue 06](issues/06-wrapping-of-shell-scripts-by-path.md)).
+
+## 2026-11-10
+
+*   The rules for git, editing, design checks and reporting.
+
+## 2026-10-29
+
+*   The project template: the rules, the documents, the issues and their checks.
