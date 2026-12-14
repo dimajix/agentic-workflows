@@ -2376,6 +2376,34 @@ the_wrapping_check_knows_the_comments_of_php_and_neon() {
     done
 }
 
+the_wrapping_check_passes_over_files_marked_vendored() {
+    project vendored
+    "$repo/bin/agent-workflows" install >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir -p vendor lib
+    long=$(awk 'BEGIN { printf "/*"; for (i = 1; i <= 25; i++) printf " word"; print " */" }')
+    for path in vendor/qr.js lib/qr.js lib/own.js lib/kept.js; do
+        printf '%s\nvar a = 1;\n' "$long" >"$path"
+    done
+    # Of the files under lib/, own.js and kept.js are the project's, marked otherwise after lib/**.
+    printf '%s\n' 'vendor/** linguist-vendored' 'lib/** linguist-vendored=true' \
+        'lib/own.js -linguist-vendored' 'lib/kept.js linguist-vendored=false' >.gitattributes
+    scripts/wrapping.sh 2>"$work/found" || true
+    for path in lib/own.js lib/kept.js; do
+        grep -qxF "$path:1: 130 characters" "$work/found" \
+            || fail "an untracked $path is not checked: $(cat "$work/found")"
+    done
+    ! grep -q "qr.js" "$work/found" || fail "a vendored file is checked: $(cat "$work/found")"
+    scripts/wrapping.sh vendor/qr.js lib/qr.js || fail "vendored files, given, are checked"
+    ! scripts/wrapping.sh lib/own.js 2>/dev/null || fail "lib/own.js, given, passed"
+    ! scripts/wrapping.sh lib/kept.js 2>/dev/null || fail "lib/kept.js, given, passed"
+    git add .gitattributes vendor/qr.js lib/qr.js
+    git commit -q -m vendored 2>"$work/refusal" || fail "$(cat "$work/refusal")"
+    : >.gitattributes
+    ! scripts/wrapping.sh vendor/qr.js 2>/dev/null || fail "vendor/qr.js, no longer marked, passed"
+}
+
 a_commit_that_only_deletes_calls_no_check_without_paths() {
     project deletion
     "$repo/bin/agent-workflows" install rust shell >/dev/null
@@ -2434,6 +2462,7 @@ run the_areas_of_issues_are_the_projects
 run a_path_with_a_space_or_an_umlaut_is_checked_whole
 run the_wrapping_check_takes_a_script_by_its_first_line
 run the_wrapping_check_knows_the_comments_of_php_and_neon
+run the_wrapping_check_passes_over_files_marked_vendored
 run a_commit_that_only_deletes_calls_no_check_without_paths
 run an_install_with_python_brings_it
 run the_ruff_settings_of_python_hold_in_a_project
