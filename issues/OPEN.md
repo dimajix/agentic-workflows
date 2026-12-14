@@ -17,6 +17,12 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 |---|---|---|---|---|
 | [15](15-modules-that-need-another.md) | open | medium | feature | bin/agent-workflows knows no module that needs another: the module `twig` of issue 14 needs `php`, whose document its own links and whose rules its rule keeps, yet `agent-workflows install twig` alone succeeds and leaves the link broken. |
 
+## Tooling and process
+
+| No. | Status | Priority | Type | Issue |
+|---|---|---|---|---|
+| [19](19-wrapping-of-vendored-files.md) | open | medium | feature | scripts/wrapping.sh checks every file with an extension it knows, also one a project marks `linguist-vendored` in its .gitattributes, so a library kept in the repository as it was published fails the check and the pre-commit hook refuses its commit. |
+
 ## Low priority
 
 | No. | Status | Priority | Type | Issue |
