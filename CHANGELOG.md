@@ -3,6 +3,11 @@
 What changed in agent-workflows, by the day it reached `main`, newest first. There are no versions:
 every commit on `main` is one. Changes to the tests alone and the opening of issues are not listed.
 
+## 2026-12-14
+
+*   `scripts/wrapping.sh` passes over a file that `.gitattributes` marks by `linguist-vendored`, a
+    file of others ([issue 19](issues/19-wrapping-of-vendored-files.md)).
+
 ## 2026-12-11
 
 *   WORKFLOW.md: larger work is considered for a fork of the agent's conversation, one step at a

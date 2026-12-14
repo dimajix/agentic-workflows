@@ -117,7 +117,10 @@ runs it.
     none of the marks above. Without arguments it checks the lines a change adds or changes, against
     `HEAD`, and new files whole; given files, it checks those of them the rules cover, whole. The
     pre-commit hook gives it the files a commit adds or changes. Neither is checked by hand or with
-    another tool: other tools count bytes or know no exceptions.
+    another tool: other tools count bytes or know no exceptions. Files of others, taken as their
+    project publishes them and never rewrapped, are marked in `.gitattributes` by
+    `linguist-vendored`, where the project keeps them (`public/assets/vendor/** linguist-vendored`),
+    and the check passes over them.
 
 ### What goes where
 

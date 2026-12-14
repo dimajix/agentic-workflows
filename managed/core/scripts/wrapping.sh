@@ -8,9 +8,11 @@
 # It checks the files the rules cover - the Markdown documents in dev/, docs/, issues/, skills/ and
 # .claude/agents/, AGENTS.md, CLAUDE.md and README.md, the comments of the source files whose
 # comment markers it knows, by their extensions below, and those of every other file whose first
-# line begins with `#!`, by the marker `#`, of .gitattributes and of .gitignore. In agent-workflows,
-# the sources of the managed files, in managed/<module>/, and the templates of a skill, in
-# skills/<skill>/templates/, are checked as the files they become.
+# line begins with `#!`, by the marker `#`, of .gitattributes and of .gitignore - but a file that
+# .gitattributes marks by `linguist-vendored`, a file of others taken as its project publishes it.
+# In agent-workflows, the sources of the managed files, in managed/<module>/, and the templates of a
+# skill, in skills/<skill>/templates/, are checked as the files they become, and passed over where
+# .gitattributes marks either path.
 # Without files, it checks what is changed against HEAD: the lines added or changed, and untracked
 # files whole; it reads their paths from git, which quotes a path holding a line break, a double
 # quote or a backslash, and such a path is not checked. With files, it checks those of them the
@@ -48,9 +50,23 @@ top=$(cd "$(git rev-parse --show-toplevel)" && pwd -P)
 checked=$(mktemp)
 trap 'rm -f "$checked"' EXIT
 
+# Whether the path `$1`, relative to the top of the repository, is of a file of others, as
+# .gitattributes marks it by `linguist-vendored`: taken as its project publishes it, and never
+# rewrapped. As for GitHub's Linguist, every value but `false` marks it, and `-linguist-vendored`
+# does not.
+is_vendored() {
+    case "$(git -C "$top" check-attr linguist-vendored -- "$1")" in
+        *": linguist-vendored: unspecified" | *": linguist-vendored: unset") return 1 ;;
+        *": linguist-vendored: false") return 1 ;;
+        *": linguist-vendored: "*) return 0 ;;
+    esac
+    return 1
+}
+
 # Whether the rules cover the file `$2`, whose path - or that of the file it becomes - is `$1`,
 # relative to the top of the repository.
 is_covered() {
+    if is_vendored "$1"; then return 1; fi
     case "$1" in
         managed/*/*)
             is_covered "${1#managed/*/}" "$2"

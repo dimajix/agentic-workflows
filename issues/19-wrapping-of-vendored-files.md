@@ -1,6 +1,6 @@
 # 19 — scripts/wrapping.sh checks the comments of vendored files
 
-**Status:** open
+**Status:** done
 **Type:** feature
 **Priority:** medium
 **Area:** Tooling and process
@@ -52,3 +52,13 @@ file with the attribute unset, which fails; `scripts/check-shell.sh` passes for 
 
 **2026-12-14.** Opened at the maintainer's request. Tried: an unwrapped `.js` file under a path
 marked `linguist-vendored` fails the script with and without arguments.
+
+**2026-12-14.** Done, as the maintainer's task asked, which came from a project that serves
+`public/assets/vendor/jsQR.js` as it is published and could not commit it: `scripts/wrapping.sh`
+asks git for `linguist-vendored` (`git check-attr`) and passes over a file that has it, given as an
+argument and found without arguments, also before its first commit, since git reads the
+`.gitattributes` of the working tree. As for GitHub's Linguist, every value but `false` marks a
+file, and `-linguist-vendored` does not. A source in `managed/` or a template of a skill is passed
+over where either its own path or that of the file it becomes is marked: asking the first path too
+keeps one `case` in the script, and holds for a project with a directory `managed/` of its own.
+CODING.md says how a project marks such files. `linguist-generated` stays checked.
