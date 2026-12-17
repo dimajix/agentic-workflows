@@ -3,6 +3,10 @@
 What changed in agent-workflows, by the day it reached `main`, newest first. There are no versions:
 every commit on `main` is one. Changes to the tests alone and the opening of issues are not listed.
 
+## 2026-12-17
+
+*   WORKFLOW.md: a new design principle, *Few simple rules, not special cases*.
+
 ## 2026-12-14
 
 *   `scripts/wrapping.sh` passes over a file that `.gitattributes` marks by `linguist-vendored`, a
