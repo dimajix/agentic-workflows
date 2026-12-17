@@ -68,6 +68,13 @@ already rejected.
     around missing ownership - is a sign that something sits on the wrong object. Simpler means
     fewer: fewer concepts a reader must know, fewer special cases (`if kind == …`), fewer
     parameters passed on only to be passed on, fewer ways of doing the same thing.
+*   **Few simple rules, not special cases.** The behaviour of the system is described by as small
+    a set of rules as it can be, each simple, each independent of the others, and each
+    recognisable as such in the code. Where the rules as they stand allow a case at the edge that
+    is a problem, or on which two of them contradict each other, the rules are questioned or
+    sharpened rather than logic built for the case: a branch for it is one more rule, written down
+    nowhere. A case the rules allow is no fault of the code: where sharpening its rule changes
+    behaviour, it is decided by the maintainer, as a rebuild is.
 *   **Rebuild what no longer carries.** Where a part of the code no longer carries what is asked of
     it - every feature bends it, its rules cut across its structure, its faults follow from its
     shape -, rebuilding it is encouraged over renovating it, if a clear improvement of the code or
@@ -215,8 +222,10 @@ these, ask rather than guess. The summary lists what was fixed along the way, un
 the way*, so that nothing changes unseen.
 
 A finding about a rare case says how it arises - which actions, in which order - and how likely it
-is. Documenting the behaviour and holding it by a test is an option beside refactoring; choose
-the one after which the code is simpler.
+is. Documenting the behaviour and holding it by a test is an option beside refactoring and beside
+sharpening the rule of the system's behaviour that allows the case (see *Few simple rules, not
+special cases* in the [design principles](#design-principles)); choose the one after which the
+code is simpler.
 
 ### Corrections become rules
 
