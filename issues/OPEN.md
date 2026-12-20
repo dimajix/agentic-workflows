@@ -17,6 +17,12 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 |---|---|---|---|---|
 | [15](15-modules-that-need-another.md) | open | medium | feature | bin/agent-workflows knows no module that needs another: the module `twig` of issue 14 needs `php`, whose document its own links and whose rules its rule keeps, yet `agent-workflows install twig` alone succeeds and leaves the link broken. |
 
+## Tooling and process
+
+| No. | Status | Priority | Type | Issue |
+|---|---|---|---|---|
+| [20](20-rulebook-shorter-and-sharper.md) | open | medium | feature | The rules an agent reads before its work (WORKFLOW.md, CODING.md and the document of a language module, about 14,700 tokens for Rust) say at length what can be said shorter, keep to no budget, and lack rules of design, of comments and of Rust, and the scripts that check them, that a neighbouring Rust project added to its own rulebook. |
+
 ## Low priority
 
 | No. | Status | Priority | Type | Issue |
