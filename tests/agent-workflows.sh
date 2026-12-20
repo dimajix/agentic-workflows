@@ -961,7 +961,7 @@ GO
         >"$work/lints" 2>&1 || true
     for expected in "store.go:15:.*(forbidigo)" "store.go:21:.*(revive)" \
         "bans.go:13:.*(forbidigo)" "bans.go:14:.*(forbidigo)" \
-        "bans.go:15:.*global logger.*(sloglint)" \
+        "bans.go:15:.*logger should not be used.*(sloglint)" \
         "bans.go:16:.*should be a string literal.*(sloglint)" "bans.go:17:.*(sloglint)" \
         "bans.go:19:.*os.Stdout.*(forbidigo)" "bans.go:20:.*(forbidigo)" \
         "limits.go:92:.*(gocyclo)" "limits.go:130:.*explanation.*(nolintlint)" \
