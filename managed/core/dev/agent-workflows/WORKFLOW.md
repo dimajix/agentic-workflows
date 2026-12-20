@@ -255,7 +255,12 @@ Do not push unless asked to, or where opening an issue asks for it.
 
 Around every commit and push:
 
-*   **The commit message.** A short subject, a blank line, and then the body.
+*   **The commit message.** A short subject, a blank line, and then the body. A commit that belongs
+    to an issue - one on its branch, the merge of that branch, the one that opens it - begins its
+    subject with `Issue`, the issue's number as the project writes it, and a colon, such as
+    `Issue 07: Count by awk in the tests`. The merge says what the work brings, without the name of
+    its branch: `Issue 07: Merge counting by awk in the tests`. `git log --grep '^Issue 07:'` then
+    finds the whole work on an issue.
 *   **Rewriting a commit.** Before amending or rewriting a commit, check with
     `git branch -r --contains <commit>` whether it has been pushed. Pushed commits are never
     rewritten without the maintainer's explicit approval.
