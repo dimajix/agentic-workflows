@@ -3,6 +3,11 @@
 What changed in agent-workflows, by the day it reached `main`, newest first. There are no versions:
 every commit on `main` is one. Changes to the tests alone and the opening of issues are not listed.
 
+## 2026-12-20
+
+*   WORKFLOW.md: every commit that belongs to an issue begins its subject with the issue's number,
+    `Issue 19: …`.
+
 ## 2026-12-17
 
 *   WORKFLOW.md: a new design principle, *Few simple rules, not special cases*.
