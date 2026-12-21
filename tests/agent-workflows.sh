@@ -110,6 +110,52 @@ an_install_writes_core_and_records_it() {
     scripts/managed-files.sh || fail "the files just written count as edited"
 }
 
+the_size_of_the_rulebook_is_shown_and_compared_with_a_revision() {
+    project size
+    "$repo/bin/agent-workflows" install >/dev/null
+    mkdir docs
+    printf '%s\n' "$(awk 'BEGIN { for (i = 0; i < 25; i++) printf "word " }')" >docs/agents.md
+    ln -s docs/agents.md AGENTS.md
+    git add -A
+    git commit -q --no-verify -m install
+    scripts/rules-size.sh >"$work/sizes"
+    workflow=$(($(wc -m <dev/agent-workflows/WORKFLOW.md) / 4))
+    grep -qx " *$workflow  dev/agent-workflows/WORKFLOW.md" "$work/sizes" \
+        || fail "WORKFLOW.md is not shown with its size: $(cat "$work/sizes")"
+    grep -qx " *31  AGENTS.md" "$work/sizes" \
+        || fail "AGENTS.md is not shown by what its link points to: $(cat "$work/sizes")"
+    printf 'more words\n' >>docs/agents.md
+    git rm -q dev/agent-workflows/CODING.md
+    scripts/rules-size.sh --at HEAD >"$work/sizes"
+    grep -qx " *31 *34 *+3  AGENTS.md" "$work/sizes" \
+        || fail "AGENTS.md is not compared through its link: $(cat "$work/sizes")"
+    grep -qx " *[0-9]* *0 *-[0-9]*  dev/agent-workflows/CODING.md" "$work/sizes" \
+        || fail "the deleted CODING.md is not compared: $(cat "$work/sizes")"
+    grep -qx " *$workflow *$workflow *+0  dev/agent-workflows/WORKFLOW.md" "$work/sizes" \
+        || fail "WORKFLOW.md is not compared: $(cat "$work/sizes")"
+    grep -q " in all, at HEAD and now$" "$work/sizes" || fail "the sum is missing"
+    ! scripts/rules-size.sh --at nothing 2>/dev/null || fail "an unknown revision passed"
+}
+
+the_limits_of_the_managed_documents_hold() {
+    project limits
+    mkdir -p scripts managed/core managed/extra
+    cp "$repo/scripts/document-limits.sh" "$repo/managed/core/scripts/rules-size.sh" scripts/
+    printf '# CLAUDE.md\n\nShort.\n' >managed/core/CLAUDE.md
+    git add -A
+    scripts/document-limits.sh || fail "a document within its limit was refused"
+    awk 'BEGIN { for (i = 0; i < 100; i++) printf "word "; print "" }' >>managed/core/CLAUDE.md
+    ! scripts/document-limits.sh 2>"$work/refusal" || fail "a document over its limit passed"
+    grep -q "^managed/core/CLAUDE.md: [0-9]* tokens, over its limit of 100$" "$work/refusal" \
+        || fail "the document over its limit is not named: $(cat "$work/refusal")"
+    git checkout -q managed/core/CLAUDE.md
+    echo "# New" >managed/extra/new.md
+    git add managed/extra/new.md
+    ! scripts/document-limits.sh 2>"$work/refusal" || fail "a document without a limit passed"
+    grep -q "^managed/extra/new.md: no limit" "$work/refusal" \
+        || fail "the document without a limit is not named: $(cat "$work/refusal")"
+}
+
 an_install_with_issues_brings_them() {
     project issues
     "$repo/bin/agent-workflows" install issues >/dev/null
@@ -2425,6 +2471,8 @@ a_commit_that_only_deletes_calls_no_check_without_paths() {
 }
 
 run an_install_writes_core_and_records_it
+run the_size_of_the_rulebook_is_shown_and_compared_with_a_revision
+run the_limits_of_the_managed_documents_hold
 run an_install_with_issues_brings_them
 run an_unknown_module_is_refused
 run a_second_install_is_refused

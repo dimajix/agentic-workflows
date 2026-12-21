@@ -5,10 +5,10 @@ every change, and how we work with the maintainer. How code is written is in [CO
 What holds for one project alone is in its [AGENTS.md](../../AGENTS.md).
 
 The files `.agent-workflows` lists are *managed files*: the documents of `dev/agent-workflows/`,
-`CLAUDE.md`, the reviewer, the scripts and parts of the hook that check the rules, and the files of
-the modules a project chose. They come from agent-workflows and are the same in every project. A
-managed file is changed in agent-workflows alone and brought into a project by
-`agent-workflows update`; the pre-commit hook refuses a commit while one differs from what
+`CLAUDE.md`, the reviewer, the scripts and parts of the hook that check the rules and measure the
+rulebook, and the files of the modules a project chose. They come from agent-workflows and are the
+same in every project. A managed file is changed in agent-workflows alone and brought into a project
+by `agent-workflows update`; the pre-commit hook refuses a commit while one differs from what
 agent-workflows wrote (`scripts/managed-files.sh`).
 
 ## The goal
@@ -193,6 +193,7 @@ The rulebook is this document, CODING.md, the document of the project's language
     every project, in `AGENTS.md` or a document in `dev/` where it holds for this one. Never into an
     agent's own memory outside the repository, which no other agent reads.
 *   **A new rule replaces, sharpens or merges** an existing one where it can.
+    `scripts/rules-size.sh` shows the size of the rulebook, and how much a change grows it.
 *   **A rule missed twice is checked by a tool** (a lint, a test, a check of the pre-commit hook),
     not written more emphatically; propose the tool as a finding. A rule a tool checks is stated in
     one line, with its tool.

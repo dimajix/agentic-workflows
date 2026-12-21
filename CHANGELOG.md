@@ -15,6 +15,8 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
     `.githooks/pre-commit` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 *   The documents of the modules and the reviewer are rewritten in plain sentences, with no rule
     changed ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/rules-size.sh` shows the size of a project's rulebook, and how much a change grows it;
+    the reviewer runs it ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

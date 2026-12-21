@@ -17,8 +17,9 @@ from one source, and checked by the project's own pre-commit hook.
 *   **A module** is a set of managed files a project has or not, laid out in `managed/<module>/` as
     they lie in the project - in a clone of agent-workflows, without the files git ignores there,
     such as a cache a tool left. `core` is the module every project has: the documents of
-    `dev/agent-workflows/`, `CLAUDE.md`, the reviewer, the hook and its parts that check the
-    managed files and the wrapping. A project chooses the others.
+    `dev/agent-workflows/`, `CLAUDE.md`, the reviewer, the hook and its parts that check the managed
+    files and the wrapping, and the script that shows the size of the rulebook. A project chooses
+    the others.
 *   **A language module** - `python`, `rust`, `go`, `shell`, `typescript`, `php`, `twig` - is a
     module that gives the rules of `CODING.md` their form in one language: its document
     `dev/agent-workflows/<language>.md`, the scripts that run its tools or check what they do not,
@@ -102,7 +103,8 @@ from one source, and checked by the project's own pre-commit hook.
 *   **`tests/`** - the tests of `bin/agent-workflows` and of what the modules bring, each in a
     project of its own made for it.
 *   **`scripts/`** - the tools that check the rules, such as `scripts/wrapping.sh` and
-    `scripts/check-shell.sh`.
+    `scripts/check-shell.sh`, and `scripts/document-limits.sh`, the check of this repository alone
+    that every managed document keeps its limit in tokens, run by the part `50-checks` of the hook.
 *   **`.githooks/`** - the pre-commit hook, which runs its parts in `.githooks/pre-commit.d`: the
     checks above, and keeping the issue overviews up to date. The hook is enabled per clone with
     `git config core.hooksPath .githooks`.
@@ -116,11 +118,12 @@ from one source, and checked by the project's own pre-commit hook.
 This repository is the source of the managed files, and uses them itself, as a project with the
 modules `issues` and `shell`. It does not copy them, as a project does, but links them:
 `dev/agent-workflows/`, the scripts, the hooks, the reviewer and the files of `issues/` that are
-managed are links into `managed/`, so that a change to a source is the change to the file, and no
-copy can fall behind. `CLAUDE.md` is the one link the other way: Claude Code resolves the imports of
-a linked `CLAUDE.md` from where the link points, so the file lies at the top and
-`managed/core/CLAUDE.md` links to it. This repository has no `.agent-workflows`;
-`bin/agent-workflows` is tried out in the projects its tests make.
+managed are links into `managed/`, but for `scripts/document-limits.sh` and `50-checks`, which are
+its own, so that a change to a source is the change to the file, and no copy can fall behind.
+`CLAUDE.md` is the one link the other way: Claude Code resolves the imports of a linked `CLAUDE.md`
+from where the link points, so the file lies at the top and `managed/core/CLAUDE.md` links to it.
+This repository has no `.agent-workflows`; `bin/agent-workflows` is tried out in the projects its
+tests make.
 
 ## Documents
 

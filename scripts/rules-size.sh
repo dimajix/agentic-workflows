@@ -1,0 +1,1 @@
+../managed/core/scripts/rules-size.sh

@@ -1,0 +1,10 @@
+#!/bin/sh
+# A part of the pre-commit hook of agent-workflows alone: every managed document keeps its limit
+# (`scripts/document-limits.sh`), whenever one of them, or the script with the limits, is part of a
+# commit.
+set -eu
+
+if ! git diff --cached --quiet -- 'managed/*.md' scripts/document-limits.sh \
+    scripts/rules-size.sh; then
+    scripts/document-limits.sh
+fi

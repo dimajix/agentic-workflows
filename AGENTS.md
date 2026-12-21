@@ -50,6 +50,7 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | The layout of the code and the linter | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
 | The plugin | `claude plugin validate .` | no - it needs Claude Code |
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
+| The limits of the managed documents | `scripts/document-limits.sh` | yes, when a managed document is part of the commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
 
@@ -62,6 +63,8 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
     that `CLAUDE.md` at its top is not loaded, which is this repository's own; and that it has no
     icon. Any other warning is looked at.
+*   **The limits of the managed documents** are only ever lowered: a change that grows a document
+    makes up for it there.
 *   **This repository has no `.agent-workflows`**, so `scripts/managed-files.sh` finds nothing to
     compare here; its managed files are links, which cannot fall behind.
 

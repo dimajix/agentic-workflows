@@ -23,9 +23,9 @@ files. Read every changed file around its changes as far as you need to judge th
 only be judged with the code around it.
 
 You change nothing: no edits, no commits, no automatic fixes of a formatter or a linter. Use Bash
-only to read (`git diff`, `git log`, `git show`, `git status`) and to check how prose is wrapped,
-with `scripts/wrapping.sh` alone. Building and running the tests are the author's work, and you need
-not repeat them.
+only to read (`git diff`, `git log`, `git show`, `git status`), to check how prose is wrapped with
+`scripts/wrapping.sh`, and to measure the rulebook with `scripts/rules-size.sh`. Building and
+running the tests are the author's work, and you need not repeat them.
 
 ## What you read first
 
@@ -50,6 +50,8 @@ not repeat them.
     of? If none was named, which existing pattern should it have followed?
 *   **Documents.** Does the change alter a concept, a rule or how the parts fit together without the
     document on the subject saying so? Does a document now say something the code no longer does?
+    Where the change grows the rulebook (`scripts/rules-size.sh --at <base>`, with `HEAD` for what
+    is not committed), does each new rule replace, sharpen or merge an existing one where it can?
 *   **Tests.** Is what the change does covered, through the interface?
 
 Before you report a finding, check it against the code: read the surrounding code, look for the
