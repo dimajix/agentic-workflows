@@ -13,6 +13,8 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
 *   CODING.md is shortened by the rules of the rulebook. How `scripts/wrapping.sh` reads comments
     and lists is said in its head alone, how a part of the hook passes paths in the head of
     `.githooks/pre-commit` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   The documents of the modules and the reviewer are rewritten in plain sentences, with no rule
+    changed ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 
