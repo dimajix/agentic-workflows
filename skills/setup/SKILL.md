@@ -47,13 +47,13 @@ committed unless the maintainer agrees.
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
     `TODO (setup)`. Some parts belong to the module `issues`, and are left out without it: in
-    `AGENTS.md`, the row on issues in "Documentation", the section "Issues" and the row "The issue
-    overviews" in "Checks"; in `README.md`, the entry of `issues/INDEX.md`; in
-    `dev/ARCHITECTURE.md`, the entry of `issues/`, the issue overviews in the entry of `.githooks/`,
-    and the line of `issues/README.md` under "Documents". The document of each language module is
-    named in three places, left out without one: in `AGENTS.md`, the row on any code in
-    "Documentation" and "Rules of this project"; in `dev/ARCHITECTURE.md`, its line under
-    "Documents".
+    `AGENTS.md`, the row on issues in "Documentation", the section "Issues" and the rows "The issue
+    overviews" and "Comments name no issue" in "Checks"; in `README.md`, the entry of
+    `issues/INDEX.md`; in `dev/ARCHITECTURE.md`, the entry of `issues/`, the issue overviews in the
+    entry of `.githooks/`, and the line of `issues/README.md` under "Documents". The document of
+    each language module is named in three places, left out without one: in `AGENTS.md`, the row on
+    any code in "Documentation" and "Rules of this project"; in `dev/ARCHITECTURE.md`, its line
+    under "Documents".
 
 ## Which case it is
 

@@ -26,6 +26,14 @@ becomes() {
     esac
 }
 
+# The path of the file `$1`, given from the current directory, relative to the top of the
+# repository. It fails where the directory of the file is none.
+from_top() {
+    dir=$(cd "$(dirname "$1")" && pwd -P) || return
+    set -- "${dir#"$top"}/$(basename "$1")"
+    printf '%s\n' "${1#/}"
+}
+
 # Whether the path `$1`, relative to the top of the repository, is of a file of others, taken as
 # its project publishes it and never rewrapped. It is so where .gitattributes marks the path, or
 # the path it becomes, by `linguist-vendored`. As for GitHub's Linguist, every value but `false`

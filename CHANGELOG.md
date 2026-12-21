@@ -49,6 +49,9 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
 *   `scripts/tuple-bindings.sh`, `scripts/import-blocks.sh` and `scripts/code-width.sh` choose their
     files by `scripts/rust-files.sh`, and shell.md says what a sourced script may set
     ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   The module `issues` brings `scripts/issue-references.sh` and its part of the hook,
+    `30-issue-references`, which refuse a comment that names an issue
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

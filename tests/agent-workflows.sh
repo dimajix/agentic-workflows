@@ -161,7 +161,48 @@ an_install_with_issues_brings_them() {
     "$repo/bin/agent-workflows" install issues >/dev/null
     [ -f issues/README.md ] && [ -x issues/generate.sh ] || fail "the issues are missing"
     [ -x .githooks/pre-commit.d/20-issues ] || fail "the hook part of the issues is missing"
+    [ -x scripts/issue-references.sh ] && [ -x .githooks/pre-commit.d/30-issue-references ] \
+        || fail "the check of references to issues is missing"
     grep -qx "module issues" .agent-workflows || fail "the module is not recorded"
+}
+
+a_comment_naming_an_issue_is_refused() {
+    project references
+    "$repo/bin/agent-workflows" install issues >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir -p "sub dir" vendor
+    printf '#!/bin/sh\n# Fixed as Issue 07 asked.\necho "issue 3"\n' >"sub dir/run me"
+    printf '// See issues/12-export.md.\nfn main() {}\n' >main.rs
+    printf 'def f():\n    """Returns it, as issue #4 asked."""\n' >shop.py
+    printf '# Notes\n\nIssue 5 is linked here.\n' >notes.md
+    (cd "sub dir" && ../scripts/issue-references.sh "run me" ../main.rs ../shop.py ../notes.md) \
+        2>"$work/found" && fail "no reference was found"
+    printf 'run me:2: Issue 07\n../main.rs:1: issues/12-\n../shop.py:2: issue #4\n' \
+        | cmp -s - "$work/found" || fail "the references found differ: $(cat "$work/found")"
+    # Neither a reason of a lint, nor a comment after code, nor a link to another tracker, nor a
+    # file of others counts.
+    {
+        echo "// See github.com/owner/repo/issues/123."
+        echo '#[expect(dead_code, reason = "issue 3")]'
+        echo "fn kept() {} // issue 9"
+    } >kept.rs
+    printf '// Issue 8\n' >vendor/lib.js
+    printf 'vendor/** linguist-vendored\n' >.gitattributes
+    scripts/issue-references.sh kept.rs vendor/lib.js || fail "what is no reference was refused"
+    # Without files, the changed and the untracked files are checked whole.
+    git add -A
+    git commit -q --no-verify -m files
+    printf '# A changed line.\n' >>"sub dir/run me"
+    printf '# Issue 6 of a new file.\n' >new.sh
+    scripts/issue-references.sh 2>"$work/found" && fail "without files, nothing was found"
+    printf 'sub dir/run me:2: Issue 07\nnew.sh:1: Issue 6\n' | cmp -s - "$work/found" \
+        || fail "without files, the references found differ: $(cat "$work/found")"
+    printf '// The main.\nfn main() {}\n' >main.rs
+    git add main.rs
+    printf '// Issue 10\n' >>main.rs
+    ! git commit -q -m reference 2>"$work/refusal" || fail "a comment naming an issue was committed"
+    grep -qxF "main.rs:3: Issue 10" "$work/refusal" || fail "$(cat "$work/refusal")"
 }
 
 an_unknown_module_is_refused() {
@@ -2686,6 +2727,7 @@ run an_install_writes_core_and_records_it
 run the_size_of_the_rulebook_is_shown_and_compared_with_a_revision
 run the_limits_of_the_managed_documents_hold
 run an_install_with_issues_brings_them
+run a_comment_naming_an_issue_is_refused
 run an_unknown_module_is_refused
 run a_second_install_is_refused
 run an_update_without_changes_changes_nothing

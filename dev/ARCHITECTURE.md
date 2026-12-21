@@ -32,11 +32,11 @@ from one source, and checked by the project's own pre-commit hook.
     `typescript`, the PHP of the rule of `twig` - its document names.
 *   **The manifest** `.agent-workflows` at the top of a project records its modules and, for every
     managed file, its path and its hash as `git hash-object` gives it.
-*   **A part of the hook** is an executable file in `.githooks/pre-commit.d/`, run by the
-    pre-commit hook in the order of their names; each is owned by one module or by the project -
-    `10-managed-files` and `80-wrapping` by `core`, `20-issues` by `issues`, `40-python`,
-    `40-rust`, `40-go`, `40-shell`, `40-typescript`, `40-php` and `40-twig` by their modules,
-    `50-checks` by the project.
+*   **A part of the hook** is an executable file in `.githooks/pre-commit.d/`, run by the pre-commit
+    hook in the order of their names; each is owned by one module or by the project -
+    `10-managed-files` and `80-wrapping` by `core`, `20-issues` and `30-issue-references` by
+    `issues`, `40-python`, `40-rust`, `40-go`, `40-shell`, `40-typescript`, `40-php` and `40-twig`
+    by their modules, `50-checks` by the project.
 
 ## How it works
 

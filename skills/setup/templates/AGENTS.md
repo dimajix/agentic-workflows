@@ -46,6 +46,7 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
+| Comments name no issue | `scripts/issue-references.sh` | yes, on the files the commit adds or changes |
 
 > **TODO (setup):** With language modules, the rows of the tables of checks in their documents, in
 > place of those of the tests, the layout and the linter, each named by its language where two

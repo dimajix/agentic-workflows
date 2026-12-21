@@ -12,7 +12,8 @@ the pre-commit hook refuses a commit that changes one. Everything else in the pr
 above all its `AGENTS.md`, which says what holds for this project alone. Besides `core`, which every
 project has, a project chooses modules:
 
-*   **`issues`** - the issues as files in the repository, with overviews generated from them.
+*   **`issues`** - the issues as files in the repository, with overviews generated from them, and
+    the check that no comment names an issue.
 *   **`python`** - the rules of Python, the settings of ruff, and the part of the hook that runs
     ruff and mypy by uv.
 *   **`rust`** - the rules of Rust, the scripts that check the width of the code, the imports, the

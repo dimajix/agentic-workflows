@@ -86,9 +86,8 @@ if [ $# -eq 0 ]; then
         | covered_only >>"$checked"
 else
     for file in "$@"; do
-        dir=$(cd "$(dirname "$file")" && pwd -P)
-        relative=${dir#"$top"}/$(basename "$file")
-        if is_covered "${relative#/}" "$file"; then echo "$file:*"; fi
+        relative=$(from_top "$file")
+        if is_covered "$relative" "$file"; then echo "$file:*"; fi
     done >"$checked"
 fi
 [ -s "$checked" ] || exit 0

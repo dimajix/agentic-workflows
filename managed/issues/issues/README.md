@@ -53,25 +53,27 @@ lines, each on a line of its own:
 - **The issue file is the one place** an issue's status, type, priority and area are kept. INDEX.md
   and OPEN.md are written from the files by `issues/generate.sh` and never edited by hand. The
   pre-commit hook (its part `.githooks/pre-commit.d/20-issues`) runs it whenever an issue is part of
-  a commit, on the issue files as they are staged, and adds the result to the commit; it is enabled
-  once per clone with `git config core.hooksPath .githooks`. Without the hook, run the script after
-  changing an issue; `issues/generate.sh --check` fails if the overviews are not up to date. The
-  script refuses an issue whose fields are missing or unknown, naming the file and the field.
+  a commit, on the issue files as they are staged, and adds the result to the commit. Without the
+  hook, run the script after changing an issue; `issues/generate.sh --check` fails if the overviews
+  are not up to date. The script refuses an issue whose fields are missing or unknown, naming the
+  file and the field.
+- **Comments name no issue:** a comment says what holds, and the issue how it came to be.
+  `scripts/issue-references.sh` checks it, run by the part `30-issue-references` of the hook.
 - **No issue ever disappears**, and **numbers are never reused** and never reassigned. A new issue
-  gets the next free number, even if issues before it are closed. Numbers are referred to — from
-  commits, from code comments, from the other documents; a number that moves eventually points at
-  something else. Numbers are written with **two digits** (`01`, not `1`) so the file listing
-  sorts correctly; from `100` onwards, three.
+  gets the next free number, even if issues before it are closed. Numbers are referred to from
+  commits and from the documents, and a number that moves eventually points at something else.
+  Numbers are written with **two digits** (`01`, not `1`) so the file listing sorts correctly;
+  from `100` onwards, three.
 - **When an issue is resolved, the status changes.** Nothing else: no deleting, no rewriting of the
   description. What was once open and how it turned out is exactly the information a deleted issue
   no longer gives.
 - **What happened goes under "History"** at the end of the issue file, with a date, as a new
-  paragraph. The existing text stays, even once it is outdated — it is the record of the problem,
+  paragraph. The existing text stays, even once it is outdated: it is the record of the problem,
   not of the solution.
 - **A rename leaves the issues alone.** An issue records the names as they were when it was
   written: a rename across the repository changes the text of no issue, its links included.
-- **Changing an existing issue** - its status, its history, a decision recorded - belongs to the
-  work on it, on its branch; only opening a new one happens on `main` (below).
+- **Changing an existing issue,** its status, its history or a decision recorded, belongs to the
+  work on it, on its branch. Only opening a new one happens on `main` (below).
 
 ## Creating a new issue
 
