@@ -77,18 +77,16 @@ BEGIN {
     owner = ""
     header = ""
     guarded = 0
-    skipping = 0
     while ((getline line < file) > 0) {
         sub(/\r$/, "", line)
-        if (skipping) {
-            if (line ~ /^\}/) skipping = 0
-            continue
-        }
         if (line ~ /^#\[cfg\(.*[(, ]test[,)]/) { guarded = 1; continue }
         if (line ~ /^#/ || line ~ /^\/\//) continue
-        if (guarded && line ~ /^[^ ]/) {
+        # A guarded item begins at the first line after its guard that begins with a letter, past
+        # the lines of attributes rustfmt breaks. Nothing in it is counted, since only the header of
+        # an `impl` gives the methods below it an owner.
+        if (guarded && line ~ /^[A-Za-z_]/) {
             guarded = 0
-            if (line !~ /;$/ && line !~ /\}$/) skipping = 1
+            owner = ""
             continue
         }
         # The header of an `impl` runs from its first line to its `{` or its `where`, since rustfmt
