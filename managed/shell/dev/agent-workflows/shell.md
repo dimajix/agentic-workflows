@@ -57,7 +57,10 @@ of the project only without these options. shfmt with these options and `-w` lay
 ### Visibility
 
 Visibility does not apply: a script has no interface beyond its arguments, its output and its exit
-status, which its comment describes.
+status, which its comment describes. A script sourced by another is the exception. Its interface is
+its functions and variables, which its head describes, and it is never run, so it sets no options.
+The script that sources it names it by `# shellcheck source=…`, which `scripts/check-shell.sh`
+follows.
 
 ### Patterns of a whole value
 
@@ -85,9 +88,10 @@ pattern of file names.
 
 ## Error handling
 
-*   **Errors end the script.** Every script begins with `set -eu`. A failure that is expected is
-    told apart by `if`, `||` or the exit status. It is named on standard error, beginning with what
-    it is about, the program or the file at fault (`release: …`, `versions.txt: …`).
+*   **Errors end the script.** Every script that is run begins with `set -eu`. A failure that is
+    expected is told apart by `if`, `||` or the exit status. It is named on standard error,
+    beginning with what it is about, the program or the file at fault (`release: …`,
+    `versions.txt: …`).
 *   **Where `set -e` does not hold.** A function called as the condition of `if`, `while`, `&&` or
     `||`, or after `!`, runs with `-e` turned off throughout, so a command that fails in it does not
     end it. A function whose failures are to end it is called as a command of its own, or in a

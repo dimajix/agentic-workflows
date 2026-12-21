@@ -19,6 +19,8 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
     the reviewer runs it ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 *   The module `rust` brings `scripts/rust-text.awk`, which reads Rust source for its checks
     ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/check-shell.sh` follows what a script sources, named by `# shellcheck source=…`;
+    shell.md says how such a script is written ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

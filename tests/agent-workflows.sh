@@ -1154,6 +1154,25 @@ SH
     done
 }
 
+a_script_is_checked_with_what_it_sources() {
+    project sourced
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    # shellcheck disable=SC2016 # the script is written, not run, here
+    printf '#!/bin/sh\n# A library.\ngreeting=hello\nshout() {\n    echo $1\n}\n' >lib.sh
+    cat >main.sh <<'SH'
+#!/bin/sh
+set -eu
+here=$(dirname "$0")
+# shellcheck source=lib.sh
+. "$here/lib.sh"
+shout "$greeting"
+SH
+    scripts/check-shell.sh main.sh 2>"$work/found" \
+        || fail "a script was checked without what it sources: $(cat "$work/found")"
+    ! scripts/check-shell.sh lib.sh 2>"$work/found" || fail "the library with a finding passed"
+    grep -q "^lib.sh:5:.*SC2086" "$work/found" || fail "$(cat "$work/found")"
+}
+
 the_hook_part_of_shell_refuses_a_script_with_a_finding() {
     project shellhook
     "$repo/bin/agent-workflows" install shell >/dev/null
@@ -2548,6 +2567,7 @@ run the_hook_part_of_go_runs_the_linter_when_code_is_committed
 run an_install_with_shell_brings_it
 run the_check_of_shell_takes_the_shell_scripts_alone
 run the_layout_of_shell_scripts_is_that_of_shell_md
+run a_script_is_checked_with_what_it_sources
 run the_hook_part_of_shell_refuses_a_script_with_a_finding
 run an_install_with_typescript_brings_it
 run the_settings_of_typescript_hold_in_a_project
