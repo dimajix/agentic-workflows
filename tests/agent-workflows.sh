@@ -15,9 +15,10 @@ repo=$(cd "$(dirname "$0")/.." && pwd -P)
 # they expect cargo with clippy, of Rust 1.85 or later, for the settings of the module rust, Go 1.21
 # or later with golangci-lint 2.11 or later for those of the module go, ShellCheck 0.11 or later
 # with shfmt 3.7 or later for the module shell, Node 22 from 22.22.2, 24 from 24.15, or 26 and
-# later, with npm for the module typescript, whose tools npm installs in the versions below, and
-# PHP 8.4 or later with Composer for the modules php and twig, whose tools Composer installs in
-# theirs.
+# later, with npm 11.6 or later for the module typescript, whose tools npm installs in the versions
+# below, and PHP 8.4 or later with Composer for the modules php and twig, whose tools Composer
+# installs in theirs. Node 24 and 26 bring such an npm, Node 22 does not: an earlier npm crashes,
+# without a lockfile, on a Vitest that is not the newest.
 ruff=ruff@0.14.3
 eslint=10.15.0
 eslint_comments=4.8.1
@@ -812,7 +813,7 @@ RUST
 }
 
 the_types_of_many_methods_are_listed_for_the_review() {
-    project types
+    project type-size
     "$repo/bin/agent-workflows" install rust >/dev/null
     mkdir -p "src/sub dir"
     {
@@ -1738,7 +1739,8 @@ JSON
     # Prettier takes what its configuration leaves open from an .editorconfig: these it may not.
     printf 'root = true\n\n[*]\nindent_style = tab\nmax_line_length = 80\nquote_type = single\n' \
         >.editorconfig
-    npm install --silent --no-audit --no-fund
+    npm install --no-audit --no-fund >"$work/install" 2>&1 \
+        || fail "npm $(npm --version) did not install the tools: $(cat "$work/install")"
     mkdir src
     sources_of_typescript
     breaches_of_typescript
