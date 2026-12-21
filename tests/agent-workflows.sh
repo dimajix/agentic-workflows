@@ -650,7 +650,30 @@ an_install_with_rust_brings_it() {
         .githooks/pre-commit.d/40-rust; do
         [ -x "$path" ] || fail "$path is missing or not executable"
     done
+    [ -f scripts/rust-text.awk ] || fail "scripts/rust-text.awk is missing"
     grep -qx "module rust" .agent-workflows || fail "the module is not recorded"
+}
+
+the_tuple_bindings_are_read_past_literals_and_by_characters() {
+    project bindings
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    cat >a.rs <<'RUST'
+fn f<'a>(x: &'a str) {
+    let s = "let (a, b) =\n (1, 2);";
+    let (a, b) = (')', "(");
+    let (c, d) = (r#"("#, '\'');
+    /* let (e, f) =
+       (1, 2); */
+    let (g, h) =
+        (x, x);
+}
+RUST
+    wide=$(awk 'BEGIN { for (i = 0; i < 70; i++) printf "ä" }')
+    printf 'fn g() {\n    let (a, b) = ("%s", 123456);\n    let (c, d) = ("%s", 1234567);\n}\n' \
+        "$wide" "$wide" >b.rs
+    ! scripts/tuple-bindings.sh a.rs b.rs 2>"$work/found" || fail "no binding was found"
+    printf 'a.rs:7: across 2 lines\nb.rs:3: 101 characters\n' | cmp -s - "$work/found" \
+        || fail "the bindings found differ: $(cat "$work/found")"
 }
 
 the_settings_of_rust_hold_in_a_project() {
@@ -2516,6 +2539,7 @@ run an_install_with_python_brings_it
 run the_ruff_settings_of_python_hold_in_a_project
 run the_hook_part_of_python_runs_the_tools_when_code_is_committed
 run an_install_with_rust_brings_it
+run the_tuple_bindings_are_read_past_literals_and_by_characters
 run the_settings_of_rust_hold_in_a_project
 run the_hook_part_of_rust_runs_the_tools_and_the_scripts
 run an_install_with_go_brings_it
