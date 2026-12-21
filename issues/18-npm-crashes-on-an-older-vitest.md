@@ -1,6 +1,6 @@
 # 18 — npm before 11.6 crashes on a Vitest that is not the newest, and fails the test of typescript
 
-**Status:** open
+**Status:** done
 **Type:** bug
 **Priority:** high
 **Area:** Testing
@@ -79,3 +79,14 @@ npm 10.9.8, 10.9.11, 11.0.0 to 11.6.1, 11.12.1, 11.21.3 and 12.2.3, by `--before
 `overrides`. The module `typescript` was built on 2026-11-23, tried with Node 22.23, when Vitest
 5.1.1 was the newest; npm 10.9.8 was installed on the machine that morning, before the commit of
 the module.
+
+**2026-12-21.** Decided by the maintainer: the tests need npm 11.6 or later, named in the
+prerequisites of `AGENTS.md` and in the head of `tests/agent-workflows.sh`, which also says that
+Node 22 does not bring it. The test installs without `--silent` and fails with the version of npm
+and what it says. Tried on the same day: with npm 10.9.9 of Node 22.23.4 the test fails with npm's
+`edgesOut`; with npm 11.21.3, installed in a directory of its own and put first on the path, it
+passes. `typescript.md` asks nothing more of a project, which installs from its lockfile.
+Fixed along the way: once npm installed the tools, the test failed where it writes what tsc
+reports, at `$work/types`, which the test of `type-size.sh` of issue
+[20](20-rulebook-shorter-and-sharper.md) had made the directory of its project; that project is
+named `type-size` now.

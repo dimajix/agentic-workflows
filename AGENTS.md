@@ -59,9 +59,10 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 *   **The tests** need uv, which runs ruff for the module `python`, cargo with clippy, of Rust
     1.85 or later, for the module `rust`, Go 1.21 or later with golangci-lint 2.11 or later for
     the module `go`, ShellCheck 0.11 or later with shfmt 3.7 or later for the module `shell`,
-    Node 22 from 22.22.2, 24 from 24.15, or 26 and later, with npm, which installs the tools of the
-    module `typescript`, and PHP 8.4 or later with Composer, which installs those of the modules
-    `php` and `twig`; a test fails, not skips, without them.
+    Node 22 from 22.22.2, 24 from 24.15, or 26 and later, with npm 11.6 or later, which installs
+    the tools of the module `typescript` and which Node 22 does not bring, and PHP 8.4 or later
+    with Composer, which installs those of the modules `php` and `twig`; a test fails, not skips,
+    without them.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
     that `CLAUDE.md` at its top is not loaded, which is this repository's own; and that it has no
     icon. Any other warning is looked at.
