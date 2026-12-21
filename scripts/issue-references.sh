@@ -1,0 +1,1 @@
+../managed/issues/scripts/issue-references.sh

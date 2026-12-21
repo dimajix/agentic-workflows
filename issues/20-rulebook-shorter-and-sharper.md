@@ -265,3 +265,40 @@ change to what a project gets has its line in CHANGELOG.md.
 **2026-12-20.** Opened at the maintainer's request, after comparing the rulebook here with that of
 a neighbouring Rust project, its scripts, its pre-commit hook and its PATTERNS.md. The decisions
 marked above were taken by the maintainer in that comparison.
+
+**2026-12-21.** The steps carried out on the branch, each reviewed by the reviewer and committed on
+its own, at the maintainer's request to carry out the whole issue and look at it before the merge.
+What the steps decided beyond the description above:
+
+*   **`unreachable_pub` is off.** It reports the `pub` method of a type that is `pub(crate)`, which
+    the rule that a member is `pub` or private asks for; the maintainer decided for the rule of
+    members. The test of the settings of Rust holds that such a method is not reported.
+*   **The limits press, they do not cut.** Set first just above the sizes the shortening reached,
+    they were raised by the maintainer to a margin of about a tenth, and the rule of AGENTS.md that
+    they are only ever lowered became: a change that grows a document makes up for it there where
+    it can, never by dropping or softening a rule, and the maintainer raises a limit where a rule
+    finds no room. WORKFLOW.md says that shortening never drops or softens a rule.
+*   **The reader of comments** shared is `scripts/comments.sh` with `scripts/comments.awk` of
+    `core`, used by `wrapping.sh` and `issue-references.sh`. `member-visibility.sh` reads the lines
+    a change adds by a reader of its own, like that of `wrapping.sh`, and parses the text of the
+    diff for its paths rather than reading them separated by NUL. `import-blocks.sh` stays a reader
+    of lines and does not use `rust-text.awk`.
+*   **`issue-references.sh`** reads comments as `comments.awk` reads them for the wrapping, so that
+    a comment is the same thing to both checks: it does not read a comment after code on its line,
+    nor the reason of a silenced lint (`reason = "…"`). A path into `issues/` is a reference only
+    with its number and a dash, so that a link to the issues of another tracker is none.
+*   **`type-size.sh`** counts an `impl` after a block guarded by `cfg(test)` and one with nested
+    generics, reads the paths whole, and passes over no paths of other projects. It takes
+    `cfg(not(test))` for code of tests too.
+*   **A sourced script sets no options.** shell.md says that `set -eu` begins every script that is
+    run; a script another sources, such as `comments.sh`, is never run and would change the
+    options of its caller. Its interface is its functions, its variables and the positional
+    parameters it sets.
+*   **The reviewer runs `scripts/rules-size.sh`,** besides `scripts/type-size.sh`, to weigh how
+    much a change grows the rulebook, as "The rulebook" of WORKFLOW.md asks.
+*   **Nothing lost in the shortening.** An agent that had not seen the work compared every rule of
+    the managed documents on `main` with the branch. What it found softened was restored: the
+    answers to a rare case that does no harm (refactoring beside documenting it, the simpler
+    chosen), the questions of the self-review, the reason why every line of a document in `dev/`
+    costs, and "called from a few places" of small return values.
+*   **The configuration in the documents of the modules** stays open, as above.

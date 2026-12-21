@@ -21,6 +21,7 @@ change something, read the document on its subject:
 |---|---|
 | any code | [CODING.md](dev/agent-workflows/CODING.md), [shell.md](dev/agent-workflows/shell.md) and the [rules of this project](#rules-of-this-project) |
 | the parts of the project, which part owns what | [ARCHITECTURE.md](dev/ARCHITECTURE.md) |
+| a new piece of the design: the pattern it follows | [PATTERNS.md](dev/PATTERNS.md) |
 | a module of a language | its document, [managed/python/dev/agent-workflows/python.md](managed/python/dev/agent-workflows/python.md), [managed/rust/dev/agent-workflows/rust.md](managed/rust/dev/agent-workflows/rust.md), [managed/go/dev/agent-workflows/go.md](managed/go/dev/agent-workflows/go.md), [managed/shell/dev/agent-workflows/shell.md](managed/shell/dev/agent-workflows/shell.md), [managed/typescript/dev/agent-workflows/typescript.md](managed/typescript/dev/agent-workflows/typescript.md), [managed/php/dev/agent-workflows/php.md](managed/php/dev/agent-workflows/php.md) or [managed/twig/dev/agent-workflows/twig.md](managed/twig/dev/agent-workflows/twig.md) |
 | the skill that sets a project up | [skills/setup/SKILL.md](skills/setup/SKILL.md) and its templates |
 | issues: their fields, keeping them, opening one | [issues/README.md](issues/README.md) |
@@ -50,8 +51,10 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | The layout of the code and the linter | `scripts/check-shell.sh` | yes, on the shell scripts the commit adds or changes |
 | The plugin | `claude plugin validate .` | no - it needs Claude Code |
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
+| The limits of the managed documents | `scripts/document-limits.sh` | yes, when a managed document is part of the commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
+| Comments name no issue | `scripts/issue-references.sh` | yes, on the files the commit adds or changes |
 
 *   **The tests** need uv, which runs ruff for the module `python`, cargo with clippy, of Rust
     1.85 or later, for the module `rust`, Go 1.21 or later with golangci-lint 2.11 or later for
@@ -62,6 +65,9 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
     that `CLAUDE.md` at its top is not loaded, which is this repository's own; and that it has no
     icon. Any other warning is looked at.
+*   **The limits of the managed documents** press, they do not cut. A change that grows a document
+    makes up for it there where it can, by merging or sharpening, never by dropping or softening a
+    rule. Where a rule finds no room, the maintainer raises the limit.
 *   **This repository has no `.agent-workflows`**, so `scripts/managed-files.sh` finds nothing to
     compare here; its managed files are links, which cannot fall behind.
 

@@ -3,6 +3,67 @@
 What changed in agent-workflows, by the day it reached `main`, newest first. There are no versions:
 every commit on `main` is one. Changes to the tests alone and the opening of issues are not listed.
 
+## 2026-12-21
+
+*   WORKFLOW.md: a section *The rulebook*, which takes up *Corrections become rules*: a new rule
+    replaces, sharpens or merges an existing one, and rules are terse. WORKFLOW.md itself is
+    shortened by these rules ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   CODING.md: comments and documents are written in plain sentences, without asides between
+    dashes ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   CODING.md is shortened by the rules of the rulebook. How `scripts/wrapping.sh` reads comments
+    and lists is said in the heads of the scripts alone, how a part of the hook passes paths in the
+    head of `.githooks/pre-commit` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   The documents of the modules and the reviewer are rewritten in plain sentences, with no rule
+    changed ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/rules-size.sh` shows the size of a project's rulebook, and how much a change grows it;
+    the reviewer runs it ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   The module `rust` brings `scripts/rust-text.awk`, which reads Rust source for its checks
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/check-shell.sh` follows what a script sources, named by `# shellcheck source=…`;
+    shell.md says how such a script is written ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/comments.sh` and `scripts/comments.awk` of core read the comments of source files for
+    `scripts/wrapping.sh` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/wrapping.sh` checks the comments of awk programs, `*.awk`
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   WORKFLOW.md: the principles *Concepts need a reason*, *Names follow concepts*, *Methods are
+    generic, callers specialise*, *Reachability is decided* and *A large type orchestrates its
+    parts*. A test is no user; a case that does harm is answered by a sharper rule; *Restructure,
+    then extend, or rebuild* merges two principles
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   CODING.md: comments say what holds, without issue numbers or history; doc comments say only
+    what the signature does not, for which ruff's `D417` is off and `jsdoc/check-param-names`
+    allows a parameter left out; a `match` is no multiplexer; a test is named in about ten words
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   rust.md no longer says that `scripts/import-blocks.sh` checks imports in a function, which
+    CODING.md does not allow ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   rust.md: a member is `pub` or private, an `impl` stays in its module, what only tests use stands
+    in an `impl` of its own, a dependency only a feature uses is optional, and a line of code is
+    longer than 100 characters only by a literal that fits in no way. `unreachable_pub` is off,
+    since it reports the `pub` method of a type that is not `pub`: a project takes it out of its
+    `Cargo.toml` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/code-width.sh` and `scripts/member-visibility.sh` of the module `rust` check the width
+    of code rustfmt leaves and the reach of members in the hook. A project adds their rows to the
+    table of checks of its `AGENTS.md` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/type-size.sh` of the module `rust` lists the types of more than about 25 methods, and
+    the reviewer runs it ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/tuple-bindings.sh`, `scripts/import-blocks.sh` and `scripts/code-width.sh` choose their
+    files by `scripts/rust-files.sh`, and shell.md says what a sourced script may set
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   The module `issues` brings `scripts/issue-references.sh` and its part of the hook,
+    `30-issue-references`, which refuse a comment that names an issue
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/wrapping.sh` checks what is changed also where git is set to show diffs by a program
+    of its own (`diff.external`).
+*   WORKFLOW.md: shortening a document never drops or softens a rule
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   Every project has a `dev/PATTERNS.md` of its own: the patterns its design follows, one rule each,
+    with what it rules out. WORKFLOW.md has a plan name the entry each new piece follows: a piece
+    no entry covers goes before the maintainer, and a pattern decided becomes its entry. The
+    reviewer checks it. The setup skill writes it from a template, in the form of an example, and
+    the section "Principles" of the template of `dev/ARCHITECTURE.md` goes into it. A project set
+    up already writes it with the setup skill
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+
 ## 2026-12-20
 
 *   WORKFLOW.md: every commit that belongs to an issue begins its subject with the issue's number,

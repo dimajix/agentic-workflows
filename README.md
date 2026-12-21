@@ -12,11 +12,13 @@ the pre-commit hook refuses a commit that changes one. Everything else in the pr
 above all its `AGENTS.md`, which says what holds for this project alone. Besides `core`, which every
 project has, a project chooses modules:
 
-*   **`issues`** - the issues as files in the repository, with overviews generated from them.
+*   **`issues`** - the issues as files in the repository, with overviews generated from them, and
+    the check that no comment names an issue.
 *   **`python`** - the rules of Python, the settings of ruff, and the part of the hook that runs
     ruff and mypy by uv.
-*   **`rust`** - the rules of Rust, the scripts that check the imports and the tuple bindings, and
-    the part of the hook that runs them with rustfmt and clippy.
+*   **`rust`** - the rules of Rust, the scripts that check the width of the code, the imports, the
+    tuple bindings and the reach of members, one that lists the large types for the review, and the
+    part of the hook that runs the checks with rustfmt and clippy.
 *   **`go`** - the rules of Go, and the part of the hook that runs golangci-lint.
 *   **`shell`** - the rules of POSIX shell scripts, and the script and the part of the hook that
     run ShellCheck and shfmt on them.
@@ -30,7 +32,8 @@ project has, a project chooses modules:
 ## Documentation
 
 - **[dev/ARCHITECTURE.md](dev/ARCHITECTURE.md)**: The overall picture for working on the repository:
-  its parts, its concepts, how they work together, and the principles of its design.
+  its parts, its concepts and how they work together. The patterns of its design are in
+  [dev/PATTERNS.md](dev/PATTERNS.md).
 - **[AGENTS.md](AGENTS.md)**: The entry point for coding agents; how we work together is in
   [dev/agent-workflows/WORKFLOW.md](dev/agent-workflows/WORKFLOW.md), for agents and contributors
   alike.
@@ -53,10 +56,11 @@ claude plugin install agent-workflows@dimajix
 
 Then, in the repository of a project, new or existing, run the skill `/agent-workflows:setup`. For a
 new project it asks about the project and writes its files from the answers; for an existing one it
-first puts a plan before you of what becomes of its rules, documents and checks. In a project set
-up already, the skill adds or removes a module, after a plan of what the module brings to the
-project's own files. While the plugin is enabled, the program `agent-workflows` is on the path of
-Claude Code's Bash tool.
+first puts a plan before you of what becomes of its rules, documents and checks. In a project set up
+already, the skill adds or removes a module, after a plan of what the module brings to the project's
+own files, or writes a file of the project whose template came later, such as `dev/PATTERNS.md`.
+While the plugin is enabled, the program `agent-workflows` is on the path of Claude Code's Bash
+tool.
 
 To bring a project the current rules, update the plugin:
 
@@ -78,10 +82,11 @@ path/to/agent-workflows/bin/agent-workflows install issues python
 ```
 
 It writes the managed files, records them and enables the hooks. The files the project owns are then
-written by hand: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md` and
+written by hand: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`, `dev/PATTERNS.md` and
 `.githooks/pre-commit.d/50-checks` from the templates in
-[skills/setup/templates/](skills/setup/templates/), and what the document of a language module asks
-of the project's own configuration, such as the lines of `pyproject.toml`. Later,
+[skills/setup/templates/](skills/setup/templates/), `dev/PATTERNS.md` in the form of
+[the example](skills/setup/examples/PATTERNS.md), and what the document of a language module asks of
+the project's own configuration, such as the lines of `pyproject.toml`. Later,
 `bin/agent-workflows update` of a current clone brings the project the current managed files.
 
 A module is added to a project that is set up by `bin/agent-workflows add <module>...`, and removed

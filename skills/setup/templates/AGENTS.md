@@ -17,6 +17,7 @@ change something, read the document on its subject:
 |---|---|
 | any code | [CODING.md](dev/agent-workflows/CODING.md) and the [rules of this project](#rules-of-this-project) |
 | the parts of the project, which part owns what | [ARCHITECTURE.md](dev/ARCHITECTURE.md) |
+| a new piece of the design: the pattern it follows | [PATTERNS.md](dev/PATTERNS.md) |
 | issues: their fields, keeping them, opening one | [issues/README.md](issues/README.md) |
 
 ## Issues
@@ -46,6 +47,7 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 | The managed files | `scripts/managed-files.sh` | yes, on every commit |
 | The wrapping of prose | `scripts/wrapping.sh` | yes, on the files the commit adds or changes |
 | The issue overviews | `issues/generate.sh --check` | regenerated, when an issue is part of the commit |
+| Comments name no issue | `scripts/issue-references.sh` | yes, on the files the commit adds or changes |
 
 > **TODO (setup):** With language modules, the rows of the tables of checks in their documents, in
 > place of those of the tests, the layout and the linter, each named by its language where two

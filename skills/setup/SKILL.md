@@ -4,7 +4,8 @@ description: >-
   Sets a project up with agent-workflows - the rules of how we work, the scripts and hook parts that
   check them, and the modules the project chooses: a new project from an interview with the
   maintainer, an existing one from a plan of what becomes of its rules, documents and checks, and
-  one set up already that adds or removes a module from a plan of what the module brings.
+  one set up already that adds or removes a module from a plan of what the module brings, or writes
+  a file of its own whose template came later.
 disable-model-invocation: true
 ---
 
@@ -29,40 +30,44 @@ committed unless the maintainer agrees.
     `issues/README.md` describes; `python` brings the rules of Python, the settings of ruff and the
     part of the hook that runs the formatter, the linter and the type checker, as its
     `dev/agent-workflows/python.md` describes; `rust` the rules of Rust, the scripts that check the
-    imports and the tuple bindings, and the part of the hook that runs them with rustfmt and clippy,
-    as its `dev/agent-workflows/rust.md` describes; `go` the rules of Go, and the part of the hook
-    that runs golangci-lint, as its `dev/agent-workflows/go.md` describes; `shell` the rules of
-    POSIX shell scripts, and the script and the part of the hook that run ShellCheck and shfmt on
-    them, as its `dev/agent-workflows/shell.md` describes - beside another language module too,
-    for the scripts of a project in another language; `typescript` the rules of TypeScript and of
-    the HTML and CSS beside it, the settings of the compiler, of ESLint and of Prettier, and the
+    width of the code, the imports, the tuple bindings and the reach of members, one that lists the
+    large types for the review, and the part of the hook that runs the checks with rustfmt and
+    clippy, as its `dev/agent-workflows/rust.md` describes; `go` the rules of Go, and the part of
+    the hook that runs golangci-lint, as its `dev/agent-workflows/go.md` describes; `shell` the
+    rules of POSIX shell scripts, and the script and the part of the hook that run ShellCheck and
+    shfmt on them, as its `dev/agent-workflows/shell.md` describes - beside another language module
+    too, for the scripts of a project in another language; `typescript` the rules of TypeScript and
+    of the HTML and CSS beside it, the settings of the compiler, of ESLint and of Prettier, and the
     part of the hook that runs them with the type checker, as its
     `dev/agent-workflows/typescript.md` describes; `php` the rules of PHP, the settings of
     PHP_CodeSniffer and of PHPStan with a rule on the end of a pattern, and the part of the hook
-    that runs them, as its `dev/agent-workflows/php.md` describes; `twig`, beside `php`, the
-    rules of the templates of Twig, the settings of Twig-CS-Fixer with a rule on the length of a
-    line, and the part of the hook that runs it, as its `dev/agent-workflows/twig.md` describes.
+    that runs them, as its `dev/agent-workflows/php.md` describes; `twig`, beside `php`, the rules
+    of the templates of Twig, the settings of Twig-CS-Fixer with a rule on the length of a line, and
+    the part of the hook that runs it, as its `dev/agent-workflows/twig.md` describes.
 *   **The templates** of the files the project owns, in
-    `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
-    and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker
+    `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`,
+    `dev/ARCHITECTURE.md`, `dev/PATTERNS.md` and `.githooks/pre-commit.d/50-checks`, and an example
+    of a `dev/PATTERNS.md` in `${CLAUDE_PLUGIN_ROOT}/skills/setup/examples/PATTERNS.md`, which shows
+    the form and is not copied. Every place they leave to the project carries the marker
     `TODO (setup)`. Some parts belong to the module `issues`, and are left out without it: in
-    `AGENTS.md`, the row on issues in "Documentation", the section "Issues" and the row "The issue
-    overviews" in "Checks"; in `README.md`, the entry of `issues/INDEX.md`; in
-    `dev/ARCHITECTURE.md`, the entry of `issues/`, the issue overviews in the entry of `.githooks/`,
-    and the line of `issues/README.md` under "Documents". The document of each language module is
-    named in three places, left out without one: in `AGENTS.md`, the row on any code in
-    "Documentation" and "Rules of this project"; in `dev/ARCHITECTURE.md`, its line under
-    "Documents".
+    `AGENTS.md`, the row on issues in "Documentation", the section "Issues" and the rows "The issue
+    overviews" and "Comments name no issue" in "Checks"; in `README.md`, the entry of
+    `issues/INDEX.md`; in `dev/ARCHITECTURE.md`, the entry of `issues/`, the issue overviews in the
+    entry of `.githooks/`, and the line of `issues/README.md` under "Documents". The document of
+    each language module is named in three places, left out without one: in `AGENTS.md`, the row on
+    any code in "Documentation" and "Rules of this project"; in `dev/ARCHITECTURE.md`, its line
+    under "Documents".
 
 ## Which case it is
 
-Look at the repository first. A repository without code, documents of its own or rules for agents
-is a **new project**; anything else - an `AGENTS.md`, a `CLAUDE.md`, coding guidelines, documents,
+Look at the repository first. A repository without code, documents of its own or rules for agents is
+a **new project**; anything else - an `AGENTS.md`, a `CLAUDE.md`, coding guidelines, documents,
 scripts that check rules, a pre-commit hook, issues, or code alone - makes it an **existing
-project**, even a small one. If `.agent-workflows` exists, it is a **project set up already**:
-to add or remove a module, follow its section below; to bring it the current managed files, point
-to `agent-workflows update` instead. If the directory is no git repository yet, it is a new
-project: ask the maintainer, and make one with `git init`.
+project**, even a small one. If `.agent-workflows` exists, it is a **project set up already**: to
+add or remove a module, or to write a file of its own whose template came later, follow its section
+below; to bring it the current managed files, point to `agent-workflows update` instead. If the
+directory is no git repository yet, it is a new project: ask the maintainer, and make one with
+`git init`.
 
 The setup is a piece of work like any other, on a branch of its own as `WORKFLOW.md` says - in a
 repository without a commit, it is the first commit on `main`.
@@ -89,8 +94,9 @@ repository without a commit, it is the first commit on `main`.
     *   **The license.**
 2.  **Install.** Run `agent-workflows install` with the modules chosen.
 3.  **The files the project owns.**
-    *   `AGENTS.md`, `README.md` and `dev/ARCHITECTURE.md`, from the templates and the answers. A
-        section of a template with nothing to say yet is left out rather than kept empty.
+    *   `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md` and `dev/PATTERNS.md`, from the templates
+        and the answers, the last in the form of the example. A section of a template with nothing
+        to say yet is left out rather than kept empty.
     *   With each language module, what its section "The configuration" asks of the files of the
         project: with `python`, the lines of `pyproject.toml`; with `rust`, the lints of the
         `Cargo.toml` of the workspace, `[lints] workspace = true` in that of every crate,
@@ -133,8 +139,8 @@ the managed files. Nothing is installed or rewritten before the maintainer has a
         agent-workflows has it -, or belongs to the language - into the module of the language, or
         into the rules of the project while there is none -, or holds for this project alone - into
         its `AGENTS.md`, or a document in `dev/`.
-    *   **A document** is for working on the code - into `dev/` - or for the users of the product -
-        into `docs/`.
+    *   **A document** is for working on the code, into `dev/`, or for the users of the product,
+        into `docs/`. The decisions its design repeats become the entries of `dev/PATTERNS.md`.
     *   **A script or a part of the hook** is replaced by a managed one - where it differs, say how:
         an improvement belongs into agent-workflows -, or checks something of the project alone and
         becomes a part of the hook of its own, such as `50-checks`.
@@ -154,9 +160,13 @@ the managed files. Nothing is installed or rewritten before the maintainer has a
 
 ## A project set up already
 
-A project set up already changes its modules: it adds one - for a language it takes up, or one
-that came after it was set up -, or removes one. Nothing is added or removed before the maintainer
-has agreed to a plan.
+A project set up already changes its modules: it adds one, for a language it takes up or one that
+came after it was set up, or removes one. It also writes a file of its own whose template came after
+it was set up, such as `dev/PATTERNS.md`, as step 3 of a new project writes it, from what the
+project has in place of answers. Its entries come from the decisions its design repeats, among them
+the section "Principles" of its `dev/ARCHITECTURE.md`, which goes; the rows and lines the templates
+now have for the file are added to `AGENTS.md`, `README.md` and `dev/ARCHITECTURE.md`. Nothing is
+added or removed before the maintainer has agreed to a plan.
 
 1.  **The plan.** Read its `.agent-workflows`, `AGENTS.md`, `README.md` and `dev/ARCHITECTURE.md`,
     and what it keeps of its own for the language of the module, and put before the maintainer

@@ -78,7 +78,8 @@ export default defineConfig(
         },
       ],
       "jsdoc/require-description": ["error", { contexts: ["any"] }],
-      "jsdoc/check-param-names": "error",
+      // A parameter is described where its name and type do not say enough, never by a wrong name.
+      "jsdoc/check-param-names": ["error", { disableMissingParamChecks: true }],
       "jsdoc/no-types": "error",
       // Imports: a type is imported as one.
       "@typescript-eslint/consistent-type-imports": "error",

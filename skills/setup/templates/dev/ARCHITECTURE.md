@@ -1,8 +1,9 @@
 # Architecture
 
-This document draws the overall picture of the project - what the parts are, how they work
-together, and the principles the design follows. Every section ends with the document that holds
-the details, where there is one; the list at the end names them all.
+This document draws the overall picture of the project: what the parts are and how they work
+together. The patterns the design follows are in [PATTERNS.md](PATTERNS.md). Every section ends
+with the document that holds the details, where there is one, and the list at the end names them
+all.
 
 > **TODO (setup):** Name the project in the heading and say in two or three sentences what it is.
 > Fill in the sections marked below; a section with nothing to say yet is left out rather than kept
@@ -18,7 +19,7 @@ the details, where there is one; the list at the end names them all.
 ## The domain
 
 > **TODO (setup):** The concepts of the project, each under the one name it has in the code and
-> in the documents ([concepts are named](agent-workflows/WORKFLOW.md#design-principles)), and how
+> in the documents ([names follow concepts](agent-workflows/WORKFLOW.md#design-principles)), and how
 > they relate to each other.
 
 ## How it works
@@ -26,17 +27,9 @@ the details, where there is one; the list at the end names them all.
 > **TODO (setup):** How the parts work together - the way a request, a message or a piece of data
 > travels through them, from where it enters to where it ends.
 
-## Principles
-
-The design repeats a few decisions; new code follows them.
-
-> **TODO (setup):** The decisions the design repeats, one bold sentence each with its reason -
-> who decides what, who writes which data, what is never done. They are added as they are made; at
-> the start there may be none.
-
 ## The repository
 
-*   **`dev/`** - the documents for working on the code: this one, the rules of
+*   **`dev/`** - the documents for working on the code: this one, PATTERNS.md, the rules of
     [agent-workflows/](agent-workflows/), and one document per subject that outgrew its section
     here (see the list below).
 *   **`issues/`** - the issues, one file each, and the overviews generated from them (see
@@ -58,9 +51,11 @@ The design repeats a few decisions; new code follows them.
 
 ## Documents
 
+*   [PATTERNS.md](PATTERNS.md) - the patterns the design follows, one rule each, with what it rules
+    out.
 *   [agent-workflows/WORKFLOW.md](agent-workflows/WORKFLOW.md) - how we work together: the goal,
-    the principles of design, the workflow of every change, decisions, findings, branches and
-    commits.
+    the principles of design, the workflow of every change, decisions, findings, the rulebook,
+    branches and commits.
 *   [agent-workflows/CODING.md](agent-workflows/CODING.md) - coding style, error handling, logging,
     tests, and what the checks of a project are for.
 *   TODO (setup): for each language module, its document, such as

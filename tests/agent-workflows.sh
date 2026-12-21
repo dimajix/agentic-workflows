@@ -110,12 +110,99 @@ an_install_writes_core_and_records_it() {
     scripts/managed-files.sh || fail "the files just written count as edited"
 }
 
+the_size_of_the_rulebook_is_shown_and_compared_with_a_revision() {
+    project size
+    "$repo/bin/agent-workflows" install >/dev/null
+    mkdir docs
+    printf '%s\n' "$(awk 'BEGIN { for (i = 0; i < 25; i++) printf "word " }')" >docs/agents.md
+    ln -s docs/agents.md AGENTS.md
+    git add -A
+    git commit -q --no-verify -m install
+    scripts/rules-size.sh >"$work/sizes"
+    workflow=$(($(wc -m <dev/agent-workflows/WORKFLOW.md) / 4))
+    grep -qx " *$workflow  dev/agent-workflows/WORKFLOW.md" "$work/sizes" \
+        || fail "WORKFLOW.md is not shown with its size: $(cat "$work/sizes")"
+    grep -qx " *31  AGENTS.md" "$work/sizes" \
+        || fail "AGENTS.md is not shown by what its link points to: $(cat "$work/sizes")"
+    printf 'more words\n' >>docs/agents.md
+    git rm -q dev/agent-workflows/CODING.md
+    scripts/rules-size.sh --at HEAD >"$work/sizes"
+    grep -qx " *31 *34 *+3  AGENTS.md" "$work/sizes" \
+        || fail "AGENTS.md is not compared through its link: $(cat "$work/sizes")"
+    grep -qx " *[0-9]* *0 *-[0-9]*  dev/agent-workflows/CODING.md" "$work/sizes" \
+        || fail "the deleted CODING.md is not compared: $(cat "$work/sizes")"
+    grep -qx " *$workflow *$workflow *+0  dev/agent-workflows/WORKFLOW.md" "$work/sizes" \
+        || fail "WORKFLOW.md is not compared: $(cat "$work/sizes")"
+    grep -q " in all, at HEAD and now$" "$work/sizes" || fail "the sum is missing"
+    ! scripts/rules-size.sh --at nothing 2>/dev/null || fail "an unknown revision passed"
+}
+
+the_limits_of_the_managed_documents_hold() {
+    project limits
+    mkdir -p scripts managed/core managed/extra
+    cp "$repo/scripts/document-limits.sh" "$repo/managed/core/scripts/rules-size.sh" scripts/
+    printf '# CLAUDE.md\n\nShort.\n' >managed/core/CLAUDE.md
+    git add -A
+    scripts/document-limits.sh || fail "a document within its limit was refused"
+    awk 'BEGIN { for (i = 0; i < 100; i++) printf "word "; print "" }' >>managed/core/CLAUDE.md
+    ! scripts/document-limits.sh 2>"$work/refusal" || fail "a document over its limit passed"
+    grep -q "^managed/core/CLAUDE.md: [0-9]* tokens, over its limit of 100$" "$work/refusal" \
+        || fail "the document over its limit is not named: $(cat "$work/refusal")"
+    git checkout -q managed/core/CLAUDE.md
+    echo "# New" >managed/extra/new.md
+    git add managed/extra/new.md
+    ! scripts/document-limits.sh 2>"$work/refusal" || fail "a document without a limit passed"
+    grep -q "^managed/extra/new.md: no limit" "$work/refusal" \
+        || fail "the document without a limit is not named: $(cat "$work/refusal")"
+}
+
 an_install_with_issues_brings_them() {
     project issues
     "$repo/bin/agent-workflows" install issues >/dev/null
     [ -f issues/README.md ] && [ -x issues/generate.sh ] || fail "the issues are missing"
     [ -x .githooks/pre-commit.d/20-issues ] || fail "the hook part of the issues is missing"
+    [ -x scripts/issue-references.sh ] && [ -x .githooks/pre-commit.d/30-issue-references ] \
+        || fail "the check of references to issues is missing"
     grep -qx "module issues" .agent-workflows || fail "the module is not recorded"
+}
+
+a_comment_naming_an_issue_is_refused() {
+    project references
+    "$repo/bin/agent-workflows" install issues >/dev/null
+    git add -A
+    git commit -q --no-verify -m install
+    mkdir -p "sub dir" vendor
+    printf '#!/bin/sh\n# Fixed as Issue 07 asked.\necho "issue 3"\n' >"sub dir/run me"
+    printf '// See issues/12-export.md.\nfn main() {}\n' >main.rs
+    printf 'def f():\n    """Returns it, as issue #4 asked."""\n' >shop.py
+    printf '# Notes\n\nIssue 5 is linked here.\n' >notes.md
+    (cd "sub dir" && ../scripts/issue-references.sh "run me" ../main.rs ../shop.py ../notes.md) \
+        2>"$work/found" && fail "no reference was found"
+    printf 'run me:2: Issue 07\n../main.rs:1: issues/12-\n../shop.py:2: issue #4\n' \
+        | cmp -s - "$work/found" || fail "the references found differ: $(cat "$work/found")"
+    # Neither a reason of a lint, nor a comment after code, nor a link to another tracker, nor a
+    # file of others counts.
+    {
+        echo "// See github.com/owner/repo/issues/123."
+        echo '#[expect(dead_code, reason = "issue 3")]'
+        echo "fn kept() {} // issue 9"
+    } >kept.rs
+    printf '// Issue 8\n' >vendor/lib.js
+    printf 'vendor/** linguist-vendored\n' >.gitattributes
+    scripts/issue-references.sh kept.rs vendor/lib.js || fail "what is no reference was refused"
+    # Without files, the changed and the untracked files are checked whole.
+    git add -A
+    git commit -q --no-verify -m files
+    printf '# A changed line.\n' >>"sub dir/run me"
+    printf '# Issue 6 of a new file.\n' >new.sh
+    scripts/issue-references.sh 2>"$work/found" && fail "without files, nothing was found"
+    printf 'sub dir/run me:2: Issue 07\nnew.sh:1: Issue 6\n' | cmp -s - "$work/found" \
+        || fail "without files, the references found differ: $(cat "$work/found")"
+    printf '// The main.\nfn main() {}\n' >main.rs
+    git add main.rs
+    printf '// Issue 10\n' >>main.rs
+    ! git commit -q -m reference 2>"$work/refusal" || fail "a comment naming an issue was committed"
+    grep -qxF "main.rs:3: Issue 10" "$work/refusal" || fail "$(cat "$work/refusal")"
 }
 
 an_unknown_module_is_refused() {
@@ -560,6 +647,18 @@ TOML
     cp src/shop/store.py src/shop/cli.py
     printf '"""Tests the store."""\n\n\ndef test_it_ends() -> None:\n    assert True\n' \
         >tests/test_store.py
+    cat >src/shop/price.py <<'PY'
+"""Prices things."""
+
+
+def price(count: int, rate: float) -> float:
+    """Returns the price of `count` pieces.
+
+    Args:
+        rate: the share of the price taken as tax, between 0 and 1.
+    """
+    return count * rate
+PY
     uvx --quiet "$ruff" check --output-format concise . >"$work/lints" || true
     grep -q "^src/shop/store.py:.* TID251 " "$work/lints" \
         || fail "a ban of ruff.toml does not hold: $(cat "$work/lints")"
@@ -567,6 +666,8 @@ TOML
         || fail "the exception of the entry point does not hold: $(cat "$work/lints")"
     ! grep -q "^tests/" "$work/lints" \
         || fail "the exception of the tests does not hold: $(cat "$work/lints")"
+    ! grep -q "^src/shop/price.py:" "$work/lints" \
+        || fail "a docstring of what the signature does not say is refused: $(cat "$work/lints")"
 }
 
 the_hook_part_of_python_runs_the_tools_when_code_is_committed() {
@@ -600,11 +701,158 @@ an_install_with_rust_brings_it() {
     "$repo/bin/agent-workflows" install rust >/dev/null
     [ -f dev/agent-workflows/rust.md ] || fail "rust.md is missing"
     [ ! -e clippy.toml ] || fail "clippy.toml, the project's, was written"
-    for path in scripts/import-blocks.sh scripts/tuple-bindings.sh \
-        .githooks/pre-commit.d/40-rust; do
+    for path in scripts/import-blocks.sh scripts/tuple-bindings.sh scripts/code-width.sh \
+        scripts/member-visibility.sh scripts/type-size.sh .githooks/pre-commit.d/40-rust; do
         [ -x "$path" ] || fail "$path is missing or not executable"
     done
+    [ -f scripts/rust-text.awk ] || fail "scripts/rust-text.awk is missing"
+    [ -f scripts/rust-files.sh ] || fail "scripts/rust-files.sh is missing"
     grep -qx "module rust" .agent-workflows || fail "the module is not recorded"
+}
+
+the_tuple_bindings_are_read_past_literals_and_by_characters() {
+    project bindings
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    cat >a.rs <<'RUST'
+fn f<'a>(x: &'a str) {
+    let s = "let (a, b) =\n (1, 2);";
+    let (a, b) = (')', "(");
+    let (c, d) = (r#"("#, '\'');
+    /* let (e, f) =
+       (1, 2); */
+    let (g, h) =
+        (x, x);
+}
+RUST
+    wide=$(awk 'BEGIN { for (i = 0; i < 70; i++) printf "ä" }')
+    printf 'fn g() {\n    let (a, b) = ("%s", 123456);\n    let (c, d) = ("%s", 1234567);\n}\n' \
+        "$wide" "$wide" >b.rs
+    ! scripts/tuple-bindings.sh a.rs b.rs 2>"$work/found" || fail "no binding was found"
+    printf 'a.rs:7: across 2 lines\nb.rs:3: 101 characters\n' | cmp -s - "$work/found" \
+        || fail "the bindings found differ: $(cat "$work/found")"
+}
+
+the_width_of_code_is_checked_where_rustfmt_leaves_it() {
+    project width
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    printf '[package]\nname = "width"\nedition = "2021"\n' >Cargo.toml
+    printf 'use_small_heuristics = "Max"\n' >rustfmt.toml
+    words=$(awk 'BEGIN { for (i = 1; i <= 12; i++) printf "w%d => %d, ", i, i }')
+    long=$(awk 'BEGIN { for (i = 0; i < 100; i++) printf "x" }')
+    # A literal rustfmt cannot fit in a call broken its way, but that a break by hand fits.
+    fits=$(awk 'BEGIN { for (i = 0; i < 86; i++) printf "y" }')
+    name=a_test_whose_long_name_says_exactly_what_it_checks_in_very_many_words
+    name=${name}_and_in_yet_more_words_as_well
+    cat >"it's.rs" <<RUST
+macro_rules! table {
+    (\$(\$key:ident => \$value:expr),*) => {};
+}
+
+fn main() {
+    table!(${words}w13 => 13);
+    let s = "$long";
+    if true {
+        let x = join(1, "$fits");
+    }
+    // a comment longer than one hundred characters, which is left to the check of the wrapping
+}
+
+fn ${name}() {}
+RUST
+    # Laid out by rustfmt first, as the hook makes sure. The long name of the test stays its own.
+    rustfmt --edition 2021 --config-path rustfmt.toml "it's.rs"
+    awk '/^fn a_test/ && length($0) > 100 { found = 1 } END { exit !found }' "it's.rs" \
+        || fail "rustfmt left no long line of its own: $(cat "it's.rs")"
+    ! scripts/code-width.sh "it's.rs" 2>"$work/found" || fail "the macro call passed"
+    awk '/table!\(w1|join\(1/ { printf "it'"'"'s.rs:%d: %d characters\n", NR, length($0) }' \
+        "it's.rs" | cmp -s - "$work/found" || fail "the lines found differ: $(cat "$work/found")"
+}
+
+a_member_given_a_reach_of_its_own_is_found() {
+    project members
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    printf 'pub struct Store {\n    pub(crate) old: u32,\n}\n' >store.rs
+    printf 'pub struct Moved {\n    pub(crate) a: u8,\n    pub(crate) b: u8,\n    c: u8,\n}\n' \
+        >moved.rs
+    git add store.rs moved.rs
+    git commit -q --no-verify -m store
+    # Renamed, with one line changed: only that line is checked.
+    git mv moved.rs "re: named.rs"
+    sed 's/^    c: u8,$/    pub(crate) c: u8,/' "re: named.rs" >"$work/named"
+    cat "$work/named" >"re: named.rs"
+    cat >store.rs <<'RUST'
+pub struct Store {
+    pub(crate) old: u32,
+    pub(super) new: u32,
+    open: u32,
+}
+
+impl Store {
+    pub(crate) fn find(&self) {
+        pub(crate) struct Inner;
+    }
+    pub fn load(&self) {}
+}
+
+mod inner {
+    pub(crate) fn free() {}
+}
+RUST
+    mkdir "sub dir"
+    printf 'struct Fresh {\n    pub(in crate::x) a: u8,\n}\n' >"sub dir/fresh.rs"
+    ! scripts/member-visibility.sh 2>"$work/found" || fail "no member was found"
+    printf '%s\n' "re: named.rs:4: pub(crate) on a member" "store.rs:3: pub(super) on a member" \
+        "store.rs:8: pub(crate) on a member" "sub dir/fresh.rs:2: pub(in crate::x) on a member" \
+        | cmp -s - "$work/found" \
+        || fail "the members found differ: $(cat "$work/found")"
+    ! (cd "sub dir" && ../scripts/member-visibility.sh fresh.rs 2>"$work/found") \
+        || fail "the member of a file given passed"
+    grep -qxF "sub dir/fresh.rs:2: pub(in crate::x) on a member" "$work/found" \
+        || fail "$(cat "$work/found")"
+}
+
+the_types_of_many_methods_are_listed_for_the_review() {
+    project types
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    mkdir -p "src/sub dir"
+    {
+        echo 'pub struct Big<T>(T);'
+        echo 'impl<T: Into<String>> Big<T> {'
+        awk 'BEGIN { for (i = 1; i <= 26; i++) printf "    pub fn m%d(&self) {}\n", i }'
+        echo '}'
+        echo '#[cfg(test)]'
+        echo 'mod tests {'
+        echo '    fn t() {}'
+        echo '}'
+        echo 'struct Small;'
+        echo 'impl Small {'
+        awk 'BEGIN { for (i = 1; i <= 27; i++) printf "    fn s%d() {}\n", i }'
+        echo '}'
+        echo 'impl Clone for Small {'
+        awk 'BEGIN { for (i = 1; i <= 26; i++) printf "    fn c%d(&self) {}\n", i }'
+        echo '}'
+    } >src/lib.rs
+    # A header broken before ` for Big<T>` is of a trait, in a path with a space.
+    {
+        echo 'impl<T: Into<String> + Clone + Default + Send + Sync + std::fmt::Debug> Many'
+        echo '    for Big<T>'
+        echo '{'
+        awk 'BEGIN { for (i = 1; i <= 26; i++) printf "    fn t%d(&self) {}\n", i }'
+        echo '}'
+    } >"src/sub dir/more.rs"
+    scripts/type-size.sh >"$work/found" || fail "the listing failed"
+    printf '  27  Small\n  26  Big\n' | cmp -s - "$work/found" \
+        || fail "the types listed differ: $(cat "$work/found")"
+    git add -A
+    git commit -q --no-verify -m types
+    scripts/type-size.sh >"$work/found"
+    [ ! -s "$work/found" ] || fail "a type unchanged is listed: $(cat "$work/found")"
+    scripts/type-size.sh --all >"$work/found"
+    printf '  27  Small\n  26  Big\n' | cmp -s - "$work/found" \
+        || fail "--all lists: $(cat "$work/found")"
+    ! scripts/type-size.sh --none 2>"$work/found" || fail "an argument unknown passed"
+    grep -qxF "type-size.sh: --none is no argument of it" "$work/found" \
+        || fail "$(cat "$work/found")"
 }
 
 the_settings_of_rust_hold_in_a_project() {
@@ -666,6 +914,20 @@ fn first_value_of_it() -> u32 {
 fn second_value_of_it() -> u32 {
     2
 }
+
+mod count {
+    //! A count, whose method is `pub` while the type is not.
+
+    /// A count.
+    pub(crate) struct Count(pub u32);
+
+    impl Count {
+        /// The count, doubled.
+        pub fn doubled(&self) -> u32 {
+            self.0 * 2
+        }
+    }
+}
 RUST
     cargo fmt --all --check >"$work/layout" 2>&1 \
         || fail "rustfmt lays out otherwise: $(cat "$work/layout")"
@@ -679,6 +941,8 @@ RUST
         || fail "an integration test without //! goes unreported: $(cat "$work/lints")"
     ! grep -Eq "shop/src/lib.rs:(1[2-9]|2[0-9]):" "$work/lints" \
         || fail "the test may not unwrap, print or call by its module: $(cat "$work/lints")"
+    ! grep -q "unreachable" "$work/lints" \
+        || fail "a pub method of a type that is not pub is reported: $(cat "$work/lints")"
 }
 
 the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
@@ -721,6 +985,22 @@ the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
         || fail "without files, the path is not checked for imports: $(cat "$work/found")"
     git rm -q -r --cached "sub dir"
     rm -r "sub dir"
+    words=$(awk 'BEGIN { for (i = 1; i <= 13; i++) printf "w%d => %d, ", i, i }')
+    # shellcheck disable=SC2016 # the code is written, not run, here
+    printf 'macro_rules! t {\n    ($($k:ident => $v:expr),*) => {};\n}\n\nfn f() {\n' >wide.rs
+    printf '    t!(%sw14 => 14);\n}\n' "$words" >>wide.rs
+    git add wide.rs
+    ! PATH="$work/cargo-stub:$PATH" git commit -q -m wide 2>"$work/refusal" \
+        || fail "a line too wide was committed"
+    grep -q "^wide.rs:6: [0-9]* characters$" "$work/refusal" || fail "$(cat "$work/refusal")"
+    git rm -q --cached wide.rs
+    printf 'pub struct S {\n    pub(crate) a: u8,\n}\n' >member.rs
+    git add member.rs
+    ! PATH="$work/cargo-stub:$PATH" git commit -q -m member 2>"$work/refusal" \
+        || fail "a member with a reach of its own was committed"
+    grep -qxF "member.rs:2: pub(crate) on a member" "$work/refusal" || fail "$(cat "$work/refusal")"
+    git rm -q --cached member.rs
+    rm wide.rs member.rs
     rm -f "$work/calls"
     fmt="fmt --all --check"
     clippy="clippy --workspace --all-targets --quiet -- -D warnings"
@@ -961,7 +1241,7 @@ GO
         >"$work/lints" 2>&1 || true
     for expected in "store.go:15:.*(forbidigo)" "store.go:21:.*(revive)" \
         "bans.go:13:.*(forbidigo)" "bans.go:14:.*(forbidigo)" \
-        "bans.go:15:.*global logger.*(sloglint)" \
+        "bans.go:15:.*logger should not be used.*(sloglint)" \
         "bans.go:16:.*should be a string literal.*(sloglint)" "bans.go:17:.*(sloglint)" \
         "bans.go:19:.*os.Stdout.*(forbidigo)" "bans.go:20:.*(forbidigo)" \
         "limits.go:92:.*(gocyclo)" "limits.go:130:.*explanation.*(nolintlint)" \
@@ -1085,6 +1365,25 @@ SH
     done
 }
 
+a_script_is_checked_with_what_it_sources() {
+    project sourced
+    "$repo/bin/agent-workflows" install shell >/dev/null
+    # shellcheck disable=SC2016 # the script is written, not run, here
+    printf '#!/bin/sh\n# A library.\ngreeting=hello\nshout() {\n    echo $1\n}\n' >lib.sh
+    cat >main.sh <<'SH'
+#!/bin/sh
+set -eu
+here=$(dirname "$0")
+# shellcheck source=lib.sh
+. "$here/lib.sh"
+shout "$greeting"
+SH
+    scripts/check-shell.sh main.sh 2>"$work/found" \
+        || fail "a script was checked without what it sources: $(cat "$work/found")"
+    ! scripts/check-shell.sh lib.sh 2>"$work/found" || fail "the library with a finding passed"
+    grep -q "^lib.sh:5:.*SC2086" "$work/found" || fail "$(cat "$work/found")"
+}
+
 the_hook_part_of_shell_refuses_a_script_with_a_finding() {
     project shellhook
     "$repo/bin/agent-workflows" install shell >/dev/null
@@ -1153,8 +1452,6 @@ export class Store {
   /**
    * Loads the document of `id`.
    *
-   * @param id - the id of the document
-   * @returns the document
    * @throws StoreError if there is none
    */
   load(id: string): Document {
@@ -1165,16 +1462,22 @@ export class Store {
     return document;
   }
 
-  /**
-   * Saves `document`.
-   *
-   * @param document - the document to save
-   */
+  /** Saves `document`. */
   save(document: Document): void {
     if (this.#count() >= 1000) {
       throw new StoreError("the store is full");
     }
     this.#documents.set(document.id, document);
+  }
+
+  /**
+   * Finds the documents whose ids begin with `prefix`.
+   *
+   * @param limit - the most documents found, or all of them where it is 0
+   */
+  find(prefix: string, limit: number): Document[] {
+    const found = [...this.#documents.values()].filter((d) => d.id.startsWith(prefix));
+    return limit === 0 ? found : found.slice(0, limit);
   }
 
   #count(): number {
@@ -1190,12 +1493,7 @@ TS
  */
 import type { Document } from "./store.ts";
 
-/**
- * A document of `id`.
- *
- * @param id - its id
- * @returns the document
- */
+/** A document of `id`. */
 export function makeDocument(id: string): Document {
   return { id };
 }
@@ -2350,6 +2648,8 @@ the_wrapping_check_takes_a_script_by_its_first_line() {
         printf '#!/bin/sh\n%s\n' "$long" >"$path"
     done
     printf 'Notes.\n%s\n' "$long" >data/notes
+    # A program of the user's for diffs changes nothing.
+    git config diff.external true
     scripts/wrapping.sh 2>"$work/found" || true
     for path; do
         grep -qxF "$path:2: 127 characters" "$work/found" \
@@ -2362,16 +2662,17 @@ the_wrapping_check_takes_a_script_by_its_first_line() {
     scripts/wrapping.sh data/notes || fail "data/notes, given, is checked"
 }
 
-the_wrapping_check_knows_the_comments_of_php_and_neon() {
+the_wrapping_check_knows_the_comments_of_php_neon_and_awk() {
     project comments
     "$repo/bin/agent-workflows" install >/dev/null
     long=$(awk 'BEGIN { for (i = 1; i <= 25; i++) printf " word"; print "" }')
     # shellcheck disable=SC2016 # the code is written, not run, here
     printf '<?php\n\n/**\n *%s\n */\n//%s\n$code = 1;\n' "$long" "$long" >shop.php
     printf '#%s\nparameters:\n' "$long" >phpstan.neon
-    scripts/wrapping.sh shop.php phpstan.neon 2>"$work/found" || true
+    printf '#%s\nBEGIN { }\n' "$long" >check.awk
+    scripts/wrapping.sh shop.php phpstan.neon check.awk 2>"$work/found" || true
     for expected in "shop.php:4: 127 characters" "shop.php:6: 127 characters" \
-        "phpstan.neon:1: 126 characters"; do
+        "phpstan.neon:1: 126 characters" "check.awk:1: 126 characters"; do
         grep -qxF "$expected" "$work/found" || fail "$expected is not found: $(cat "$work/found")"
     done
 }
@@ -2425,7 +2726,10 @@ a_commit_that_only_deletes_calls_no_check_without_paths() {
 }
 
 run an_install_writes_core_and_records_it
+run the_size_of_the_rulebook_is_shown_and_compared_with_a_revision
+run the_limits_of_the_managed_documents_hold
 run an_install_with_issues_brings_them
+run a_comment_naming_an_issue_is_refused
 run an_unknown_module_is_refused
 run a_second_install_is_refused
 run an_update_without_changes_changes_nothing
@@ -2461,13 +2765,17 @@ run the_hook_refuses_a_part_that_is_not_executable
 run the_areas_of_issues_are_the_projects
 run a_path_with_a_space_or_an_umlaut_is_checked_whole
 run the_wrapping_check_takes_a_script_by_its_first_line
-run the_wrapping_check_knows_the_comments_of_php_and_neon
+run the_wrapping_check_knows_the_comments_of_php_neon_and_awk
 run the_wrapping_check_passes_over_files_marked_vendored
 run a_commit_that_only_deletes_calls_no_check_without_paths
 run an_install_with_python_brings_it
 run the_ruff_settings_of_python_hold_in_a_project
 run the_hook_part_of_python_runs_the_tools_when_code_is_committed
 run an_install_with_rust_brings_it
+run the_tuple_bindings_are_read_past_literals_and_by_characters
+run the_width_of_code_is_checked_where_rustfmt_leaves_it
+run a_member_given_a_reach_of_its_own_is_found
+run the_types_of_many_methods_are_listed_for_the_review
 run the_settings_of_rust_hold_in_a_project
 run the_hook_part_of_rust_runs_the_tools_and_the_scripts
 run an_install_with_go_brings_it
@@ -2476,6 +2784,7 @@ run the_hook_part_of_go_runs_the_linter_when_code_is_committed
 run an_install_with_shell_brings_it
 run the_check_of_shell_takes_the_shell_scripts_alone
 run the_layout_of_shell_scripts_is_that_of_shell_md
+run a_script_is_checked_with_what_it_sources
 run the_hook_part_of_shell_refuses_a_script_with_a_finding
 run an_install_with_typescript_brings_it
 run the_settings_of_typescript_hold_in_a_project

@@ -23,6 +23,7 @@ select = [
 ]
 ignore = [
     "SIM105",   # proposes `contextlib.suppress`, which drops an exception as S110 forbids
+    "D417",     # asks for every parameter; a docstring says only what the signature does not
 ]
 
 # Ruff reads these patterns from the directory of this file, so they lead out of it, to the top of

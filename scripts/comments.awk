@@ -1,0 +1,1 @@
+../managed/core/scripts/comments.awk

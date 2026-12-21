@@ -1,10 +1,18 @@
 #!/bin/sh
 # Runs the parts of the pre-commit hook: every file in .githooks/pre-commit.d, in the order of their
 # names. A part that is not executable fails the hook, naming it, rather than being passed over
-# unnoticed. Each part is one check and belongs to one owner - agent-workflows, one of its modules,
-# or the project, whose checks of its language and its own are parts it adds, such as `50-checks` -,
-# so that a part is added or replaced without touching another. The first part that fails refuses
-# the commit.
+# unnoticed. Each part is one check and belongs to one owner: agent-workflows, one of its modules,
+# or the project, which adds parts for the checks of its language and its own, such as `50-checks`.
+# So a part is added or replaced without touching another. The first part that fails refuses the
+# commit.
+#
+# A part that hands the paths of a commit to a check passes them separated by NUL
+# (`git diff --cached --name-only -z … | xargs -0 …`), so that a path with a space or a letter
+# beyond ASCII reaches the check whole. It does so only if there is a path
+# (`git diff --cached --quiet …` before it): on empty input, xargs runs the check without arguments
+# on some systems and not at all on others. A script that lists paths itself reads them with
+# `git -c core.quotePath=false` and splits them at line breaks alone. It passes over a path holding
+# a line break, a double quote or a backslash, which git quotes even so.
 #
 # The hook is enabled per clone with `git config core.hooksPath .githooks`; `git commit --no-verify`
 # skips it.
