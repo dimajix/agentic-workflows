@@ -69,7 +69,7 @@ runs it.
     language offers one (`#[expect(…, reason = "…")]` in Rust).
 *   **Rules a lint checks.** The configuration of the linter turns on the lints that check rules of
     this document, and the rule names its lint. A rule missed twice gets a lint, a test or a check
-    of the hook ([WORKFLOW.md](WORKFLOW.md#corrections-become-rules)).
+    of the hook ([WORKFLOW.md](WORKFLOW.md#the-rulebook)).
 *   **Long functions** are split, not silenced: a function longer than a screen, or one of many
     branches, does more than one thing. A new function, or one that grows past the limit of its
     lint, is split. Only a function that was over the limit before the lint was turned on - in a
@@ -90,6 +90,9 @@ runs it.
     [finding](WORKFLOW.md#findings); a module without such a sentence gets it when its content
     is changed anyway. A mechanical change across many modules - a lint's fix, a rename - does not
     count, so that it stays one change of its own.
+*   **Plain sentences,** in comments as in documents: one statement per sentence, its main clause
+    first, where only a condition may go before it. No aside between dashes, and a list in place of
+    a chain of semicolons.
 *   **Consistency:** mirror the comment frequency and style of the module you are editing.
 *   **Comments wrap at 100 characters**, as the Markdown documents do. Older comments are rewrapped
     when they are changed anyway, not on their own.
@@ -130,8 +133,7 @@ What is known about the code has three places, each kept by whoever changes what
     who owns them; the principles and rules - invariants, orders, who checks what, what is never
     done and why; and how the parts fit together. A type or method is named where a reader needs
     the name to find the code - the name, not what it does in detail. A document says what holds,
-    not how it came to be, and is read before every piece of work on its subject, so every line of
-    it costs every reader.
+    not how it came to be.
 *   **Doc comments and module docs** hold what one type, function or module does in detail: its
     variants and fields, its steps and their order, its errors, its constants. They are changed and
     reviewed with the code they describe.
@@ -140,8 +142,8 @@ What is known about the code has three places, each kept by whoever changes what
     says why - not to record which issue added what.
 
 A change updates the document on its subject where it changes a concept, a rule or how the parts
-fit together, and only the doc comments where it changes how something is done. A rule that only a
-document states is moved, not dropped, when the document is shortened.
+fit together, and only the doc comments where it changes how something is done; a rule it states
+is kept as [the rulebook](WORKFLOW.md#the-rulebook) says.
 
 ## Code structure
 

@@ -3,6 +3,14 @@
 What changed in agent-workflows, by the day it reached `main`, newest first. There are no versions:
 every commit on `main` is one. Changes to the tests alone and the opening of issues are not listed.
 
+## 2026-12-21
+
+*   WORKFLOW.md: a section *The rulebook*, which takes up *Corrections become rules*: a new rule
+    replaces, sharpens or merges an existing one, and rules are terse. WORKFLOW.md itself is
+    shortened by these rules ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   CODING.md: comments and documents are written in plain sentences, without asides between
+    dashes ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+
 ## 2026-12-20
 
 *   WORKFLOW.md: every commit that belongs to an issue begins its subject with the issue's number,

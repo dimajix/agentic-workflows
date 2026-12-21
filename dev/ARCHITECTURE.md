@@ -125,8 +125,8 @@ a linked `CLAUDE.md` from where the link points, so the file lies at the top and
 ## Documents
 
 *   [agent-workflows/WORKFLOW.md](agent-workflows/WORKFLOW.md) - how we work together: the goal,
-    the principles of design, the workflow of every change, decisions, findings, branches and
-    commits.
+    the principles of design, the workflow of every change, decisions, findings, the rulebook,
+    branches and commits.
 *   [agent-workflows/CODING.md](agent-workflows/CODING.md) - coding style, error handling, logging,
     tests, and what the checks of a project are for.
 *   [issues/README.md](../issues/README.md) - how the issues are kept: their fields, the overviews

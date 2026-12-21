@@ -59,8 +59,8 @@ The design repeats a few decisions; new code follows them.
 ## Documents
 
 *   [agent-workflows/WORKFLOW.md](agent-workflows/WORKFLOW.md) - how we work together: the goal,
-    the principles of design, the workflow of every change, decisions, findings, branches and
-    commits.
+    the principles of design, the workflow of every change, decisions, findings, the rulebook,
+    branches and commits.
 *   [agent-workflows/CODING.md](agent-workflows/CODING.md) - coding style, error handling, logging,
     tests, and what the checks of a project are for.
 *   TODO (setup): for each language module, its document, such as
