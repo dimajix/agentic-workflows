@@ -36,6 +36,19 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
     ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 *   rust.md no longer says that `scripts/import-blocks.sh` checks imports in a function, which
     CODING.md does not allow ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   rust.md: a member is `pub` or private, an `impl` stays in its module, what only tests use stands
+    in an `impl` of its own, a dependency only a feature uses is optional, and a line of code is
+    longer than 100 characters only by a literal that fits in no way. `unreachable_pub` is off,
+    since it reports the `pub` method of a type that is not `pub`: a project takes it out of its
+    `Cargo.toml` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/code-width.sh` and `scripts/member-visibility.sh` of the module `rust` check the width
+    of code rustfmt leaves and the reach of members in the hook. A project adds their rows to the
+    table of checks of its `AGENTS.md` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/type-size.sh` of the module `rust` lists the types of more than about 25 methods, and
+    the reviewer runs it ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/tuple-bindings.sh`, `scripts/import-blocks.sh` and `scripts/code-width.sh` choose their
+    files by `scripts/rust-files.sh`, and shell.md says what a sourced script may set
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

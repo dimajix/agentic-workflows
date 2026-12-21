@@ -6,9 +6,7 @@
 #
 #   tuple-bindings.sh [file...]
 #
-# Without files, it checks every Rust file of the repository. It passes over a path that git quotes,
-# one that holds a line break, a double quote or a backslash. With files, it checks those of them
-# that are Rust files, and names any other on stderr.
+# It chooses its files as `rust-files.sh` describes.
 #
 # A binding is a `let` at the beginning of its line whose pattern is a tuple. After a type, if one
 # is given, follow a tuple of two parts or more and a `;`, on as many lines as it takes. Comments
@@ -23,28 +21,8 @@ set -eu
 max=100
 here=$(cd "$(dirname "$0")" && pwd -P)
 
-if [ $# -eq 0 ]; then
-    cd "$(git rev-parse --show-toplevel)"
-    files=$(git -c core.quotePath=false ls-files -- '*.rs')
-    set --
-    while IFS= read -r file; do
-        case "$file" in
-            '' | '"'*) ;;
-            *) set -- "$@" "$file" ;;
-        esac
-    done <<EOF
-$files
-EOF
-else
-    for file in "$@"; do
-        shift
-        case "$file" in
-            *.rs) set -- "$@" "$file" ;;
-            *) echo "tuple-bindings.sh: $file is no Rust file" >&2 ;;
-        esac
-    done
-fi
-[ $# -gt 0 ] || exit 0
+# shellcheck source-path=SCRIPTDIR source=rust-files.sh
+. "$here/rust-files.sh"
 
 # Each file is read as `rust-text.awk` beside this script describes, which calls `check`. What is
 # particular to tuple bindings follows on the standard input as a second program file (`-f -`): once

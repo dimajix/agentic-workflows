@@ -29,19 +29,20 @@ committed unless the maintainer agrees.
     `issues/README.md` describes; `python` brings the rules of Python, the settings of ruff and the
     part of the hook that runs the formatter, the linter and the type checker, as its
     `dev/agent-workflows/python.md` describes; `rust` the rules of Rust, the scripts that check the
-    imports and the tuple bindings, and the part of the hook that runs them with rustfmt and clippy,
-    as its `dev/agent-workflows/rust.md` describes; `go` the rules of Go, and the part of the hook
-    that runs golangci-lint, as its `dev/agent-workflows/go.md` describes; `shell` the rules of
-    POSIX shell scripts, and the script and the part of the hook that run ShellCheck and shfmt on
-    them, as its `dev/agent-workflows/shell.md` describes - beside another language module too,
-    for the scripts of a project in another language; `typescript` the rules of TypeScript and of
-    the HTML and CSS beside it, the settings of the compiler, of ESLint and of Prettier, and the
+    width of the code, the imports, the tuple bindings and the reach of members, one that lists the
+    large types for the review, and the part of the hook that runs the checks with rustfmt and
+    clippy, as its `dev/agent-workflows/rust.md` describes; `go` the rules of Go, and the part of
+    the hook that runs golangci-lint, as its `dev/agent-workflows/go.md` describes; `shell` the
+    rules of POSIX shell scripts, and the script and the part of the hook that run ShellCheck and
+    shfmt on them, as its `dev/agent-workflows/shell.md` describes - beside another language module
+    too, for the scripts of a project in another language; `typescript` the rules of TypeScript and
+    of the HTML and CSS beside it, the settings of the compiler, of ESLint and of Prettier, and the
     part of the hook that runs them with the type checker, as its
     `dev/agent-workflows/typescript.md` describes; `php` the rules of PHP, the settings of
     PHP_CodeSniffer and of PHPStan with a rule on the end of a pattern, and the part of the hook
-    that runs them, as its `dev/agent-workflows/php.md` describes; `twig`, beside `php`, the
-    rules of the templates of Twig, the settings of Twig-CS-Fixer with a rule on the length of a
-    line, and the part of the hook that runs it, as its `dev/agent-workflows/twig.md` describes.
+    that runs them, as its `dev/agent-workflows/php.md` describes; `twig`, beside `php`, the rules
+    of the templates of Twig, the settings of Twig-CS-Fixer with a rule on the length of a line, and
+    the part of the hook that runs it, as its `dev/agent-workflows/twig.md` describes.
 *   **The templates** of the files the project owns, in
     `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`: `AGENTS.md`, `README.md`, `dev/ARCHITECTURE.md`
     and `.githooks/pre-commit.d/50-checks`. Every place they leave to the project carries the marker

@@ -5,41 +5,22 @@
 #
 #   import-blocks.sh [file...]
 #
-# Without files, it checks every Rust file of the repository, as `scripts/tuple-bindings.sh` does -
-# but one whose path holds a line break, a double quote or a backslash, which git quotes, and which
-# it passes over -; with files, those of them that are Rust files, and names any other on stderr. A
-# module is told by the indentation rustfmt gives its items: the imports of one level belong
-# together until a line less indented ends the module, or the function, they stand in. A private
-# import that follows another of its level with anything but attributes between them - a blank line,
-# a comment, another item - begins a group of its own; a re-export or a module declared without a
-# body (`mod name;`) that follows a private import of its level stands after the imports. Every line
-# found is printed on standard error as `file:line: the imports are split`,
+# It chooses its files as `rust-files.sh` describes. A module is told by the indentation rustfmt
+# gives its items: the imports of one level belong together until a line less indented ends the
+# module, or the function, they stand in. A private import that follows another of its level with
+# anything but attributes between them begins a group of its own, such as after a blank line, a
+# comment or another item. A re-export or a module declared without a body (`mod name;`) that
+# follows a private import of its level stands after the imports.
+#
+# Every line found is printed on standard error as `file:line: the imports are split`,
 # `file:line: a re-export after the imports` or `file:line: a module declared after the imports`,
 # and the script fails if there is one.
 set -eu
 
-if [ $# -eq 0 ]; then
-    cd "$(git rev-parse --show-toplevel)"
-    files=$(git -c core.quotePath=false ls-files -- '*.rs')
-    set --
-    while IFS= read -r file; do
-        case "$file" in
-            '' | '"'*) ;;
-            *) set -- "$@" "$file" ;;
-        esac
-    done <<EOF
-$files
-EOF
-else
-    for file in "$@"; do
-        shift
-        case "$file" in
-            *.rs) set -- "$@" "$file" ;;
-            *) echo "import-blocks.sh: $file is no Rust file" >&2 ;;
-        esac
-    done
-fi
-[ $# -gt 0 ] || exit 0
+here=$(cd "$(dirname "$0")" && pwd -P)
+
+# shellcheck source-path=SCRIPTDIR source=rust-files.sh
+. "$here/rust-files.sh"
 
 # Per level of indentation, `imported` is whether a private import stands there, `apart` whether
 # something else has followed it since; `level` is the level of the last line that is not blank.

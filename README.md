@@ -15,8 +15,9 @@ project has, a project chooses modules:
 *   **`issues`** - the issues as files in the repository, with overviews generated from them.
 *   **`python`** - the rules of Python, the settings of ruff, and the part of the hook that runs
     ruff and mypy by uv.
-*   **`rust`** - the rules of Rust, the scripts that check the imports and the tuple bindings, and
-    the part of the hook that runs them with rustfmt and clippy.
+*   **`rust`** - the rules of Rust, the scripts that check the width of the code, the imports, the
+    tuple bindings and the reach of members, one that lists the large types for the review, and the
+    part of the hook that runs the checks with rustfmt and clippy.
 *   **`go`** - the rules of Go, and the part of the hook that runs golangci-lint.
 *   **`shell`** - the rules of POSIX shell scripts, and the script and the part of the hook that
     run ShellCheck and shfmt on them.

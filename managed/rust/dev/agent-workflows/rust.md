@@ -16,24 +16,24 @@ and checked by clippy, with Rust 1.81 or later, for the `#[expect]` the rules be
 | The tests | `cargo test --workspace` | no - they are run before every report |
 | The layout of the code | `cargo fmt --all --check` | yes, when code or its configuration is part of the commit |
 | The linter | `cargo clippy --workspace --all-targets --quiet -- -D warnings` | yes, when code or its configuration is part of the commit |
+| The width of the code | `scripts/code-width.sh` | yes, on the Rust files the commit adds or changes |
 | The order of the imports | `scripts/import-blocks.sh` | yes, on the Rust files the commit adds or changes |
 | The tuple bindings | `scripts/tuple-bindings.sh` | yes, on the Rust files the commit adds or changes |
+| The reach of members | `scripts/member-visibility.sh` | yes, on the lines the commit adds or changes |
 
 The project names these in the table of checks of its `AGENTS.md`. The part of the hook
 `.githooks/pre-commit.d/40-rust` runs them. `-D warnings` turns the warnings of the lints below into
-errors, so that a commit with one is refused.
+errors, so that a commit with one is refused. `scripts/type-size.sh` lists the types of more than
+about 25 methods for the review, and refuses nothing.
 
 ### The configuration
 
-The configuration is three files of the project at the top of the workspace. Its `Cargo.toml` turns
-the lints on, `clippy.toml` sets them, and `rustfmt.toml` sets rustfmt. They are the project's own
-files, since cargo reads the lints from no other file, and clippy and rustfmt read one file each,
-which extends no other. The `Cargo.toml` of the workspace holds at least:
+The configuration is three files of the project at the top of the workspace, its own, since cargo,
+clippy and rustfmt read no other: `Cargo.toml` turns the lints on, `clippy.toml` sets them, and
+`rustfmt.toml` sets rustfmt. The `Cargo.toml` of the workspace holds at least:
 
 ```toml
 [workspace.lints.rust]
-# Nothing `pub` that its crate's root cannot reach: `pub(crate)` by default.
-unreachable_pub = "warn"
 # Every public item and every crate is documented.
 missing_docs = "warn"
 
@@ -89,21 +89,24 @@ use_small_heuristics = "Max"
 *   **Dependencies are declared once,** in `[workspace.dependencies]`, a dependency on another crate
     of the workspace too. Each is declared there with its version, with `default-features = false`
     if any crate needs it, and with the features every crate using it needs. A crate names it with
-    `workspace = true` and adds only its own features and `optional`. A version is raised there, for
-    all crates at once.
+    `workspace = true` and adds only its own features and `optional`. A dependency only a feature
+    uses is `optional` and part of that feature. A version is raised there, for all crates at once.
 
 ### What the checks hold
 
-*   **Code is laid out by rustfmt.** rustfmt keeps code within 100 characters but breaks no string
-    literal, so a line with one may be longer. It leaves comments as written, and the inside of a
-    macro call it cannot parse, such as `matches!` with a guard, `tokio::select!` or a
-    `macro_rules!` of the project: their layout is the author's, as CODING.md says.
+*   **Code is laid out by rustfmt.** rustfmt leaves three things as written: comments, the inside of
+    a macro call it cannot parse (`matches!` with a guard, `tokio::select!`), and a statement around
+    a string literal it cannot fit. The last two are broken by hand, as rustfmt would break them. A
+    line is longer than 100 characters only by a literal that fits at its indent in no way, and the
+    literal is never split by `\` or `concat!`, which would change it and hide a message from grep
+    (`scripts/code-width.sh`). A `matches!` in a closure of a block is broken inside the block,
+    since rustfmt removes the block and joins the line.
 *   **Silenced with the reason.** A lint wrong for a case is silenced on the item by
     `#[expect(clippy::…, reason = "…")]`, never by `allow` (`allow_attributes`,
     `allow_attributes_without_reason`).
-*   **What lints do not see.** `unreachable_pub` checks only part of the rule of visibility. It does
-    not find a `pub` item in a public module that only its own crate uses, nor a `pub(crate)` item
-    that only its own module uses.
+*   **What lints do not see:** a `pub` item that only its own crate uses, and a `pub(crate)` item
+    that only its own module uses. `unreachable_pub` is off, since it reports the `pub` method of a
+    type that is not `pub`, which the rule of members below asks for.
 *   **Long functions.** `too_many_lines` warns of a function longer than 100 lines. One that was
     over the limit before the project took up the lint carries
     `#[expect(clippy::too_many_lines, reason = "…")]`, as CODING.md describes.
@@ -118,16 +121,13 @@ use_small_heuristics = "Max"
     an example, an integration test.
 *   **`missing_docs`** reports an item its crate exports without a doc comment, and a crate without
     `//!`, but not an item of a module that is not public.
-*   **A dash in a doc comment** is found by `scripts/wrapping.sh`, not by clippy, whose
-    `doc_lazy_continuation` finds one only where a line follows it in the same paragraph.
 
 ## Code structure
 
 ### Imports
 
-A type, trait or function used by name is imported with `use` and written by its name, as CODING.md
-says: `impl Stored for Skill`, not `impl crate::store::Stored for Skill`. A path of two segments is
-written where its first says where something comes from:
+Beyond what CODING.md says, a path of two segments is written where its first says where something
+comes from:
 
 *   **A function or macro by its crate or module**, so that the call says where it lives:
     `tokio::spawn(…)`, `serde_json::json!(…)`, or `time::sleep(…)` after `use tokio::time;`.
@@ -146,14 +146,18 @@ A module begins with its `mod` declarations, then its re-exports (`pub use`), th
 imports, in a `mod tests` as at the top of a file. The private imports stand in one block without
 blank lines, which rustfmt sorts. The re-exports are a block of their own, set apart by a blank
 line, since rustfmt would sort them in among the imports. The imports are not grouped by origin:
-rustfmt keeps groups only as they are written, the option that would keep them (`group_imports`) is
-unstable, and an import added by a tool lands in its place only where there is one block for rustfmt
-to sort. `scripts/import-blocks.sh` checks the order and the one block.
+rustfmt sorts one block, and its option for groups (`group_imports`) is unstable.
+`scripts/import-blocks.sh` checks the order and the one block.
 
 ### Visibility
 
-An item is `pub(crate)` by default, or narrower. It is `pub` only where another crate uses it,
-through its crate's root. Rust reports a `pub` item the root cannot reach (`unreachable_pub`).
+An item carries its reach: it is `pub(crate)` by default, or narrower, and `pub` only where another
+crate uses it, through its crate's root. A method or a field is `pub`, the interface of its type, or
+private, never of a reach of its own: its type decides how far it reaches
+(`scripts/member-visibility.sh`, on the lines a change adds). A type's `impl` stays in its module,
+and a type with invariants of its own has a module of its own. A crate-private trait with a public
+blanket implementation is `pub` in a `pub(crate)` module, not a sealed trait with exceptions of the
+lints.
 
 ### Small return values
 
@@ -164,9 +168,9 @@ A tuple made on the spot to be taken apart again binds values that belong togeth
 kind in one role (`let (alice, bob) = (UserId::new(), UserId::new());`), the parts of one thing, or
 what is cloned to go into a closure together. It reads as one statement, so it stays on one line of
 at most 100 characters, the indentation counted. Values of different kinds that merely begin at the
-same place get a `let` each, as does every binding that does not fit on one line. The rule is not
-about a `let … else` with a tuple on its right, which matches a pattern. `scripts/tuple-bindings.sh`
-checks the length, and the reviewer judges whether the values belong together.
+same place get a `let` each, as does every binding that does not fit on one line.
+`scripts/tuple-bindings.sh` checks the length, and the reviewer judges whether the values belong
+together.
 
 ### States are types
 
@@ -184,24 +188,21 @@ over it.
 ### Cloning shared pointers
 
 An `Arc` or `Rc` is cloned by `Arc::clone(&value)`, which says that only a reference count goes up,
-never by `value.clone()`, which reads the same as a deep copy (`clone_on_ref_ptr`). From an accessor
-that lends `&Arc<…>`, it is `Arc::clone(holder.store())`. A clone is made only where an owner is
-needed: a field, a task, a value moved elsewhere. A call that only uses the value borrows it. An
-`Arc<Concrete>` that becomes an `Arc<dyn Trait>` where it is passed names its type,
-`Arc::<MemoryStore>::clone(&store)`, since the type cannot be inferred from the place it goes.
+never by `value.clone()`, which reads the same as a deep copy (`clone_on_ref_ptr`). A clone is made
+only where an owner is needed: a field, a task, a value moved elsewhere. A call that only uses the
+value borrows it. An `Arc<Concrete>` that becomes an `Arc<dyn Trait>` where it is passed names its
+type, `Arc::<MemoryStore>::clone(&store)`, since the type cannot be inferred from the place it goes.
 
 ## Error handling
 
 ### Types of errors
 
 *   A trait that is an interface between parts answers an error type of its own: an `enum` derived
-    with `thiserror`, never `anyhow`, but for the traits the project's `AGENTS.md` names. The
-    compiler makes every implementation translate into it. Context that `anyhow` would attach with
-    `.context(…)` becomes a variant of the type.
+    with `thiserror`, never `anyhow`, but for the traits the project's `AGENTS.md` names. Context
+    that `anyhow` would attach with `.context(…)` becomes a variant of the type.
 *   An error of a library becomes a variant of the error type, its cause kept as its `#[source]` or
     `#[from]`.
-*   `anyhow::Result` is the generic error type, used only where errors are gathered and passed on,
-    as CODING.md says.
+*   `anyhow::Result` is the generic error type, used as CODING.md says.
 *   No `unwrap()` or `expect()` outside tests (`unwrap_used`, `expect_used`): an error is passed on
     with `?` or handled.
 
@@ -221,7 +222,6 @@ code around it already does.
 *   **The output of a program** is what it is run for and the messages its users see. The program
     alone writes it, with `writeln!` to `io::stdout().lock()` or `io::stderr().lock()`, which clippy
     does not report as printing. No library crate writes there.
-*   **Levels:** `error!`, `warn!`, `info!`, `debug!` and `trace!`, as CODING.md describes them.
 *   **Content:** ids that tie records together are fields of a span.
 
 ## Testing
@@ -231,14 +231,14 @@ code around it already does.
     serve as documentation.
 *   **Shared fixtures** are in a `testing` module of the module whose things they build, such as
     `session::testing`. It is `#[cfg(test)] pub(crate)` while only the crate's own tests use it, and
-    `#[cfg(any(test, feature = "test-support"))] pub` once the tests of another crate do. What it
-    adds to a type for tests is named apart from the type's own interface, and widens nothing
-    outside `test-support`. A test writes only what it differs in beside what the `testing` module
-    makes: `Personality { kind, ..make_personality("remote") }`.
+    `#[cfg(any(test, feature = "test-support"))] pub` once the tests of another crate do. What only
+    tests use of a type stands in an `impl` block of its own beside the type, guarded as the
+    `testing` module is, and named apart from the type's own interface. No method of the type's own
+    `impl` is guarded for tests, and nothing widens outside `test-support`. A test writes only what
+    it differs in, by `..` from what the `testing` module makes.
 *   **Test code may unwrap, expect and print**, which `clippy.toml` allows in tests. Test code
     outside `#[cfg(test)]`, such as a `testing` module of `test-support` or the helpers of an
     integration test, says so at its top with
     `#![expect(clippy::unwrap_used, …, reason = "test code: …")]`. In `#[cfg(test)]`, the same
     attribute comes out unfulfilled.
-*   **Assertions** are `assert!` and `assert_eq!`, with a message where the assertion alone does not
-    say what was expected.
+*   **Assertions** are `assert!` and `assert_eq!`.

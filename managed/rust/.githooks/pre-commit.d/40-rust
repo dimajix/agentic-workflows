@@ -1,10 +1,11 @@
 #!/bin/sh
 # A part of the pre-commit hook: the Rust code is laid out by rustfmt, clippy stays silent, and the
-# tuple bindings and the imports keep the rules of dev/agent-workflows/rust.md. rustfmt runs
-# whenever Rust code or its configuration is part of a commit, clippy whenever Rust code, a Cargo
-# manifest or its configuration is, both on the working tree, so that changes that are not staged
-# count too; the scripts check the Rust files the commit adds or changes, their paths passed
-# separated by NUL, so that none is split or quoted.
+# width of the code, the tuple bindings, the imports and the reach of members keep the rules of
+# dev/agent-workflows/rust.md. rustfmt runs whenever Rust code or its configuration is part of a
+# commit, clippy whenever Rust code, a Cargo manifest or its configuration is. Both run on the
+# working tree, so that changes that are not staged count too. The scripts check the Rust files the
+# commit adds or changes, after rustfmt, which `scripts/code-width.sh` takes for granted. Their
+# paths are passed separated by NUL, so that none is split or quoted.
 set -eu
 
 if ! git diff --cached --quiet -- '*.rs' rustfmt.toml; then
@@ -21,6 +22,8 @@ committed() {
 }
 
 if ! git diff --cached --quiet --diff-filter=ACMR -- '*.rs'; then
+    committed | xargs -0 scripts/code-width.sh
     committed | xargs -0 scripts/tuple-bindings.sh
     committed | xargs -0 scripts/import-blocks.sh
+    committed | xargs -0 scripts/member-visibility.sh
 fi

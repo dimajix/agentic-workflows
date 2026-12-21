@@ -660,11 +660,12 @@ an_install_with_rust_brings_it() {
     "$repo/bin/agent-workflows" install rust >/dev/null
     [ -f dev/agent-workflows/rust.md ] || fail "rust.md is missing"
     [ ! -e clippy.toml ] || fail "clippy.toml, the project's, was written"
-    for path in scripts/import-blocks.sh scripts/tuple-bindings.sh \
-        .githooks/pre-commit.d/40-rust; do
+    for path in scripts/import-blocks.sh scripts/tuple-bindings.sh scripts/code-width.sh \
+        scripts/member-visibility.sh scripts/type-size.sh .githooks/pre-commit.d/40-rust; do
         [ -x "$path" ] || fail "$path is missing or not executable"
     done
     [ -f scripts/rust-text.awk ] || fail "scripts/rust-text.awk is missing"
+    [ -f scripts/rust-files.sh ] || fail "scripts/rust-files.sh is missing"
     grep -qx "module rust" .agent-workflows || fail "the module is not recorded"
 }
 
@@ -688,6 +689,129 @@ RUST
     ! scripts/tuple-bindings.sh a.rs b.rs 2>"$work/found" || fail "no binding was found"
     printf 'a.rs:7: across 2 lines\nb.rs:3: 101 characters\n' | cmp -s - "$work/found" \
         || fail "the bindings found differ: $(cat "$work/found")"
+}
+
+the_width_of_code_is_checked_where_rustfmt_leaves_it() {
+    project width
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    printf '[package]\nname = "width"\nedition = "2021"\n' >Cargo.toml
+    printf 'use_small_heuristics = "Max"\n' >rustfmt.toml
+    words=$(awk 'BEGIN { for (i = 1; i <= 12; i++) printf "w%d => %d, ", i, i }')
+    long=$(awk 'BEGIN { for (i = 0; i < 100; i++) printf "x" }')
+    # A literal rustfmt cannot fit in a call broken its way, but that a break by hand fits.
+    fits=$(awk 'BEGIN { for (i = 0; i < 86; i++) printf "y" }')
+    name=a_test_whose_long_name_says_exactly_what_it_checks_in_very_many_words
+    name=${name}_and_in_yet_more_words_as_well
+    cat >"it's.rs" <<RUST
+macro_rules! table {
+    (\$(\$key:ident => \$value:expr),*) => {};
+}
+
+fn main() {
+    table!(${words}w13 => 13);
+    let s = "$long";
+    if true {
+        let x = join(1, "$fits");
+    }
+    // a comment longer than one hundred characters, which is left to the check of the wrapping
+}
+
+fn ${name}() {}
+RUST
+    # Laid out by rustfmt first, as the hook makes sure. The long name of the test stays its own.
+    rustfmt --edition 2021 --config-path rustfmt.toml "it's.rs"
+    awk '/^fn a_test/ && length($0) > 100 { found = 1 } END { exit !found }' "it's.rs" \
+        || fail "rustfmt left no long line of its own: $(cat "it's.rs")"
+    ! scripts/code-width.sh "it's.rs" 2>"$work/found" || fail "the macro call passed"
+    awk '/table!\(w1|join\(1/ { printf "it'"'"'s.rs:%d: %d characters\n", NR, length($0) }' \
+        "it's.rs" | cmp -s - "$work/found" || fail "the lines found differ: $(cat "$work/found")"
+}
+
+a_member_given_a_reach_of_its_own_is_found() {
+    project members
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    printf 'pub struct Store {\n    pub(crate) old: u32,\n}\n' >store.rs
+    printf 'pub struct Moved {\n    pub(crate) a: u8,\n    pub(crate) b: u8,\n    c: u8,\n}\n' \
+        >moved.rs
+    git add store.rs moved.rs
+    git commit -q --no-verify -m store
+    # Renamed, with one line changed: only that line is checked.
+    git mv moved.rs "re: named.rs"
+    sed 's/^    c: u8,$/    pub(crate) c: u8,/' "re: named.rs" >"$work/named"
+    cat "$work/named" >"re: named.rs"
+    cat >store.rs <<'RUST'
+pub struct Store {
+    pub(crate) old: u32,
+    pub(super) new: u32,
+    open: u32,
+}
+
+impl Store {
+    pub(crate) fn find(&self) {
+        pub(crate) struct Inner;
+    }
+    pub fn load(&self) {}
+}
+
+mod inner {
+    pub(crate) fn free() {}
+}
+RUST
+    mkdir "sub dir"
+    printf 'struct Fresh {\n    pub(in crate::x) a: u8,\n}\n' >"sub dir/fresh.rs"
+    ! scripts/member-visibility.sh 2>"$work/found" || fail "no member was found"
+    printf '%s\n' "re: named.rs:4: pub(crate) on a member" "store.rs:3: pub(super) on a member" \
+        "store.rs:8: pub(crate) on a member" "sub dir/fresh.rs:2: pub(in crate::x) on a member" \
+        | cmp -s - "$work/found" \
+        || fail "the members found differ: $(cat "$work/found")"
+    ! (cd "sub dir" && ../scripts/member-visibility.sh fresh.rs 2>"$work/found") \
+        || fail "the member of a file given passed"
+    grep -qxF "sub dir/fresh.rs:2: pub(in crate::x) on a member" "$work/found" \
+        || fail "$(cat "$work/found")"
+}
+
+the_types_of_many_methods_are_listed_for_the_review() {
+    project types
+    "$repo/bin/agent-workflows" install rust >/dev/null
+    mkdir -p "src/sub dir"
+    {
+        echo 'pub struct Big<T>(T);'
+        echo 'impl<T: Into<String>> Big<T> {'
+        awk 'BEGIN { for (i = 1; i <= 26; i++) printf "    pub fn m%d(&self) {}\n", i }'
+        echo '}'
+        echo '#[cfg(test)]'
+        echo 'mod tests {'
+        echo '    fn t() {}'
+        echo '}'
+        echo 'struct Small;'
+        echo 'impl Small {'
+        awk 'BEGIN { for (i = 1; i <= 27; i++) printf "    fn s%d() {}\n", i }'
+        echo '}'
+        echo 'impl Clone for Small {'
+        awk 'BEGIN { for (i = 1; i <= 26; i++) printf "    fn c%d(&self) {}\n", i }'
+        echo '}'
+    } >src/lib.rs
+    # A header broken before ` for Big<T>` is of a trait, in a path with a space.
+    {
+        echo 'impl<T: Into<String> + Clone + Default + Send + Sync + std::fmt::Debug> Many'
+        echo '    for Big<T>'
+        echo '{'
+        awk 'BEGIN { for (i = 1; i <= 26; i++) printf "    fn t%d(&self) {}\n", i }'
+        echo '}'
+    } >"src/sub dir/more.rs"
+    scripts/type-size.sh >"$work/found" || fail "the listing failed"
+    printf '  27  Small\n  26  Big\n' | cmp -s - "$work/found" \
+        || fail "the types listed differ: $(cat "$work/found")"
+    git add -A
+    git commit -q --no-verify -m types
+    scripts/type-size.sh >"$work/found"
+    [ ! -s "$work/found" ] || fail "a type unchanged is listed: $(cat "$work/found")"
+    scripts/type-size.sh --all >"$work/found"
+    printf '  27  Small\n  26  Big\n' | cmp -s - "$work/found" \
+        || fail "--all lists: $(cat "$work/found")"
+    ! scripts/type-size.sh --none 2>"$work/found" || fail "an argument unknown passed"
+    grep -qxF "type-size.sh: --none is no argument of it" "$work/found" \
+        || fail "$(cat "$work/found")"
 }
 
 the_settings_of_rust_hold_in_a_project() {
@@ -749,6 +873,20 @@ fn first_value_of_it() -> u32 {
 fn second_value_of_it() -> u32 {
     2
 }
+
+mod count {
+    //! A count, whose method is `pub` while the type is not.
+
+    /// A count.
+    pub(crate) struct Count(pub u32);
+
+    impl Count {
+        /// The count, doubled.
+        pub fn doubled(&self) -> u32 {
+            self.0 * 2
+        }
+    }
+}
 RUST
     cargo fmt --all --check >"$work/layout" 2>&1 \
         || fail "rustfmt lays out otherwise: $(cat "$work/layout")"
@@ -762,6 +900,8 @@ RUST
         || fail "an integration test without //! goes unreported: $(cat "$work/lints")"
     ! grep -Eq "shop/src/lib.rs:(1[2-9]|2[0-9]):" "$work/lints" \
         || fail "the test may not unwrap, print or call by its module: $(cat "$work/lints")"
+    ! grep -q "unreachable" "$work/lints" \
+        || fail "a pub method of a type that is not pub is reported: $(cat "$work/lints")"
 }
 
 the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
@@ -804,6 +944,22 @@ the_hook_part_of_rust_runs_the_tools_and_the_scripts() {
         || fail "without files, the path is not checked for imports: $(cat "$work/found")"
     git rm -q -r --cached "sub dir"
     rm -r "sub dir"
+    words=$(awk 'BEGIN { for (i = 1; i <= 13; i++) printf "w%d => %d, ", i, i }')
+    # shellcheck disable=SC2016 # the code is written, not run, here
+    printf 'macro_rules! t {\n    ($($k:ident => $v:expr),*) => {};\n}\n\nfn f() {\n' >wide.rs
+    printf '    t!(%sw14 => 14);\n}\n' "$words" >>wide.rs
+    git add wide.rs
+    ! PATH="$work/cargo-stub:$PATH" git commit -q -m wide 2>"$work/refusal" \
+        || fail "a line too wide was committed"
+    grep -q "^wide.rs:6: [0-9]* characters$" "$work/refusal" || fail "$(cat "$work/refusal")"
+    git rm -q --cached wide.rs
+    printf 'pub struct S {\n    pub(crate) a: u8,\n}\n' >member.rs
+    git add member.rs
+    ! PATH="$work/cargo-stub:$PATH" git commit -q -m member 2>"$work/refusal" \
+        || fail "a member with a reach of its own was committed"
+    grep -qxF "member.rs:2: pub(crate) on a member" "$work/refusal" || fail "$(cat "$work/refusal")"
+    git rm -q --cached member.rs
+    rm wide.rs member.rs
     rm -f "$work/calls"
     fmt="fmt --all --check"
     clippy="clippy --workspace --all-targets --quiet -- -D warnings"
@@ -2573,6 +2729,9 @@ run the_ruff_settings_of_python_hold_in_a_project
 run the_hook_part_of_python_runs_the_tools_when_code_is_committed
 run an_install_with_rust_brings_it
 run the_tuple_bindings_are_read_past_literals_and_by_characters
+run the_width_of_code_is_checked_where_rustfmt_leaves_it
+run a_member_given_a_reach_of_its_own_is_found
+run the_types_of_many_methods_are_listed_for_the_review
 run the_settings_of_rust_hold_in_a_project
 run the_hook_part_of_rust_runs_the_tools_and_the_scripts
 run an_install_with_go_brings_it

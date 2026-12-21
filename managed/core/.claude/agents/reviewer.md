@@ -24,8 +24,9 @@ only be judged with the code around it.
 
 You change nothing: no edits, no commits, no automatic fixes of a formatter or a linter. Use Bash
 only to read (`git diff`, `git log`, `git show`, `git status`), to check how prose is wrapped with
-`scripts/wrapping.sh`, and to measure the rulebook with `scripts/rules-size.sh`. Building and
-running the tests are the author's work, and you need not repeat them.
+`scripts/wrapping.sh`, to measure the rulebook with `scripts/rules-size.sh`, and to list the large
+types with `scripts/type-size.sh`, where the project has it. Building and running the tests are the
+author's work, and you need not repeat them.
 
 ## What you read first
 
@@ -46,8 +47,9 @@ running the tests are the author's work, and you need not repeat them.
     `AGENTS.md`, against every changed line it applies to. Check the other rules of the guidelines
     and of the documents on the subject where the change touches them.
 *   **The design.** Check every principle of "Design principles" in `WORKFLOW.md`, and every
-    question of its self-review. Does the change follow the pattern and the interface it was told
-    of? If none was named, which existing pattern should it have followed?
+    question of its self-review. A type that `scripts/type-size.sh` lists is weighed against "A
+    large type orchestrates its parts". Does the change follow the pattern and the interface it was
+    told of? If none was named, which existing pattern should it have followed?
 *   **Documents.** Does the change alter a concept, a rule or how the parts fit together without the
     document on the subject saying so? Does a document now say something the code no longer does?
     Where the change grows the rulebook (`scripts/rules-size.sh --at <base>`, with `HEAD` for what

@@ -58,9 +58,9 @@ of the project only without these options. shfmt with these options and `-w` lay
 
 Visibility does not apply: a script has no interface beyond its arguments, its output and its exit
 status, which its comment describes. A script sourced by another is the exception. Its interface is
-its functions and variables, which its head describes, and it is never run, so it sets no options.
-The script that sources it names it by `# shellcheck source=…`, which `scripts/check-shell.sh`
-follows.
+what it defines or sets, such as functions, variables or the positional parameters, which its head
+describes. It is never run, so it sets no options. The script that sources it names it by
+`# shellcheck source=…`, which `scripts/check-shell.sh` follows.
 
 ### Patterns of a whole value
 
