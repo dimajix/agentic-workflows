@@ -85,7 +85,8 @@ separated by NUL, and a script that lists paths itself reads them from git with
     before.
 *   **`scripts/wrapping.sh` alone checks both,** in the Markdown documents and the comments of the
     source files it knows, never another tool: other tools count bytes or know no exceptions. Its
-    head says what it reads as a comment and as a list.
+    head says what it reads as a list, and that of `scripts/comments.awk` what it reads as a
+    comment.
 *   **A file of others,** taken as its project publishes it, is never rewrapped. It is marked
     `linguist-vendored` in `.gitattributes` (`public/assets/vendor/** linguist-vendored`), and
     `scripts/wrapping.sh` passes over it.
