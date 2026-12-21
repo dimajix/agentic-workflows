@@ -1,8 +1,8 @@
 # Architecture: agent-workflows
 
-This document draws the overall picture of agent-workflows - its concepts, how its parts work
-together, and the principles its design follows. The list at the end names the documents that hold
-the details.
+This document draws the overall picture of agent-workflows: its concepts and how its parts work
+together. The patterns its design follows are in [PATTERNS.md](PATTERNS.md), and the list at the
+end names the documents that hold the details.
 
 agent-workflows brings the same rules of how we work together into every project, and keeps them in
 step there: as files in the project, which every agent and every person reads, written by a program
@@ -30,6 +30,17 @@ from one source, and checked by the project's own pre-commit hook.
     `shell` for the scripts beside `rust` for the code, or `twig` for the templates beside `php`;
     the languages a module's files are written in beside its own - the HTML and CSS of
     `typescript`, the PHP of the rule of `twig` - its document names.
+*   **A configuration** of a tool is managed only where the project's own can extend it:
+    `ruff.toml`, which `pyproject.toml` extends, the settings of the compiler and of ESLint of
+    `typescript`, which the project's `tsconfig.json` and `eslint.config.js` extend, those of
+    PHP_CodeSniffer and of PHPStan of `php`, which its `phpcs.xml` and `phpstan.neon` extend, and
+    that of Twig-CS-Fixer of `twig`, which its `.twig-cs-fixer.php` extends. The settings of mypy,
+    the lints of `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.golangci.yml` and `phpunit.xml` are
+    the project's, since their tools read no other file, and the document of the module names what
+    they hold at least. A setting no project is to change is no configuration at all: the options of
+    shfmt are given by `scripts/check-shell.sh`, and the settings of Prettier by a managed
+    `prettier.config.js`, so that the layout of shell scripts and of TypeScript is the same in every
+    project.
 *   **The manifest** `.agent-workflows` at the top of a project records its modules and, for every
     managed file, its path and its hash as `git hash-object` gives it.
 *   **A part of the hook** is an executable file in `.githooks/pre-commit.d/`, run by the pre-commit
@@ -39,6 +50,10 @@ from one source, and checked by the project's own pre-commit hook.
     by their modules, `50-checks` by the project.
 
 ## How it works
+
+Installing, updating and checking is done by shell scripts that run without Claude Code, so that
+they run the same every time, in every project and for every agent, and the tests can try them. The
+skill holds only what needs the maintainer.
 
 *   **Setting up.** The skill `setup` asks the maintainer about a new project, or puts a plan before
     them for an existing one; then `bin/agent-workflows install <module>...` writes the managed
@@ -55,33 +70,15 @@ from one source, and checked by the project's own pre-commit hook.
     are brought up to date as well, since a module that comes may need the current `core`. What the
     project keeps of its own for the module, its document names, and the skill `setup` writes it,
     or removes it, from a plan.
+*   **Versions.** The plugin names no version, so that a project is brought the state of the commit
+    the plugin was updated to, and the manifest records hashes, not versions.
 *   **Checking.** On every commit the hook runs its parts: `10-managed-files` refuses a commit while
     a managed file differs from its hash in the manifest, the others check the rules a tool can
     check.
 
-## Principles
-
-*   **Every file has one owner.** A file is managed or the project's, whole; a project adds to the
-    rules in its own files - `AGENTS.md`, its documents, `50-checks` -, never in a managed one.
-*   **A configuration is managed only where the project's own can extend it.** `ruff.toml` is
-    managed, since `pyproject.toml` extends it, as are the settings of the compiler and of ESLint
-    of `typescript`, which the project's `tsconfig.json` and `eslint.config.js` extend, those of
-    PHP_CodeSniffer and of PHPStan of `php`, which its `phpcs.xml` and `phpstan.neon` extend, and
-    that of Twig-CS-Fixer of `twig`, which its `.twig-cs-fixer.php` extends; the
-    settings of mypy, the lints of `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.golangci.yml`
-    and `phpunit.xml` are the project's, and the document of the module names what they hold at
-    least, since their tools read no other file. A setting no project is to change is no
-    configuration at all: the options of shfmt are given by `scripts/check-shell.sh`, and the
-    settings of Prettier by a managed `prettier.config.js`, so that the layout of shell scripts and
-    of TypeScript is the same in every project.
-*   **The mechanics are a program, not a skill.** Installing, updating and checking is done by
-    shell scripts that run without Claude Code; the skill holds only what needs the maintainer.
-*   **Every commit is a version.** The plugin names no version, so that a project is brought the
-    state of the commit the plugin was updated to, and the manifest records hashes, not versions.
-
 ## The repository
 
-*   **`dev/`** - the documents for working on the code: this one, the rules of
+*   **`dev/`** - the documents for working on the code: this one, PATTERNS.md, the rules of
     [agent-workflows/](agent-workflows/), and one document per subject that outgrew its section
     here (see the list below).
 *   **`issues/`** - the issues, one file each, and the overviews generated from them (see
@@ -95,15 +92,18 @@ from one source, and checked by the project's own pre-commit hook.
     with a module added or removed.
 *   **`skills/setup/`** - the skill `agent-workflows:setup`, with which the maintainer sets a
     project up: an interview for a new project, a plan for an existing one or for adding or
-    removing a module in one set up already, and in `templates/` the files a project owns, each
-    place left to the project marked `TODO (setup)`.
+    removing a module in one set up already, or writing a file of its own whose template came
+    later. In `templates/` are the files a project owns, each place left to the project marked
+    `TODO (setup)`, and in `examples/` an example of `dev/PATTERNS.md`, which shows its form.
 *   **`.claude-plugin/`** - the manifests that make this repository the plugin `agent-workflows`
     and the marketplace `dimajix` that offers it; Claude Code puts `bin/` on the path of its Bash
     tool while the plugin is enabled.
 *   **`tests/`** - the tests of `bin/agent-workflows` and of what the modules bring, each in a
-    project of its own made for it.
+    project of its own made for it. What is tried is what a project gets, installed as a project
+    installs it, and not the sources in this repository, whose links a project never sees.
 *   **`scripts/`** - the tools that check the rules, such as `scripts/wrapping.sh` and
-    `scripts/check-shell.sh`, and `scripts/document-limits.sh`, the check of this repository alone
+    `scripts/check-shell.sh`, the readers two of them share, such as `comments.sh` and
+    `comments.awk`, and `scripts/document-limits.sh`, the check of this repository alone
     that every managed document keeps its limit in tokens, run by the part `50-checks` of the hook.
 *   **`.githooks/`** - the pre-commit hook, which runs its parts in `.githooks/pre-commit.d`: the
     checks above, and keeping the issue overviews up to date. The hook is enabled per clone with
@@ -127,6 +127,8 @@ tests make.
 
 ## Documents
 
+*   [PATTERNS.md](PATTERNS.md) - the patterns the design follows, one rule each, with what it rules
+    out.
 *   [agent-workflows/WORKFLOW.md](agent-workflows/WORKFLOW.md) - how we work together: the goal,
     the principles of design, the workflow of every change, decisions, findings, the rulebook,
     branches and commits.

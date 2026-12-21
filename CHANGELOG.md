@@ -56,6 +56,13 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
     of its own (`diff.external`).
 *   WORKFLOW.md: shortening a document never drops or softens a rule
     ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   Every project has a `dev/PATTERNS.md` of its own: the patterns its design follows, one rule each,
+    with what it rules out. WORKFLOW.md has a plan name the entry each new piece follows: a piece
+    no entry covers goes before the maintainer, and a pattern decided becomes its entry. The
+    reviewer checks it. The setup skill writes it from a template, in the form of an example, and
+    the section "Principles" of the template of `dev/ARCHITECTURE.md` goes into it. A project set
+    up already writes it with the setup skill
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

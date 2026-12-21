@@ -1,7 +1,6 @@
 # Workflow
 
-How we work together, the same in every project: the goal, the principles of design, the workflow of
-every change, and how we work with the maintainer. How code is written is in [CODING.md](CODING.md).
+How we work together, the same in every project. How code is written is in [CODING.md](CODING.md).
 What holds for one project alone is in its [AGENTS.md](../../AGENTS.md).
 
 The files `.agent-workflows` lists are *managed files*: the documents of `dev/agent-workflows/`,
@@ -22,13 +21,13 @@ change in mind.
 ## Documentation
 
 `dev/` holds what working on the code needs: the overall picture, the concepts, the rules and their
-reasons, starting with [ARCHITECTURE.md](../ARCHITECTURE.md). `docs/` holds what the users of the
-product read, once there is something to tell them. `README.md` is the entry point for people,
-`AGENTS.md` the one for agents.
+reasons, starting with [ARCHITECTURE.md](../ARCHITECTURE.md) and the patterns of
+[PATTERNS.md](../PATTERNS.md). `docs/` holds what the users of the product read, once there is
+something to tell them. `README.md` is the entry point for people, `AGENTS.md` the one for agents.
 
 Before you change something, read the document on its subject; the table in `AGENTS.md` says which.
-A subject that outgrows its section in ARCHITECTURE.md gets a document of its own, with its row in
-that table and its line in the list of documents of ARCHITECTURE.md, in the same change.
+A subject that outgrows its section in ARCHITECTURE.md gets a document of its own, in the same
+change with its row in that table and its line in the list of documents of ARCHITECTURE.md.
 
 A project that keeps issues says in its `AGENTS.md` where and how. Work that an issue covers starts
 from the issue: it often records why an obvious approach was rejected.
@@ -40,11 +39,13 @@ from the issue: it often records why an obvious approach was rejected.
     put before the maintainer before any body is written. The interface states one concept,
     described in one sentence without "and also", or the concept is not clear yet. Many similar
     methods that differ only in a kind or a flag hide a generic method or a missing concept.
-*   **Follow the pattern, or change it.** Find the closest thing the codebase has, name it in the
-    plan, and build the new thing the same way: construction, naming, configuration, errors, place.
-    If the pattern does not fit, propose changing it for all its uses; never add a variant beside
-    it. Where two implementations of one thing differ without a reason, propose aligning them, in
-    whichever direction is better. A deliberate difference states its reason.
+*   **Follow the pattern, or change it.** Build the new thing by the entry of PATTERNS.md it
+    follows, the same way as the closest thing the codebase has: construction, naming,
+    configuration, errors, place. A piece no entry covers, or a pattern that does not fit, goes
+    before the maintainer with a proposed entry, or a change of the pattern for all its uses; never
+    add a variant beside it. A pattern decided becomes its entry. Where two implementations of one
+    thing differ without a reason, propose aligning them, in whichever direction is better. A
+    deliberate difference states its reason.
 *   **Concepts need a reason.** A new concept protects something (a trust boundary, concurrency,
     persistence) or opens something (an extension point). Otherwise it is a method or a value of an
     existing one. A rule that needs an exception points to a cut that is wrong. Simpler means fewer:
@@ -61,7 +62,7 @@ from the issue: it often records why an obvious approach was rejected.
     measured on the scale of an existing one takes its type. A type is named by a noun; a concept
     that finds no name is probably none. A changed meaning renames the concept everywhere in the
     same change; the issues keep the names as they were. A project names its conventions of names in
-    its own documents.
+    its PATTERNS.md.
 *   **Few simple rules, not special cases.** The behaviour of the system is described by as few
     rules as it can be, each simple and independent of the others. A rule is a check of its own in
     the code, named for what it requires, on the type whose data it reads, its doc comment stating
@@ -115,14 +116,15 @@ from the issue: it often records why an obvious approach was rejected.
 
 1.  **Read** the rules of code in full before any work on code, also when you believe you know them:
     [CODING.md](CODING.md), the document of the project's language module beside it, and the rules
-    of the project in its `AGENTS.md`: the rules most often missed. Then read the documents on the
-    subject of the work, and look for an issue covering it.
-2.  **Analyse** where the requirement belongs in the overall structure, and find the closest
-    existing pattern. A narrow request that shows a general capability missing gets the general
-    mechanism proposed, built like the closest one the codebase has, not a field for the one case.
-3.  **Plan:** the pattern you follow, the interface of what is new or changed, the files and the
-    tests. A plan that adds or changes a public interface or raises an architecture question goes
-    before the maintainer; wait for the decision.
+    of the project in its `AGENTS.md`: the rules most often missed. Then read PATTERNS.md and the
+    documents on the subject of the work, and look for an issue covering it.
+2.  **Analyse** where the requirement belongs in the overall structure. A narrow request that shows
+    a general capability missing gets the general mechanism proposed, built like the closest one the
+    codebase has, not a field for the one case.
+3.  **Plan:** the entry of PATTERNS.md each new piece follows, the interface of what is new or
+    changed, the files and the tests. A plan that adds or changes a public interface, has a piece
+    that follows no entry, or raises another architecture question goes before the maintainer; wait
+    for the decision.
 4.  **Implement** the change completely, its tests included, and what you find around it as
     [Findings](#findings) says; nothing else beside it.
 5.  **Document** what the change changes: a concept, a rule or how the parts fit together in `dev/`
@@ -239,8 +241,8 @@ conversation is held in.
 *   **Markdown prose takes targeted edits.** A script may rewrap one paragraph of prose at a time,
     never a list, a table or a code block, never across files; then run `scripts/wrapping.sh` and
     read the diff. A change of a few words is edited by hand, so that the diff shows it.
-*   **`pkill -f` can kill your own shell** when its pattern is in the current command line. Never
-    use it so; kill the exact PID.
+*   **`pkill -f` can kill your own shell** when its pattern is in the current command line: kill the
+    exact PID.
 
 ### Larger work in a fork
 

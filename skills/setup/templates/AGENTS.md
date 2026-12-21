@@ -17,6 +17,7 @@ change something, read the document on its subject:
 |---|---|
 | any code | [CODING.md](dev/agent-workflows/CODING.md) and the [rules of this project](#rules-of-this-project) |
 | the parts of the project, which part owns what | [ARCHITECTURE.md](dev/ARCHITECTURE.md) |
+| a new piece of the design: the pattern it follows | [PATTERNS.md](dev/PATTERNS.md) |
 | issues: their fields, keeping them, opening one | [issues/README.md](issues/README.md) |
 
 ## Issues

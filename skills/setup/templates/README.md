@@ -5,9 +5,9 @@
 
 ## Documentation
 
-- **[dev/ARCHITECTURE.md](dev/ARCHITECTURE.md)**: The overall picture for working on the code - the
-  parts of the project, how they work together, and the principles of the design -, with the
-  detailed documents in [dev/](dev/).
+- **[dev/ARCHITECTURE.md](dev/ARCHITECTURE.md)**: The overall picture for working on the code: the
+  parts of the project and how they work together. The patterns of the design are in
+  [dev/PATTERNS.md](dev/PATTERNS.md), the detailed documents in [dev/](dev/).
 - **[AGENTS.md](AGENTS.md)**: The entry point for coding agents; how we work together is in
   [dev/agent-workflows/WORKFLOW.md](dev/agent-workflows/WORKFLOW.md), for agents and contributors
   alike.

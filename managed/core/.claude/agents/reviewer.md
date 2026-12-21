@@ -33,7 +33,8 @@ author's work, and you need not repeat them.
 1.  `dev/agent-workflows/WORKFLOW.md`: the goal, the design principles, the questions of the
     self-review in its workflow, and what counts as a finding.
 2.  `AGENTS.md`: what holds for this project: its documents, its checks and its own rules.
-3.  `dev/ARCHITECTURE.md`: which part and which type owns what.
+3.  `dev/ARCHITECTURE.md` and `dev/PATTERNS.md`: which part owns what, and the patterns the project
+    is built by.
 4.  `dev/agent-workflows/CODING.md` in full, and the document of the language module of the project
     beside it, such as `python.md`, if it has one.
 5.  The documents on the subject of the change, by the table in `AGENTS.md`.
@@ -48,8 +49,9 @@ author's work, and you need not repeat them.
     and of the documents on the subject where the change touches them.
 *   **The design.** Check every principle of "Design principles" in `WORKFLOW.md`, and every
     question of its self-review. A type that `scripts/type-size.sh` lists is weighed against "A
-    large type orchestrates its parts". Does the change follow the pattern and the interface it was
-    told of? If none was named, which existing pattern should it have followed?
+    large type orchestrates its parts". Does the change follow the entry of `dev/PATTERNS.md` and
+    the interface it was told of? If none was named, which entry or existing pattern should it have
+    followed?
 *   **Documents.** Does the change alter a concept, a rule or how the parts fit together without the
     document on the subject saying so? Does a document now say something the code no longer does?
     Where the change grows the rulebook (`scripts/rules-size.sh --at <base>`, with `HEAD` for what

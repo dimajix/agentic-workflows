@@ -21,6 +21,7 @@ change something, read the document on its subject:
 |---|---|
 | any code | [CODING.md](dev/agent-workflows/CODING.md), [shell.md](dev/agent-workflows/shell.md) and the [rules of this project](#rules-of-this-project) |
 | the parts of the project, which part owns what | [ARCHITECTURE.md](dev/ARCHITECTURE.md) |
+| a new piece of the design: the pattern it follows | [PATTERNS.md](dev/PATTERNS.md) |
 | a module of a language | its document, [managed/python/dev/agent-workflows/python.md](managed/python/dev/agent-workflows/python.md), [managed/rust/dev/agent-workflows/rust.md](managed/rust/dev/agent-workflows/rust.md), [managed/go/dev/agent-workflows/go.md](managed/go/dev/agent-workflows/go.md), [managed/shell/dev/agent-workflows/shell.md](managed/shell/dev/agent-workflows/shell.md), [managed/typescript/dev/agent-workflows/typescript.md](managed/typescript/dev/agent-workflows/typescript.md), [managed/php/dev/agent-workflows/php.md](managed/php/dev/agent-workflows/php.md) or [managed/twig/dev/agent-workflows/twig.md](managed/twig/dev/agent-workflows/twig.md) |
 | the skill that sets a project up | [skills/setup/SKILL.md](skills/setup/SKILL.md) and its templates |
 | issues: their fields, keeping them, opening one | [issues/README.md](issues/README.md) |
