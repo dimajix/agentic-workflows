@@ -825,6 +825,10 @@ the_types_of_many_methods_are_listed_for_the_review() {
         echo 'mod tests {'
         echo '    fn t() {}'
         echo '}'
+        echo '#[cfg(test)]'
+        echo 'impl<T> Big<T> {'
+        echo '    fn helper(&self) {}'
+        echo '}'
         # Nothing of a guarded item is counted, also behind an attribute broken by rustfmt, and what
         # follows it is, also after an item that ends in no `}`.
         echo '#[cfg(all(test, unix))]'

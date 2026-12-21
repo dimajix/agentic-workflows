@@ -79,7 +79,7 @@ BEGIN {
     guarded = 0
     while ((getline line < file) > 0) {
         sub(/\r$/, "", line)
-        if (line ~ /^#\[cfg\(.*[(, ]test[,)]/) { guarded = 1; continue }
+        if (line ~ /^#\[cfg\((.*[(, ])?test[,)]/) { guarded = 1; continue }
         if (line ~ /^#/ || line ~ /^\/\//) continue
         # A guarded item begins at the first line after its guard that begins with a letter, past
         # the lines of attributes rustfmt breaks. Nothing in it is counted, since only the header of
