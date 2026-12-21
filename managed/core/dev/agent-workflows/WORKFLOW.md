@@ -201,8 +201,8 @@ The rulebook is this document, CODING.md, the document of the project's language
     not written more emphatically; propose the tool as a finding. A rule a tool checks is stated in
     one line, with its tool.
 *   **Rules are terse,** in [plain sentences](CODING.md#comments-and-documentation), without
-    examples the code shows anyway. A rule that only a document states is moved, not dropped, when
-    the document is shortened.
+    examples the code shows anyway. Shortening a document never drops or softens a rule: one that
+    only the document states is moved, and one that loses its meaning in fewer words keeps them.
 
 ### Branches and commits
 

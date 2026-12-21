@@ -54,6 +54,8 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
     ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 *   `scripts/wrapping.sh` checks what is changed also where git is set to show diffs by a program
     of its own (`diff.external`).
+*   WORKFLOW.md: shortening a document never drops or softens a rule
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

@@ -64,8 +64,9 @@ is reported; the pre-commit hook in `.githooks` runs those it names.
 *   **The plugin** passes with warnings: that it has no `version`, so that every commit is one;
     that `CLAUDE.md` at its top is not loaded, which is this repository's own; and that it has no
     icon. Any other warning is looked at.
-*   **The limits of the managed documents** are only ever lowered: a change that grows a document
-    makes up for it there.
+*   **The limits of the managed documents** press, they do not cut. A change that grows a document
+    makes up for it there where it can, by merging or sharpening, never by dropping or softening a
+    rule. Where a rule finds no room, the maintainer raises the limit.
 *   **This repository has no `.agent-workflows`**, so `scripts/managed-files.sh` finds nothing to
     compare here; its managed files are links, which cannot fall behind.
 
