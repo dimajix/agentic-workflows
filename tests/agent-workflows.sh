@@ -812,7 +812,7 @@ RUST
 }
 
 the_types_of_many_methods_are_listed_for_the_review() {
-    project types
+    project type-size
     "$repo/bin/agent-workflows" install rust >/dev/null
     mkdir -p "src/sub dir"
     {
