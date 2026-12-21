@@ -12,7 +12,7 @@ top=$(cd "$(git rev-parse --show-toplevel)" && pwd -P)
 # added here, for all of them.
 slash='rs go'
 block='c h cc cpp hpp cs java kt scala swift js jsx mjs ts tsx css php'
-hash='py sh rb toml yml yaml properties neon'
+hash='py sh awk rb toml yml yaml properties neon'
 quotes='py'
 
 # The path of the file that the path `$1` becomes in a project, relative to the top of the

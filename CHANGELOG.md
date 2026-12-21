@@ -23,6 +23,8 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
     shell.md says how such a script is written ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 *   `scripts/comments.sh` and `scripts/comments.awk` of core read the comments of source files for
     `scripts/wrapping.sh` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/wrapping.sh` checks the comments of awk programs, `*.awk`
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

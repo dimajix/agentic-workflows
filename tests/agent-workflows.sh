@@ -2450,16 +2450,17 @@ the_wrapping_check_takes_a_script_by_its_first_line() {
     scripts/wrapping.sh data/notes || fail "data/notes, given, is checked"
 }
 
-the_wrapping_check_knows_the_comments_of_php_and_neon() {
+the_wrapping_check_knows_the_comments_of_php_neon_and_awk() {
     project comments
     "$repo/bin/agent-workflows" install >/dev/null
     long=$(awk 'BEGIN { for (i = 1; i <= 25; i++) printf " word"; print "" }')
     # shellcheck disable=SC2016 # the code is written, not run, here
     printf '<?php\n\n/**\n *%s\n */\n//%s\n$code = 1;\n' "$long" "$long" >shop.php
     printf '#%s\nparameters:\n' "$long" >phpstan.neon
-    scripts/wrapping.sh shop.php phpstan.neon 2>"$work/found" || true
+    printf '#%s\nBEGIN { }\n' "$long" >check.awk
+    scripts/wrapping.sh shop.php phpstan.neon check.awk 2>"$work/found" || true
     for expected in "shop.php:4: 127 characters" "shop.php:6: 127 characters" \
-        "phpstan.neon:1: 126 characters"; do
+        "phpstan.neon:1: 126 characters" "check.awk:1: 126 characters"; do
         grep -qxF "$expected" "$work/found" || fail "$expected is not found: $(cat "$work/found")"
     done
 }
@@ -2551,7 +2552,7 @@ run the_hook_refuses_a_part_that_is_not_executable
 run the_areas_of_issues_are_the_projects
 run a_path_with_a_space_or_an_umlaut_is_checked_whole
 run the_wrapping_check_takes_a_script_by_its_first_line
-run the_wrapping_check_knows_the_comments_of_php_and_neon
+run the_wrapping_check_knows_the_comments_of_php_neon_and_awk
 run the_wrapping_check_passes_over_files_marked_vendored
 run a_commit_that_only_deletes_calls_no_check_without_paths
 run an_install_with_python_brings_it
