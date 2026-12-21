@@ -1,15 +1,15 @@
 # Go
 
 The rules of [CODING.md](CODING.md) in their form in Go, the same in every Go project, each with the
-lint that checks it. It is read with CODING.md, whose sections it follows; what is not named here
-holds as CODING.md says. The project names in its `AGENTS.md` what this document leaves to it: its
-packages, its programs, the error values and types of its interfaces, the interfaces that answer
-errors they name none of after all, the version of golangci-lint it is checked with.
+lint that checks it. It is read with CODING.md and follows its sections; what it does not name holds
+as CODING.md says. The project names in its `AGENTS.md` what this document leaves to it: its
+packages, its programs, the error values and types of its interfaces, the interfaces that answer no
+error value or type of their own after all, and the version of golangci-lint it is checked with.
 
-A project in Go is one Go module at the top of the repository, with Go 1.21 or later, whose
-`log/slog` the rules below write. Its code is laid out and checked by golangci-lint 2 - the
-settings below are tried with 2.11 -, installed as its binary, as golangci-lint recommends, not as
-a tool of the module: `go tool` would build it with the local version of Go.
+A project in Go is one Go module at the top of the repository, with Go 1.21 or later, for the
+`log/slog` below. Its code is laid out and checked by golangci-lint 2, whose settings below are
+tried with 2.11. golangci-lint is installed as its binary, as golangci-lint recommends, not as a
+tool of the module: `go tool` would build it with the local version of Go.
 
 ## Checks
 
@@ -25,8 +25,8 @@ file laid out otherwise is a finding of its formatter, and `golangci-lint fmt` l
 ### The configuration
 
 The formatters and the linters are set in `.golangci.yml` at the top of the repository, a file of
-the project: golangci-lint reads one file, which extends no other. It holds at least, with the path
-of the module in place of `<module>`:
+the project: golangci-lint reads one file, which extends no other. It holds at least the following,
+with the path of the module in place of `<module>`:
 
 ```yaml
 version: "2"
@@ -104,63 +104,60 @@ formatters:
       tab-len: 1
 ```
 
-*   **The project adds, and never removes.** A linter or a setting of its own is added to this
-    file; none of the above is left out, disabled or weakened, and `linters.default` stays the
-    standard set. An exclusion of its own names its path, its linters and the reason in a comment
-    above it.
+*   **The project adds, and never removes.** A linter or a setting of its own is added to this file.
+    None of the above is left out, disabled or weakened, and `linters.default` stays the standard
+    set. An exclusion of its own names its path, its linters and the reason in a comment above it.
 *   **The programs** are the packages `main` under `cmd/<name>/`, the one place excepted from
-    `forbidigo`: they alone end the program, set up the log and write to standard output and
-    standard error - the output of the program and the messages users see ([Logging](#logging)).
-    The exception lifts every ban of `forbidigo` there: a program prints nothing to log even so.
+    `forbidigo`. They alone end the program, set up the log, and write the output of the program and
+    the messages users see to standard output and standard error ([Logging](#logging)). The
+    exception lifts every ban of `forbidigo` there: a program prints nothing to log even so.
 *   **Dependencies** are in `go.mod` and `go.sum`, kept by `go mod tidy`.
 
 ### What the checks hold
 
-*   **Code is laid out by gofmt, gci and golines.** golines keeps code within 100 characters, a tab
-    counted as one character as `scripts/wrapping.sh` counts it, but breaks no string literal: a
-    line with one may be longer. It leaves comments as they are written, and their layout is the
-    author's; `scripts/wrapping.sh` checks them.
+*   **Code is laid out by gofmt, gci and golines.** golines breaks no string literal, so a line with
+    one may be longer than 100 characters. It leaves comments as they are written: their layout is
+    the author's, and `scripts/wrapping.sh` checks them.
 *   **Silenced with the reason, and noticed once no longer needed.** A lint wrong for a case is
-    silenced with `//nolint:<linter> // <reason>`, at the end of the line it is reported on, or on
-    a line of its own at the end of the doc comment of a declaration, for all of it; `nolintlint`
-    reports one without its linter or its reason, and one that is no longer needed.
-*   **Long functions** are reported by their length, more than 100 lines or 50 statements
-    (`funlen`), and by their branches (`gocyclo`); one that was longer before the lint was turned on
-    carries `//nolint:funlen,gocyclo // <reason>`, of the linters that fire, as CODING.md describes.
+    silenced by `//nolint:<linter> // <reason>` at the end of the line it is reported on, or for a
+    whole declaration on a line of its own at the end of its doc comment. `nolintlint` reports one
+    without its linter or its reason, and one that is no longer needed.
+*   **Long functions** are reported by their length (`funlen`) and by their branches (`gocyclo`).
+    One that was over the limit before the project took up the lint carries
+    `//nolint:funlen,gocyclo // <reason>`, of the linters that fire, as CODING.md describes.
 *   **Not every finding at once.** golangci-lint shows one finding of each line, and three of one
-    text; `golangci-lint run --max-same-issues 0` shows all of one text, and the next finding of a
+    text. `golangci-lint run --max-same-issues 0` shows all of one text, and the next finding of a
     line shows once the first is fixed.
-*   **What lints do not see.** `unused` finds what is not exported and not used; not an exported
+*   **What lints do not see.** `unused` finds what is not exported and not used, but not an exported
     name that only its own package uses.
 
 ## Comments and documentation
 
 *   **Doc comments** are `//` comments directly above every exported name, beginning with the name:
-    `// Load reads the document of id.` What it returns and which errors it answers are said in
-    its sentences, since Go has no sections for them.
+    `// Load reads the document of id.` Their sentences say what it returns and which errors it
+    answers, since Go has no sections for them.
 *   **Internal comments** are `//`.
-*   **Module docs** are the comment of the package, above its `package` clause in one of its files -
-    `doc.go`, where it is long -, beginning `// Package store` for a library, and for a program
-    with its name: `// Shop runs the shop.`
-*   **What revive reports:** an exported name without a doc comment, or one that does not begin
-    with the name (`exported`), and a package without its comment (`package-comments`); not a name
+*   **Module docs** are the comment of the package above its `package` clause, in one of its files,
+    in `doc.go` where it is long. It begins `// Package store` for a library, and with the name of a
+    program for a program: `// Shop runs the shop.`
+*   **What revive reports:** an exported name without a doc comment or one that does not begin with
+    the name (`exported`), and a package without its comment (`package-comments`), but not a name
     that is not exported.
 
 ## Code structure
 
 ### Imports
 
-What another package offers is written with the name of its package, `store.New(…)`,
-`store.Document`: Go has no other way but dot imports, and its package says where it comes from,
-the form CODING.md allows. Dot imports are not used (revive: `dot-imports`). A package is renamed
-on import only where two packages of one name meet in one file: `mathrand "math/rand"` beside
-`crypto/rand`. The imports stand in two blocks, the standard library first, the others after it,
-each sorted (gci).
+What another package offers is written with the name of its package, `store.New(…)`, the form
+CODING.md allows: Go has no other way but dot imports, and the package says where it comes from. Dot
+imports are not used (revive: `dot-imports`). A package is renamed on import only where two packages
+of one name meet in one file: `mathrand "math/rand"` beside `crypto/rand`. The imports stand in two
+blocks, the standard library first and the others after it, each sorted (gci).
 
 ### Visibility
 
-A name is unexported by default; exported only where another package uses it. A package that only
-the module itself uses is under `internal/`, so that no other module can import it.
+A name is unexported by default, and exported only where another package uses it. A package that
+only the module itself uses is under `internal/`, so that no other module can import it.
 
 ### Small return values
 
@@ -169,44 +166,43 @@ A function that returns two values close to its callers returns them both, `(Doc
 
 ### States are types
 
-States that carry nothing are a type of their own with a constant each, `type State int` and
-`iota`; `exhaustive` reports a `switch` over it that misses one. States that carry something are a
-type each, joined by an interface with an unexported method, which is marked `//sumtype:decl` in its
-doc comment; `gochecksumtype` reports a type switch over it that misses one, and needs the mark to
-know it. Either reports a switch that misses one even where it has a `default` case, so that a
-state added later is not taken by it unnoticed.
+States that carry nothing are a type of their own with a constant each, `type State int` and `iota`,
+and `exhaustive` reports a `switch` over it that misses one. States that carry something are a type
+each, joined by an interface with an unexported method. The interface is marked `//sumtype:decl` in
+its doc comment, by which `gochecksumtype` knows it and reports a type switch over it that misses
+one. Either reports a switch that misses one even where it has a `default` case, so that a state
+added later is not taken by it unnoticed.
 
 ### Services are held, not fetched
 
-*   **Constructor injection.** A constructor `New…` takes the services and keeps them as fields,
-    as an interface where the implementation is chosen at run time. None sits in a variable of its
-    package, and no `init` sets one up (`gochecknoglobals`, `gochecknoinits`); an error value made
-    by `errors.New` is the variable of a package allowed.
-*   **The logger is a service.** A type that logs takes a `*slog.Logger` and keeps it, as any
-    other service ([Logging](#logging)).
+*   **Constructor injection.** A constructor `New…` takes the services and keeps them as fields, as
+    an interface where the implementation is chosen at run time. None sits in a variable of its
+    package, and no `init` sets one up (`gochecknoglobals`, `gochecknoinits`). The variable of a
+    package allowed is an error value made by `errors.New`.
+*   **The logger is a service.** A type that logs takes a `*slog.Logger` and keeps it, as any other
+    service ([Logging](#logging)).
 
 ## Error handling
 
 ### Types of errors
 
-*   **An interface between parts** answers the error values (`var ErrNotFound = errors.New(…)`)
-    and error types (`type RefusedError struct`) of its package, which its doc comments name: the
-    signature says `error`, and these are the contract. A caller tells them apart by `errors.Is`
-    and `errors.As`, never by `==` or a type assertion (`errorlint`), so that a wrapped error is
-    found.
-*   **An error of another package** is wrapped where it is returned, into an error of the
-    package or with `fmt.Errorf("loading %s: %w", id, err)`, keeping its cause (`wrapcheck`);
-    the errors of the project's own packages are passed on as they are.
+*   **An interface between parts** answers the error values (`var ErrNotFound = errors.New(…)`) and
+    error types (`type RefusedError struct`) of its package, which its doc comments name. The
+    signature says `error`, and these are the contract. A caller tells them apart by `errors.Is` and
+    `errors.As`, never by `==` or a type assertion (`errorlint`), so that a wrapped error is found.
+*   **An error of another package** is wrapped where it is returned, keeping its cause, into an
+    error of the package or with `fmt.Errorf("loading %s: %w", id, err)` (`wrapcheck`). The errors
+    of the project's own packages are passed on as they are.
 *   **No error is dropped:** errcheck reports a call whose error is not checked.
-*   **Ending the program** is for broken invariants alone, by `panic`; an expected failure is an
+*   **Ending the program** is for broken invariants alone, by `panic`, and an expected failure is an
     error. `os.Exit` is called in the programs alone (`forbidigo`).
 
 ### What users see
 
 What users may see of an error is the message of an error type or value of the project,
-`err.Error()`, decided by whoever defines it. A program shows users that message of the errors it
-names, by `errors.As` and `errors.Is`, and of any other error that it failed unexpectedly; the whole
-chain goes to the log at `Debug`.
+`err.Error()`. A program shows users that message for the errors it names, by `errors.As` and
+`errors.Is`, and for any other error that it failed unexpectedly. The whole chain goes to the log at
+`Debug`.
 
 ## Concurrency
 
@@ -216,16 +212,16 @@ end.
 
 ## Logging
 
-*   **Setup:** every package logs through `log/slog`, by the `*slog.Logger` its type holds; never
-    by `fmt.Print…`, `print` or the package `log`, and not by the functions of `slog` itself,
-    which log by a global logger (`forbidigo`, sloglint: `no-global`). Only the programs make a
-    logger and its handler, in one place, and hand it to the constructors.
-*   **The output of a program** - what it is run for, and the messages its users see - is written
-    by the program alone, with `fmt.Fprintln(os.Stdout, …)` or `fmt.Fprintln(os.Stderr, …)`,
-    whose error is handled as any other (errcheck); no other package names `os.Stdout` or
-    `os.Stderr` (`forbidigo`).
-*   **Levels:** `Error`, `Warn`, `Info` and `Debug`, as CODING.md describes them. slog has no level
-    below `Debug`, so what CODING.md logs at trace is logged at `Debug` as well.
+*   **Setup:** every package logs through `log/slog`, by the `*slog.Logger` its type holds. It never
+    logs by `fmt.Print…`, `print` or the package `log`, nor by the functions of `slog` itself, which
+    log by a global logger (`forbidigo`, sloglint: `no-global`). Only the programs make a logger and
+    its handler, in one place, and hand it to the constructors.
+*   **The output of a program,** what it is run for and the messages its users see, is written by
+    the program alone, with `fmt.Fprintln(os.Stdout, …)` or `fmt.Fprintln(os.Stderr, …)`. Their
+    error is handled as any other (errcheck). No other package names `os.Stdout` or `os.Stderr`
+    (`forbidigo`).
+*   **Levels** are `Error`, `Warn`, `Info` and `Debug`, as CODING.md describes them. slog has no
+    level below `Debug`, so what CODING.md logs at trace is logged at `Debug` as well.
 *   **Content:** the message is constant, and what varies goes into its attributes:
     `logger.InfoContext(ctx, "document saved", "id", id)` (sloglint: `static-msg`). Where a context
     is at hand, the method of the level that takes it is called (sloglint: `context`), so that the
@@ -233,15 +229,15 @@ end.
 
 ## Testing
 
-*   **Where tests live:** in `<file>_test.go` beside the code, in the package `<name>_test`, so
-    that they use what the package offers its callers (`testpackage`). There is no
-    `export_test.go`, which would open the package for its tests. A program's package `main`,
-    which `testpackage` leaves out, holds nothing worth a test beside its wiring.
-*   **Shared fixtures** are in a package of their own beside the package whose things they build,
-    `<name>test` - `storetest`, as `net/http/httptest` -, which no code but tests imports.
+*   **Where tests live:** in `<file>_test.go` beside the code, in the package `<name>_test`, so that
+    they use what the package offers its callers (`testpackage`). There is no `export_test.go`,
+    which would open the package for its tests. A program's package `main`, which `testpackage`
+    leaves out, holds nothing worth a test beside its wiring.
+*   **Shared fixtures** are in a package `<name>test` of their own beside the package whose things
+    they build (`storetest`, as `net/http/httptest`), which no code but tests imports.
 *   **Naming:** a test is named after what it shows, as a sentence after the `Test` Go asks for:
-    `TestADocumentSavedTwiceKeepsBothVersions`; the cases of a table are named the same way, in
+    `TestADocumentSavedTwiceKeepsBothVersions`. The cases of a table are named the same way, in
     `t.Run("a document saved twice keeps both versions", …)`.
-*   **Assertions** use the standard library alone, and say what was expected:
+*   **Assertions** use the standard library alone and say what was expected:
     `t.Errorf("Larger(1, 2) = %d, want 2", got)`, and `t.Fatalf` where the test cannot go on. A
     helper of tests calls `t.Helper()` first, so that a failure names the line of the test.
