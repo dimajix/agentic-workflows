@@ -68,9 +68,10 @@ from the issue: it often records why an obvious approach was rejected.
     the code, named for what it requires, on the type whose data it reads, its doc comment stating
     the rule. Where a case at the edge does harm, or two rules contradict each other, the rules are
     questioned or sharpened so that the case cannot arise. Logic built for the case is one more
-    rule, written down nowhere, and a case the rules allow is no fault of the code. Documenting a
-    case and holding it by a test is the answer only where it does no harm. Where sharpening a rule
-    changes behaviour, the maintainer decides.
+    rule, written down nowhere, and a case the rules allow is no fault of the code. Where the case
+    does no harm, documenting it and holding it by a test stands beside refactoring and beside
+    sharpening the rule, and the one after which the code is simpler is chosen. Where sharpening a
+    rule changes behaviour, the maintainer decides.
 *   **One owner per concern.** Every package, module and type is described in one sentence, a
     module's in its [module docs](CODING.md#comments-and-documentation). A change whose description
     needs "and also" puts something on the wrong object. The data, rules and checks of one subject
@@ -131,10 +132,14 @@ from the issue: it often records why an obvious approach was rejected.
     or `README.md`, what users see in `docs/`, the detail of a type or method in its doc comments
     ([What goes where](CODING.md#what-goes-where)). A factual claim in a document or an issue is
     verified against the code or the data before it is written.
-6.  **Self-review** the whole diff as a reviewer would. Can it be simpler, and where complexity
-    grew, can it be taken back? Does it keep every principle above, the pattern of the plan, the
-    interface agreed, and the [checklist of CODING.md](CODING.md#rules-for-every-change), the
-    document of the language module and the rules of `AGENTS.md`, rule by rule against the diff?
+6.  **Self-review** the whole diff as a reviewer would. Can it be simpler: is every new type,
+    trait, method and parameter needed, or could an existing one take its place? Where did
+    complexity grow (a special case, a parameter passed through, a second way of doing something),
+    and can it be taken back? Can every type and module the change touches still be described in
+    one sentence, and did one get a method that does not fit it? Does it keep every principle
+    above, the pattern of the plan, the interface agreed, and the
+    [checklist of CODING.md](CODING.md#rules-for-every-change), the document of the language module
+    and the rules of `AGENTS.md`, rule by rule against the diff?
 
     Change what the answers call for. Then have the change reviewed by an agent that has not seen
     the work (in Claude Code the `reviewer` agent), told the issue, the pattern and the interface

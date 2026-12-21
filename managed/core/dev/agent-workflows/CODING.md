@@ -100,7 +100,8 @@ What is known about the code has three places, each kept by whoever changes what
 *   **The documents in `dev/`** explain what the code does not show: the concepts and their owners,
     the rules (invariants, orders, who checks what, what is never done and why), and how the parts
     fit together. They name a type or method where a reader needs the name to find the code, not
-    what it does in detail. They say what holds, not how it came to be.
+    what it does in detail. They say what holds, not how it came to be, and are read before every
+    piece of work on their subject, so every line of them costs every reader.
 *   **Doc comments and module docs** hold what one type, function or module does in detail: its
     variants, fields, steps and their order, errors and constants. They change and are reviewed with
     the code.
@@ -122,11 +123,11 @@ things of one name in one module are told apart by their modules, or one is rena
 
 ### Small return values
 
-A function close to its callers (in its module or package, not a public interface) that returns two
-values returns a tuple or several values, not a type made for it, which is one more name to read and
-keep. A type is worth it once the value has a meaning of its own: it has methods, travels further
-than its caller, is stored or serialized, has more than two parts, or has parts of one type that
-could be swapped unnoticed.
+A function that returns two values, called from a few places close to it (in its module or
+package, not a public interface), returns a tuple or several values, not a type made for it, which
+is one more name to read and keep. A type is worth it once the value has a meaning of its own: it
+has methods, travels further than its caller, is stored or serialized, has more than two parts, or
+has parts of one type that could be swapped unnoticed.
 
 ### States are types
 
