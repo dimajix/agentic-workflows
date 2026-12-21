@@ -9,6 +9,7 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
 | [18](18-npm-crashes-on-an-older-vitest.md) | open | high | bug | npm before 11.6, which Node 22 brings, crashes without a lockfile on any Vitest that is not its newest release, so the test `the_settings_of_typescript_hold_in_a_project`, which installs Vitest 5.1.1 that way, fails since Vitest 5.1.2 was published, and fails with an empty message. |
+| [21](21-twig-pin-blocked-by-advisories.md) | open | high | bug | The tests pin `twig/twig` 3.31.1, which four security advisories published on 2026-12-21 affect, and Composer refuses to install a version an advisory affects, so the test `the_settings_of_twig_hold_in_a_project` fails since that day. |
 | [13](13-record-kept-in-step-with-gaps.md) | open | low | bug | bin/agent-workflows keeps the record of a project's managed files in step with the files with three gaps, each in a rare case: a write that fails part way leaves new files beside the old record, the record is read by two parsers that differ, and a recorded path is given to grep where a leading dash would make it an option. |
 
 ## Features
