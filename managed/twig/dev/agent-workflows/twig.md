@@ -9,7 +9,7 @@ own: the PHP code that renders it computes and tests what it shows.
 
 Twig-CS-Fixer 4, `vincentlanglet/twig-cs-fixer`, is a development dependency in the project's
 `composer.json`, its version in `composer.lock`. Twig 3, `twig/twig`, is a dependency of the code.
-The settings below are tried with Twig-CS-Fixer 4.1.2, Twig 3.31.1 and `symfony/twig-bridge` 8.1.10,
+The settings below are tried with Twig-CS-Fixer 4.1.2, Twig 3.32.1 and `symfony/twig-bridge` 8.1.10,
 for a platform of PHP 8.4.1.
 
 ## Checks

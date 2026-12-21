@@ -1,6 +1,6 @@
 # 21 — Composer refuses the Twig the tests pin, and fails the test of twig
 
-**Status:** open
+**Status:** done
 **Type:** bug
 **Priority:** high
 **Area:** Testing
@@ -62,3 +62,7 @@ its settings are tried with as the tests pin them; the tests and the checks of A
 **2026-12-21.** Opened at the maintainer's request, after the test of twig failed in the final run
 of [20](20-rulebook-shorter-and-sharper.md). The cause and the version that resolves were tried on
 the same day in a directory of their own.
+
+**2026-12-21.** The pin raised to Twig 3.32.1 in the head of the tests and in `twig.md`; the test of
+twig passes with it. No rule for the pins was added: raising a pin to a version an advisory does not
+affect is what raising it means, and the failure names the advisories.
