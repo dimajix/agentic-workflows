@@ -1,6 +1,6 @@
 # 22 — type-size.sh counts the methods of an impl guarded by a plain cfg(test)
 
-**Status:** open
+**Status:** done
 **Type:** bug
 **Priority:** medium
 **Area:** Tooling and process
@@ -62,3 +62,20 @@ of AGENTS.md pass.
 **2026-12-21.** Opened at the maintainer's request, found while comparing the script with the
 version of a neighbouring project, whose fault (it stopped counting after the first block of tests)
 this script does not have.
+
+**2026-12-21.** The character before `test` made optional, as proposed. The test of `type-size.sh`
+guards an `impl` of `Big` by `#[cfg(test)]`; it fails with the pattern before and passes with the
+new one.
+
+**2026-12-21.** The review found that a guarded item ended at the next `}` at the start of a line,
+unless its first line ended in `;` or `}`. An item of several lines that ends otherwise, such as a
+`const` of an array ending in `];`, a tuple struct ending in `);` or a `const` broken after `=`, ran
+on through the `impl` after it, whose methods went uncounted. Before, only a `cfg(all(test, …))`
+reached this; with the pattern fixed, every plain `#[cfg(test)]` does. At the maintainer's request,
+fixed on this branch. A second review showed that a first fix, which ended the skip at the next
+line beginning an item, took the `)]` of an attribute rustfmt breaks over lines for the first line
+of the item, so that the guarded `impl` after it was counted, and that no skip is needed at all.
+Now a guarded item begins at the first line after its guard that begins with a letter, and clears
+the owner there: nothing in the item is counted, since only the header of an `impl` gives the
+methods below it an owner. The test guards an `impl` behind a broken `#[expect(` and a `const` of
+an array by `cfg(all(test, unix))`; it fails with the script before and passes with the new one.

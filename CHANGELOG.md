@@ -5,6 +5,11 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
 
 ## 2026-12-21
 
+*   `scripts/type-size.sh` of the module `rust` leaves out an `impl` guarded by a plain
+    `#[cfg(test)]` ([issue 22](issues/22-type-size-misses-a-plain-cfg-test.md)).
+*   `scripts/type-size.sh` of the module `rust` counts no method of an item guarded for tests, and
+    every method after it, also after an item that ends in no `}` or an attribute broken over lines
+    ([issue 22](issues/22-type-size-misses-a-plain-cfg-test.md)).
 *   twig.md: the settings are tried with Twig 3.32.1, since security advisories affect every Twig
     before it ([issue 21](issues/21-twig-pin-blocked-by-advisories.md)).
 *   WORKFLOW.md: a section *The rulebook*, which takes up *Corrections become rules*: a new rule
