@@ -8,6 +8,7 @@ issue files by `issues/generate.sh`, like [INDEX.md](INDEX.md) - never edit it b
 
 | No. | Status | Priority | Type | Issue |
 |---|---|---|---|---|
+| [22](22-type-size-misses-a-plain-cfg-test.md) | open | medium | bug | The `scripts/type-size.sh` of the module `rust` does not take `#[cfg(test)]` for a guard, so an `impl` at the top of a file that is guarded so is counted with the code, and a type lists the methods of its tests too. |
 | [13](13-record-kept-in-step-with-gaps.md) | open | low | bug | bin/agent-workflows keeps the record of a project's managed files in step with the files with three gaps, each in a rare case: a write that fails part way leaves new files beside the old record, the record is read by two parsers that differ, and a recorded path is given to grep where a leading dash would make it an option. |
 
 ## Features
