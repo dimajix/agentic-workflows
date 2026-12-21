@@ -18,7 +18,7 @@ the details, where there is one; the list at the end names them all.
 ## The domain
 
 > **TODO (setup):** The concepts of the project, each under the one name it has in the code and
-> in the documents ([concepts are named](agent-workflows/WORKFLOW.md#design-principles)), and how
+> in the documents ([names follow concepts](agent-workflows/WORKFLOW.md#design-principles)), and how
 > they relate to each other.
 
 ## How it works

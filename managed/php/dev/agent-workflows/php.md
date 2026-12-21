@@ -136,7 +136,7 @@ other:
 ## Comments and documentation
 
 *   **Doc comments** are `/** … */` directly above every class, interface, trait and enum and every
-    public method: what it does, and its errors under `@throws`
+    public method: what it does, what its signature does not say, and its errors under `@throws`
     ([Types of errors](#types-of-errors)). Its parameters and its return value are typed in the
     code. A type the code cannot say is given in the doc comment, such as
     `@param list<int> $values`, and PHPStan checks it.

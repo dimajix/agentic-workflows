@@ -25,6 +25,17 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
     `scripts/wrapping.sh` ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 *   `scripts/wrapping.sh` checks the comments of awk programs, `*.awk`
     ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   WORKFLOW.md: the principles *Concepts need a reason*, *Names follow concepts*, *Methods are
+    generic, callers specialise*, *Reachability is decided* and *A large type orchestrates its
+    parts*. A test is no user; a case that does harm is answered by a sharper rule; *Restructure,
+    then extend, or rebuild* merges two principles
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   CODING.md: comments say what holds, without issue numbers or history; doc comments say only
+    what the signature does not, for which ruff's `D417` is off and `jsdoc/check-param-names`
+    allows a parameter left out; a `match` is no multiplexer; a test is named in about ten words
+    ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   rust.md no longer says that `scripts/import-blocks.sh` checks imports in a function, which
+    CODING.md does not allow ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
 
 ## 2026-12-20
 

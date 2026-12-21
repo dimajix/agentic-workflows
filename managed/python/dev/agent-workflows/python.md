@@ -74,11 +74,12 @@ testpaths = ["tests"]
 
 ## Comments and documentation
 
-*   **Docstrings** are the doc comments, in the Google convention: the parameters under `Args:`, the
-    return value under `Returns:` and the exceptions under `Raises:`. The summary stands on the line
-    of the opening quotes, `"""Reads …` (`D212`), and further lines begin where the quotes do:
-    `scripts/wrapping.sh` knows a docstring by that form. Ruff checks that docstrings are there and
-    their form (`D`).
+*   **Docstrings** are the doc comments, in the Google convention: what the signature does not say
+    of a parameter under `Args:`, of the return value under `Returns:`, and the exceptions under
+    `Raises:`. Ruff's `D417`, which asks for every parameter once one is described, is off. The
+    summary stands on the line of the opening quotes, `"""Reads …` (`D212`), and further lines begin
+    where the quotes do: `scripts/wrapping.sh` knows a docstring by that form. Ruff checks that
+    docstrings are there and their form (`D`).
 *   **Module docs** are the docstring of the module, and of its package in `__init__.py`. Ruff
     reports one missing in a public module (`D100`, `D104`), not in one whose name or package begins
     with an underscore.

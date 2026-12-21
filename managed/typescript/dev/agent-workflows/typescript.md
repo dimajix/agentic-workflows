@@ -125,9 +125,9 @@ the project extends by no file of its own, neither a `.prettierrc` nor a key `pr
 ## Comments and documentation
 
 *   **Doc comments** are `/** … */`, directly above every exported function, class, interface and
-    type, every method of an exported class and every property of an exported interface. The
-    parameters stand under `@param <name> - …`, the return value under `@returns` and the errors
-    under `@throws`, where there are any. The types stand in the code, not in the tags.
+    type, every method of an exported class and every property of an exported interface. What the
+    signature does not say of a parameter stands under `@param <name> - …`, of the return value
+    under `@returns`, and the errors under `@throws`. The types stand in the code, not in the tags.
 *   **Internal comments** are `//`.
 *   **Module docs** are the doc comment at the top of every file, ending in the tag `@module`. A
     text after the tag would rename the module for TypeDoc:
@@ -142,8 +142,9 @@ the project extends by no file of its own, neither a `.prettierrc` nor a key `pr
 *   **What the plugin of doc comments reports:** a file without its module docs
     (`jsdoc/require-file-overview`), an exported name of the kinds above without a doc comment
     (`jsdoc/require-jsdoc`), a doc comment without its text (`jsdoc/require-description`), a
-    `@param` of a name the function does not have (`jsdoc/check-param-names`), and a type in a tag
-    (`jsdoc/no-types`). It does not report a name that is not exported, nor a private member.
+    `@param` of a name the function does not have (`jsdoc/check-param-names`, which allows a
+    parameter left out), and a type in a tag (`jsdoc/no-types`). It does not report a name that is
+    not exported, nor a private member.
 
 ## Code structure
 

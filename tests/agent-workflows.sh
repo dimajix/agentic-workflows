@@ -606,6 +606,18 @@ TOML
     cp src/shop/store.py src/shop/cli.py
     printf '"""Tests the store."""\n\n\ndef test_it_ends() -> None:\n    assert True\n' \
         >tests/test_store.py
+    cat >src/shop/price.py <<'PY'
+"""Prices things."""
+
+
+def price(count: int, rate: float) -> float:
+    """Returns the price of `count` pieces.
+
+    Args:
+        rate: the share of the price taken as tax, between 0 and 1.
+    """
+    return count * rate
+PY
     uvx --quiet "$ruff" check --output-format concise . >"$work/lints" || true
     grep -q "^src/shop/store.py:.* TID251 " "$work/lints" \
         || fail "a ban of ruff.toml does not hold: $(cat "$work/lints")"
@@ -613,6 +625,8 @@ TOML
         || fail "the exception of the entry point does not hold: $(cat "$work/lints")"
     ! grep -q "^tests/" "$work/lints" \
         || fail "the exception of the tests does not hold: $(cat "$work/lints")"
+    ! grep -q "^src/shop/price.py:" "$work/lints" \
+        || fail "a docstring of what the signature does not say is refused: $(cat "$work/lints")"
 }
 
 the_hook_part_of_python_runs_the_tools_when_code_is_committed() {
@@ -1241,8 +1255,6 @@ export class Store {
   /**
    * Loads the document of `id`.
    *
-   * @param id - the id of the document
-   * @returns the document
    * @throws StoreError if there is none
    */
   load(id: string): Document {
@@ -1253,16 +1265,22 @@ export class Store {
     return document;
   }
 
-  /**
-   * Saves `document`.
-   *
-   * @param document - the document to save
-   */
+  /** Saves `document`. */
   save(document: Document): void {
     if (this.#count() >= 1000) {
       throw new StoreError("the store is full");
     }
     this.#documents.set(document.id, document);
+  }
+
+  /**
+   * Finds the documents whose ids begin with `prefix`.
+   *
+   * @param limit - the most documents found, or all of them where it is 0
+   */
+  find(prefix: string, limit: number): Document[] {
+    const found = [...this.#documents.values()].filter((d) => d.id.startsWith(prefix));
+    return limit === 0 ? found : found.slice(0, limit);
   }
 
   #count(): number {
@@ -1278,12 +1296,7 @@ TS
  */
 import type { Document } from "./store.ts";
 
-/**
- * A document of `id`.
- *
- * @param id - its id
- * @returns the document
- */
+/** A document of `id`. */
 export function makeDocument(id: string): Document {
   return { id };
 }

@@ -134,8 +134,8 @@ formatters:
 ## Comments and documentation
 
 *   **Doc comments** are `//` comments directly above every exported name, beginning with the name:
-    `// Load reads the document of id.` Their sentences say what it returns and which errors it
-    answers, since Go has no sections for them.
+    `// Load reads the document of id.` Their sentences say which errors it answers, and what it
+    returns where the signature does not say it, since Go has no sections for them.
 *   **Internal comments** are `//`.
 *   **Module docs** are the comment of the package above its `package` clause, in one of its files,
     in `doc.go` where it is long. It begins `// Package store` for a library, and with the name of a

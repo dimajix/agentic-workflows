@@ -148,7 +148,7 @@ blank lines, which rustfmt sorts. The re-exports are a block of their own, set a
 line, since rustfmt would sort them in among the imports. The imports are not grouped by origin:
 rustfmt keeps groups only as they are written, the option that would keep them (`group_imports`) is
 unstable, and an import added by a tool lands in its place only where there is one block for rustfmt
-to sort. `scripts/import-blocks.sh` checks the order and the one block, in a function too.
+to sort. `scripts/import-blocks.sh` checks the order and the one block.
 
 ### Visibility
 

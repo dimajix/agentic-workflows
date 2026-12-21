@@ -1,11 +1,11 @@
 # Coding Guidelines
 
-The general rules for code, the same in every project and written for any language: style,
-structure, error handling, logging and tests. A rule that depends on the language takes its form in
-the document of the project's *language module* beside this one, such as `python.md`, or in its
-`AGENTS.md` for a language without a module. The `AGENTS.md` of a project names its language, its
-own rules and the commands of its [checks](#checks). A rule of one subject lives with the document
-on it. The principles of design are in [WORKFLOW.md](WORKFLOW.md#design-principles).
+The general rules for code, the same in every project and written for any language. A rule that
+depends on the language takes its form in the document of the project's *language module* beside
+this one, such as `python.md`, or in its `AGENTS.md` for a language without a module. The
+`AGENTS.md` of a project names its language, its own rules and the commands of its
+[checks](#checks). A rule of one subject lives with the document on it. The principles of design are
+in [WORKFLOW.md](WORKFLOW.md#design-principles).
 
 ## Rules for every change
 
@@ -28,6 +28,8 @@ reported.
     ([Services are held, not fetched](#services-are-held-not-fetched)).
 *   Prose in comments and Markdown wraps at 100 characters, and no line of it starts with a dash
     (`scripts/wrapping.sh`).
+*   Comments say what holds, never an issue number or history
+    ([Comments and documentation](#comments-and-documentation)).
 *   A change comes with its tests, which use what the code offers its callers ([Testing](#testing)).
 *   Every [check](#checks) passes.
 
@@ -38,13 +40,12 @@ reported. The `AGENTS.md` of a project names its checks (the tests, the formatte
 wrapping of prose and any of its own), each with its command and whether the pre-commit hook runs
 it.
 
-The pre-commit hook in `.githooks` runs once a clone enables it
-(`git config core.hooksPath .githooks`); `git commit --no-verify` skips it. Each of its checks is an
-executable part of its own in `.githooks/pre-commit.d`, run in the order of the names. The parts of
-agent-workflows and its modules are managed files (`40-python`); a project adds its own
-(`50-checks`). Paths reach a check whole, never split at white space: a part of the hook passes them
-separated by NUL, and a script that lists paths itself reads them from git with
-`core.quotePath=false`, as the head of `.githooks/pre-commit` describes.
+The pre-commit hook in `.githooks` runs once a clone enables it, as the head of
+`.githooks/pre-commit` says. Each of its checks is an executable part of its own in
+`.githooks/pre-commit.d`, run in the order of the names. The parts of agent-workflows and its
+modules are managed files (`40-python`); a project adds its own (`50-checks`). Paths reach a check
+whole, never split at white space: a part of the hook passes them separated by NUL, and a script
+that lists paths itself reads them from git with `core.quotePath=false`.
 
 *   **The formatter lays out the code,** with the settings of its configuration file, never by hand.
     What it leaves as written is laid out by the author within 100 characters, as the formatter
@@ -62,10 +63,13 @@ separated by NUL, and a script that lists paths itself reads them from git with
 
 ## Comments and documentation
 
-*   **Doc comments** document the public interface (types, functions, methods): what it does, its
-    parameters, its return value and its errors.
-*   **Internal comments** say *why* something is done where the code does not show it, not what it
-    does.
+*   **Doc comments** document the public interface (types, functions, methods). Their first sentence
+    says what it does and stands alone, and what follows says only what the signature does not: a
+    parameter, a return value or an error where its name and type do not say it. A doc comment
+    longer than its code says that its concept is not clear.
+*   **Internal comments** say *why* something is done where the code would look wrong without it,
+    not what it does.
+*   **Comments say what holds:** no issue number, no history, no caller and no use case.
 *   **Module docs:** every module begins with its description. Its first sentence names the module's
     one responsibility, without "and also" ([one owner per concern](WORKFLOW.md#design-principles));
     details follow. A change after which that sentence no longer holds is a
@@ -74,19 +78,17 @@ separated by NUL, and a script that lists paths itself reads them from git with
 *   **Plain sentences,** in comments as in documents: one statement per sentence, its main clause
     first, where only a condition may go before it. No aside between dashes, and a list in place of
     a chain of semicolons.
-*   **Consistency:** mirror the comment frequency and style of the module you are editing.
-*   **Prose wraps at 100 characters,** in comments and in the Markdown documents (`dev/`, `docs/`,
-    `issues/`, `skills/`, `.claude/agents/`, `AGENTS.md`, `CLAUDE.md`, `README.md`). Headings, table
-    rows, code blocks and links that do not fit stay on one line; a field line such as `**Status:**`
-    keeps a line of its own. Older comments are rewrapped when they are changed anyway, not on their
-    own.
+*   **Consistency:** mirror the comment frequency and style of the module you edit.
+*   **Prose wraps at 100 characters,** in comments and in the Markdown documents that
+    `scripts/wrapping.sh` names. Headings, table rows, code blocks and links that do not fit stay on
+    one line; a field line such as `**Status:**` keeps a line of its own. Older comments are
+    rewrapped only when they are changed anyway.
 *   **No line of prose starts with a dash,** in comments as in Markdown: a renderer and a reader
     take it for a list item, and the sentence breaks apart. Wrap so that the dash ends the line
     before.
 *   **`scripts/wrapping.sh` alone checks both,** in the Markdown documents and the comments of the
     source files it knows, never another tool: other tools count bytes or know no exceptions. Its
-    head says what it reads as a list, and that of `scripts/comments.awk` what it reads as a
-    comment.
+    head and that of `scripts/comments.awk` say what it reads as a list and as a comment.
 *   **A file of others,** taken as its project publishes it, is never rewrapped. It is marked
     `linguist-vendored` in `.gitattributes` (`public/assets/vendor/** linguist-vendored`), and
     `scripts/wrapping.sh` passes over it.
@@ -128,11 +130,12 @@ could be swapped unnoticed.
 
 ### States are types
 
-Fields that make sense only in certain combinations (two booleans of which three combinations occur,
-a field set exactly when another has a certain value) become one type whose variants hold what
-belongs to them: an enum, a sum type, a class per state. A state that cannot be represented needs no
-check at its callers. A boolean parameter that switches a function between two behaviours becomes
-two functions, or an enum that names the behaviours.
+Fields that make sense only in certain combinations (a field set exactly when another has a certain
+value) become one type whose variants hold what belongs to them: an enum, a sum type, a class per
+state. A state that cannot be represented needs no check at its callers. A boolean parameter that
+switches a function between two behaviours becomes two functions, or an enum that names the
+behaviours. A `match` is no multiplexer: one that dispatches on a name or a kind to functions
+different in themselves becomes a type or an implementation per case.
 
 ### Services are held, not fetched
 
@@ -218,7 +221,7 @@ visible for it, beyond what a module offers for tests) shows a wrong cut: it is 
 *   **Shared fixtures,** used by the tests of several modules, live in one place, offered by the
     module whose things they build and named apart from its own interface. A test builds what it
     needs as the code does, from defaults, and writes only what it differs in.
-*   **Naming:** a test is named after what it shows, as a sentence:
+*   **Naming:** a test is named after what it shows, as a sentence of about ten words at most:
     `a_document_saved_twice_keeps_both_versions`.
 *   **Assertions** say what was expected, in their message where the assertion alone does not.
 *   **No test skips itself.** A test that needs something outside the code (a database, a service,
