@@ -52,6 +52,8 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
 *   The module `issues` brings `scripts/issue-references.sh` and its part of the hook,
     `30-issue-references`, which refuse a comment that names an issue
     ([issue 20](issues/20-rulebook-shorter-and-sharper.md)).
+*   `scripts/wrapping.sh` checks what is changed also where git is set to show diffs by a program
+    of its own (`diff.external`).
 
 ## 2026-12-20
 

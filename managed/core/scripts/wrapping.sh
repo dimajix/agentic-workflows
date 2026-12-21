@@ -68,9 +68,11 @@ covered_only() {
 # What is checked: `file:line` for one line, `file:*` for a whole file.
 if [ $# -eq 0 ]; then
     cd "$top"
-    # A path with a space ends in a tab in the header of a diff, which is not part of it; the
-    # prefix is given, since a setting of git may change or drop it.
-    git -c core.quotePath=false diff -U0 --no-color --dst-prefix=b/ HEAD | awk '
+    # A path with a space ends in a tab in the header of a diff, which is not part of it. The prefix
+    # is given, since a setting of git may change or drop it, and no program of the user's for diffs
+    # takes the place of git's own.
+    git -c core.quotePath=false diff -U0 --no-color --no-ext-diff --no-textconv --dst-prefix=b/ \
+        HEAD | awk '
         /^\+\+\+ / {
             file = substr($0, 7); sub(/\t$/, "", file)
             if ($2 == "/dev/null") file = ""

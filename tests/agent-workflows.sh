@@ -2648,6 +2648,8 @@ the_wrapping_check_takes_a_script_by_its_first_line() {
         printf '#!/bin/sh\n%s\n' "$long" >"$path"
     done
     printf 'Notes.\n%s\n' "$long" >data/notes
+    # A program of the user's for diffs changes nothing.
+    git config diff.external true
     scripts/wrapping.sh 2>"$work/found" || true
     for path; do
         grep -qxF "$path:2: 127 characters" "$work/found" \
