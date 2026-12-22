@@ -3,6 +3,12 @@
 What changed in agent-workflows, by the day it reached `main`, newest first. There are no versions:
 every commit on `main` is one. Changes to the tests alone and the opening of issues are not listed.
 
+## 2026-12-22
+
+*   WORKFLOW.md: *No repeated logic* moves logic that must agree everywhere into one place by its
+    third use at the latest, and other code of the same shape only where the call reads better than
+    the copy; a short block plain at a glance stays, aligned with its copies.
+
 ## 2026-12-21
 
 *   `scripts/type-size.sh` of the module `rust` leaves out an `impl` guarded by a plain
