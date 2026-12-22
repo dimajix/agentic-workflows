@@ -252,6 +252,8 @@ conversation is held in.
     read the diff. A change of a few words is edited by hand, so that the diff shows it.
 *   **`pkill -f` can kill your own shell** when its pattern is in the current command line: kill the
     exact PID.
+*   **Long runs go to the background** (the test suite, a commit through the hook), so that the
+    next steps can be discussed meanwhile; the working tree stays untouched until they end.
 
 ### Larger work in a fork
 

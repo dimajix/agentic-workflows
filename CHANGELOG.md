@@ -8,6 +8,8 @@ every commit on `main` is one. Changes to the tests alone and the opening of iss
 *   WORKFLOW.md: *No repeated logic* moves logic that must agree everywhere into one place by its
     third use at the latest, and other code of the same shape only where the call reads better than
     the copy; a short block plain at a glance stays, aligned with its copies.
+*   WORKFLOW.md: long runs, such as the test suite or a commit through the hook, go to the
+    background, and the working tree stays untouched until they end.
 
 ## 2026-12-21
 
