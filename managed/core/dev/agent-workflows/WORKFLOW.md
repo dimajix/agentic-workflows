@@ -96,9 +96,13 @@ from the issue: it often records why an obvious approach was rejected.
     or is meant for it, and before a family of near-identical types, whether one generic type would
     do. One already passed where it is needed beats a more capable one that has to be passed there
     first.
-*   **No repeated logic.** Code that resembles existing code (a second `match` over the same kinds,
-    a copied check, a conversion done again) moves to one place before the second use: a method of
-    its type, a shared function or a generic.
+*   **No repeated logic.** The rules and checks of one concern live in one place, as *One owner per
+    concern* says. Other logic that must agree everywhere (a second `match` over the same kinds, a
+    copied check) moves to one place by its third use at the latest: a method of its type, a shared
+    function or a generic. Before that, and for any other code of the same shape, it moves only
+    where the call reads better than the copy: its name says what it does, so that a reader need not
+    read its body, and it takes no parameter that only covers the differences of its callers. A
+    short block plain at a glance stays, aligned with its copies.
 *   **Nothing without a user.** No parameter, option, method or trait without a caller today. A
     generic mechanism is welcome, a setting nobody sets is not. A test is no user: a public method
     that only tests call belongs to the interface of its concept and stays, or moves to what the
@@ -170,12 +174,12 @@ and the problem instead of bending the solution around it.
 ### Findings
 
 What is not clean is dealt with in the current work, not built around and not left for later: what
-is too complex, on the wrong object, repeated or misnamed, a typo, a document that no longer holds.
-How depends on its size:
+is too complex, on the wrong object, repeated against *No repeated logic* or misnamed, a typo, a
+document that no longer holds. How depends on its size:
 
 *   **A small fix** (a typo, a wrong sentence, a misleading local name) goes into the change,
     without a commit of its own.
-*   **A refactoring around the change** that leaves every cut where it is (a repeated block moved
+*   **A refactoring around the change** that leaves every cut where it is (repeated logic moved
     into one function, a copied check replaced by a call) is made in the work, without behaviour
     changes, and committed on its own before the change that builds on it.
 *   **An architecture question or a larger subject** is not fixed here: what needs a decision of the
@@ -248,6 +252,8 @@ conversation is held in.
     read the diff. A change of a few words is edited by hand, so that the diff shows it.
 *   **`pkill -f` can kill your own shell** when its pattern is in the current command line: kill the
     exact PID.
+*   **Long runs go to the background** (the test suite, a commit through the hook), so that the
+    next steps can be discussed meanwhile; the working tree stays untouched until they end.
 
 ### Larger work in a fork
 
